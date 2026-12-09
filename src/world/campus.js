@@ -13,6 +13,7 @@ const BUILDING_COLORS = {
   hostel: 0xb5583c, // warm brick
   housing: 0xe3d3b0, // beige
   sports: 0xf5f5f5, // white
+  food: 0xe8a33d, // amber (only buildings given kind 'food' in overrides.js)
 };
 
 // Flat layers: higher layer = drawn on top. y lift + polygonOffset avoid flicker.
@@ -87,7 +88,7 @@ function cleanRing(ring) {
   return out.length >= 3 ? out : null;
 }
 
-function makeShape(polygon, holes = []) {
+export function makeShape(polygon, holes = []) {
   const ring = cleanRing(polygon);
   if (!ring) return null;
   const shape = new THREE.Shape(ring.map(([x, z]) => new THREE.Vector2(x, -z)));
@@ -98,11 +99,14 @@ function makeShape(polygon, holes = []) {
   return shape;
 }
 
-function buildingGeometry(b) {
+// minHeight > 0 = a piece that starts above the ground (e.g. the roof over a passage).
+export function buildingGeometry(b) {
   const shape = makeShape(b.polygon, b.holes);
   if (!shape) return null;
-  const geo = new THREE.ExtrudeGeometry(shape, { depth: b.height, bevelEnabled: false });
+  const base = b.minHeight || 0;
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: b.height - base, bevelEnabled: false });
   geo.rotateX(-Math.PI / 2);
+  if (base) geo.translate(0, base, 0);
   geo.clearGroups();
   return geo;
 }
@@ -232,11 +236,11 @@ export async function loadCampus(scene, url = `${import.meta.env.BASE_URL}data/c
   group.name = 'campus';
 
   // Buildings, grouped by type
-  const buildingGeos = { academic: [], hostel: [], housing: [], sports: [] };
-  const buildingLists = { academic: [], hostel: [], housing: [], sports: [] };
+  const buildingGeos = { academic: [], hostel: [], housing: [], sports: [], food: [] };
+  const buildingLists = { academic: [], hostel: [], housing: [], sports: [], food: [] };
   let skipped = 0;
   for (const b of data.buildings) {
-    b.kind = classifyBuilding(b.tags);
+    b.kind = b.kind || classifyBuilding(b.tags); // overrides.js may set kind directly
     try {
       const geo = buildingGeometry(b);
       if (geo) {

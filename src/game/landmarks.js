@@ -90,7 +90,7 @@ export async function createLandmarks(scene, campusData) {
   const url = `${import.meta.env.BASE_URL}data/landmarks.json`;
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Could not load ${url} (HTTP ${res.status})`);
-  const { landmarks = [] } = await res.json();
+  const { landmarks = [], quickTravel = [] } = await res.json();
 
   // Labels are HTML elements drawn on top of the 3D view.
   const labelRenderer = new CSS2DRenderer();
@@ -98,16 +98,20 @@ export async function createLandmarks(scene, campusData) {
   labelRenderer.domElement.style.cssText = 'position:fixed;top:0;left:0;pointer-events:none;';
   document.body.appendChild(labelRenderer.domElement);
 
-  const shapes = new Map(
-    [...campusData.buildings, ...(campusData.grounds || [])].filter((s) => s.id).map((s) => [s.id, s])
-  );
+  // id -> all shapes with that id (a building cut by a passage has several pieces)
+  const shapes = new Map();
+  for (const s of [...campusData.buildings, ...(campusData.grounds || [])]) {
+    if (!s.id) continue;
+    if (!shapes.has(s.id)) shapes.set(s.id, []);
+    shapes.get(s.id).push(s);
+  }
 
   const items = landmarks.map((l) => {
-    const found = (l.osm || []).map((id) => shapes.get(id)).filter(Boolean);
+    const found = (l.osm || []).flatMap((id) => shapes.get(id) || []);
     const roof = found.reduce((h, s) => Math.max(h, s.height || 0), 0);
     const el = makeLabel(l.name, CATEGORY_COLORS[l.category] || '#ccc');
     const obj = new CSS2DObject(el);
-    obj.position.set(l.position.x, roof + LABEL_LIFT, l.position.z);
+    obj.position.set(l.position.x, l.labelHeight ?? roof + LABEL_LIFT, l.position.z);
     obj.visible = false;
     scene.add(obj);
     return { l, el, obj, polygons: found.map((s) => s.polygon) };
@@ -163,10 +167,25 @@ export async function createLandmarks(scene, campusData) {
     }
   }
 
+  // Jump list: entries name a landmark id, or give a position directly.
+  // stand = where the player is put (facing the place); without it, the nearest open spot.
+  const places = quickTravel
+    .map((q) => {
+      const l = q.landmark && landmarks.find((x) => x.id === q.landmark);
+      const position = q.position || (l && l.position);
+      if (!position) {
+        console.warn(`Jump list: "${q.name}" has no position`);
+        return null;
+      }
+      return { name: q.name, x: position.x, z: position.z, stand: q.stand || null, spawn: !!q.spawn };
+    })
+    .filter(Boolean);
+
   return {
     update,
     render: (scn, camera) => labelRenderer.render(scn, camera),
     setSize: (w, h) => labelRenderer.setSize(w, h),
     count: items.length,
+    places,
   };
 }

@@ -233,7 +233,9 @@ async function main() {
 
     if (tags.highway && HIGHWAY_TYPES.includes(tags.highway) && el.type === 'way' && el.geometry) {
       const points = el.geometry.map(toLocal);
-      if (points.length >= 2) roads.push({ type: tags.highway, points });
+      if (points.length >= 2) {
+        roads.push({ id: `way/${el.id}`, name: tags.name || null, type: tags.highway, points });
+      }
       continue;
     }
 

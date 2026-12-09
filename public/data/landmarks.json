@@ -82,6 +82,22 @@
       ]
     },
     {
+      "id": "wind-tunnel",
+      "name": "Wind Tunnel (WindT)",
+      "category": "academic",
+      "osm": [],
+      "position": {
+        "x": -23.9,
+        "z": -27.7
+      },
+      "labelHeight": 7,
+      "info": [
+        "Passage through the Main Building",
+        "TODO: verify"
+      ],
+      "note": "Along OSM way/662293434 \"Wind Tunnel\"."
+    },
+    {
       "id": "academic-complex-east",
       "name": "Academic Complex East",
       "category": "academic",
@@ -179,6 +195,38 @@
       ]
     },
     {
+      "id": "rajdhani",
+      "name": "Rajdhani",
+      "category": "student life",
+      "osm": [
+        "custom/rajdhani"
+      ],
+      "position": {
+        "x": -580.9,
+        "z": -141.2
+      },
+      "info": [
+        "Restaurant",
+        "TODO: verify"
+      ],
+      "note": "At OSM point \"Rajdhani Chatkare Foods\" (node/4993985109)."
+    },
+    {
+      "id": "cycle-stand",
+      "name": "Cycle Stand",
+      "category": "student life",
+      "osm": [],
+      "position": {
+        "x": -567.9,
+        "z": -162.4
+      },
+      "info": [
+        "Cycle parking",
+        "TODO: verify"
+      ],
+      "note": "Was OSM building way/1097553100."
+    },
+    {
       "id": "athletic-ground",
       "name": "Athletic Ground",
       "category": "sports",
@@ -188,6 +236,22 @@
       "position": {
         "x": -223.6,
         "z": 151.9
+      },
+      "info": [
+        "TODO: verify",
+        "TODO: verify"
+      ]
+    },
+    {
+      "id": "mittal-sports-complex",
+      "name": "Mittal Sports Complex",
+      "category": "sports",
+      "osm": [
+        "way/1095293723"
+      ],
+      "position": {
+        "x": -310.6,
+        "z": 174.2
       },
       "info": [
         "TODO: verify",
@@ -446,16 +510,64 @@
       "note": "Outside the campus boundary in OSM; may not be an IIT hostel."
     }
   ],
-  "unmatched": [
+  "unmatched": [],
+  "quickTravel": [
     {
-      "name": "Sports Complex",
-      "category": "sports",
-      "reason": "No matching building or area in OpenStreetMap. Owner to give position."
+      "name": "IIT Delhi Main Gate",
+      "landmark": "iit-main-gate",
+      "spawn": true
     },
     {
-      "name": "Mittal Sports Complex",
-      "category": "sports",
-      "reason": "No matching building or area in OpenStreetMap. Owner to give position."
+      "name": "LHC",
+      "landmark": "lecture-hall-complex",
+      "stand": {
+        "x": 151.6,
+        "z": 209.7
+      }
+    },
+    {
+      "name": "SAC Circle",
+      "position": {
+        "x": -730.8,
+        "z": -195.7
+      },
+      "stand": {
+        "x": -730.8,
+        "z": -173.7
+      },
+      "note": "Centre of OSM roundabout \"SAC Circle\"; stand south of it, facing north (Zanskar on the right)."
+    },
+    {
+      "name": "Central Library",
+      "landmark": "central-library",
+      "stand": {
+        "x": -93.3,
+        "z": 85
+      }
+    },
+    {
+      "name": "Jwala Circle",
+      "position": {
+        "x": -788.9,
+        "z": -451.6
+      },
+      "stand": {
+        "x": -803.9,
+        "z": -456.6
+      },
+      "note": "OSM roundabout \"S.S. Bhattnagar Circle\", next to Kumaon and Jwalamukhi."
+    },
+    {
+      "name": "Himadri Circle (Flag)",
+      "position": {
+        "x": 180.6,
+        "z": 18.2
+      },
+      "stand": {
+        "x": 130.6,
+        "z": 18.2
+      },
+      "note": "Centre of OSM \"Himadri Circle\"; stand 50 m away so the 40 m flag fits in view (look up with the mouse)."
     }
   ]
 }

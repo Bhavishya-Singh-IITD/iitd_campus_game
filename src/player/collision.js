@@ -17,7 +17,8 @@ function pointInPolygon(p, x, z) {
   return inside;
 }
 
-export function createCollision(data, { radius = 0.4 } = {}) {
+// extraPolygons: more footprints to block (e.g. the flag's plinth), height 2 m.
+export function createCollision(data, { radius = 0.4, extraPolygons = [] } = {}) {
   const grid = new Map(); // key -> { segs: [], polys: [] }
   const cell = (cx, cz) => {
     const k = cellKey(cx, cz);
@@ -31,12 +32,14 @@ export function createCollision(data, { radius = 0.4 } = {}) {
   };
 
   // Walls: every edge of a polygon, stored in each cell it (plus the player radius) touches.
-  // h = wall height, used by the camera ray (boundary walls have h = 0: invisible).
-  const addRing = (ring, h) => {
+  // h / minH = wall top / bottom, used by the camera ray (boundary walls have h = 0: invisible).
+  // walk = false: the wall starts above head height (roof over a passage), so the player
+  // walks under it, but it still blocks the camera.
+  const addRing = (ring, h, minH = 0, walk = true) => {
     for (let i = 0; i < ring.length; i++) {
       const [ax, az] = ring[i];
       const [bx, bz] = ring[(i + 1) % ring.length];
-      const seg = { ax, az, bx, bz, h };
+      const seg = { ax, az, bx, bz, h, minH, walk };
       forCells(
         Math.min(ax, bx) - radius, Math.min(az, bz) - radius,
         Math.max(ax, bx) + radius, Math.max(az, bz) + radius,
@@ -45,14 +48,22 @@ export function createCollision(data, { radius = 0.4 } = {}) {
     }
   };
 
-  for (const b of data.buildings) {
-    addRing(b.polygon, b.height);
-    const xs = b.polygon.map((p) => p[0]);
-    const zs = b.polygon.map((p) => p[1]);
+  const addBlocker = (polygon, h) => {
+    addRing(polygon, h);
+    const xs = polygon.map((p) => p[0]);
+    const zs = polygon.map((p) => p[1]);
     forCells(Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs), (c) =>
-      c.polys.push(b.polygon)
+      c.polys.push(polygon)
     );
+  };
+  const ceilings = []; // undersides of roofs over passages (few, checked directly)
+  for (const b of data.buildings) {
+    if (b.minHeight > 0) {
+      addRing(b.polygon, b.height, b.minHeight, false);
+      ceilings.push({ polygon: b.polygon, y: b.minHeight });
+    } else addBlocker(b.polygon, b.height);
   }
+  for (const p of extraPolygons) addBlocker(p, 2);
 
   const boundary = data.boundary?.polygon || null;
   if (boundary) addRing(boundary, 0);
@@ -74,6 +85,7 @@ export function createCollision(data, { radius = 0.4 } = {}) {
       if (!c) return;
       let moved = false;
       for (const s of c.segs) {
+        if (!s.walk) continue;
         const dx = s.bx - s.ax, dz = s.bz - s.az;
         const len2 = dx * dx + dz * dz || 1e-9;
         const t = Math.max(0, Math.min(1, ((p.x - s.ax) * dx + (p.z - s.az) * dz) / len2));
@@ -128,9 +140,17 @@ export function createCollision(data, { radius = 0.4 } = {}) {
         const t = (wx * sz - wz * sx) / den;
         const u = (wx * dz - wz * dx) / den;
         if (t <= 0 || t >= best || u < 0 || u > 1) continue;
-        if (oy + dy * t <= s.h) best = t;
+        const y = oy + dy * t;
+        if (y <= s.h && y >= s.minH) best = t;
       }
     });
+    // Ray going up into the ceiling of a passage (camera would end up inside the roof).
+    if (dy > 0) {
+      for (const c of ceilings) {
+        const t = (c.y - oy) / dy;
+        if (t > 0 && t < best && pointInPolygon(c.polygon, ox + dx * t, oz + dz * t)) best = t;
+      }
+    }
     return best;
   }
 
@@ -142,5 +162,22 @@ export function createCollision(data, { radius = 0.4 } = {}) {
       }
   }
 
-  return { radius, move, isBlocked, raycastWalls, boundary };
+  // Nearest open spot to (x, z), at least minDist away (rings of 16 points, 3 m apart).
+  // Open = not inside anything, with 1.2 m of room around it.
+  function findFreeSpot(x, z, minDist = 0) {
+    const roomy = (px, pz) =>
+      !isBlocked(px, pz) &&
+      [[1.2, 0], [-1.2, 0], [0, 1.2], [0, -1.2]].every(([ox, oz]) => !isBlocked(px + ox, pz + oz));
+    for (let r = minDist; r <= minDist + 150; r += 3) {
+      const steps = r === 0 ? 1 : 16;
+      for (let i = 0; i < steps; i++) {
+        const a = (i / steps) * Math.PI * 2;
+        const px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r;
+        if (roomy(px, pz)) return { x: px, z: pz };
+      }
+    }
+    return null;
+  }
+
+  return { radius, move, isBlocked, raycastWalls, findFreeSpot, boundary };
 }

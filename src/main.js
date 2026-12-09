@@ -5,6 +5,10 @@ import { createPlayer, spawnAtGate } from './player/player.js';
 import { createFollowCamera } from './player/camera.js';
 import { createControlsHint, createSpeedControl } from './ui/hud.js';
 import { createLandmarks } from './game/landmarks.js';
+import { createProps } from './world/props.js';
+import { createGroundText } from './world/groundText.js';
+import { createQuickTravel } from './ui/menu.js';
+import { createMinimap } from './ui/minimap.js';
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x87ceeb);
@@ -40,11 +44,40 @@ let campus = null;
 let collision = null;
 let player = null;
 let landmarks = null;
+let props = null;
+let minimap = null;
 const speedControl = createSpeedControl({ onChange: (v) => player?.setSpeedMultiplier(v) });
+
+// Horizontal field of view of the camera, for the minimap's view cone.
+const horizontalFov = () =>
+  (2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect) * 180) / Math.PI;
+
+// Jump to a place from the list: nearest open spot, facing the place.
+function goTo(place) {
+  if (!player || !collision) return;
+  let spot;
+  if (place.spawn) spot = spawnAtGate(campus.data, collision);
+  else {
+    const s = place.stand;
+    spot = s && !collision.isBlocked(s.x, s.z) ? { x: s.x, z: s.z } : collision.findFreeSpot(place.x, place.z);
+    if (spot) {
+      const dx = place.x - spot.x, dz = place.z - spot.z;
+      spot.yaw = Math.hypot(dx, dz) > 0.5 ? Math.atan2(dx, dz) : player.object.rotation.y;
+    }
+  }
+  if (!spot) {
+    console.warn(`No open spot found near ${place.name}`);
+    return;
+  }
+  player.place(spot.x, spot.z, spot.yaw);
+  followCam.setBehind(spot.yaw);
+}
 
 async function start() {
   campus = await loadCampus(scene);
-  collision = createCollision(campus.data);
+  props = createProps(scene, campus.data);
+  createGroundText(scene, campus.data);
+  collision = createCollision(campus.data, { extraPolygons: props.colliders });
   player = await createPlayer(scene);
   player.setSpeedMultiplier(speedControl.value);
 
@@ -58,10 +91,17 @@ async function start() {
   }
   followCam.setBehind(player.object.rotation.y);
 
+  minimap = createMinimap(campus.data, { horizontalFov: horizontalFov() });
+
   // Landmarks are extra: if they fail to load, the game still runs.
   try {
     landmarks = await createLandmarks(scene, campus.data);
     console.log(`Landmarks: ${landmarks.count}`);
+    if (landmarks.places.length) {
+      const menu = createQuickTravel(landmarks.places, goTo);
+      // Building inspector card goes below the jump list.
+      info.style.top = `${menu.element.getBoundingClientRect().bottom + 10}px`;
+    }
   } catch (err) {
     console.warn('Landmarks not loaded:', err.message);
   }
@@ -125,6 +165,7 @@ window.addEventListener('resize', () => {
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
   landmarks?.setSize(window.innerWidth, window.innerHeight);
+  minimap?.setFov(horizontalFov());
 });
 
 // ---------- Game loop ----------
@@ -137,7 +178,9 @@ function animate() {
   if (player) {
     player.update(dt, followCam.yaw, collision);
     followCam.update(dt, player.object.position, collision);
+    minimap?.update(player.object.position, followCam.yaw);
   }
+  props?.update(timer.getElapsed());
   renderer.render(scene, camera);
   if (landmarks && player) {
     landmarks.update(player.object.position);
