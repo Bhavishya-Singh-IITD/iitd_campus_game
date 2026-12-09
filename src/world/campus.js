@@ -5,6 +5,7 @@
 
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { applyOverrides, BRIDGES } from './overrides.js';
 
 // ---------- Colours ----------
 const BUILDING_COLORS = {
@@ -172,11 +173,60 @@ function flatMaterial({ color, layer }) {
 
 const layerY = (layer) => layer * 0.03;
 
+// ---------- Sky bridges ----------
+const BRIDGE_COLOR = 0xd9d4c7; // light concrete
+
+function closestOnSegment(p, a, b) {
+  const dx = b[0] - a[0], dz = b[1] - a[1];
+  const len2 = dx * dx + dz * dz || 1;
+  const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / len2));
+  return [a[0] + t * dx, a[1] + t * dz];
+}
+
+// Closest pair of points between two (non-overlapping) polygon outlines.
+function closestPoints(A, B) {
+  let best = { d: Infinity, a: null, b: null };
+  const scan = (P, Q, flip) => {
+    for (const p of P) {
+      for (let i = 0; i < Q.length; i++) {
+        const q = closestOnSegment(p, Q[i], Q[(i + 1) % Q.length]);
+        const d = Math.hypot(p[0] - q[0], p[1] - q[1]);
+        if (d < best.d) best = flip ? { d, a: q, b: p } : { d, a: p, b: q };
+      }
+    }
+  };
+  scan(A, B, false);
+  scan(B, A, true);
+  return best;
+}
+
+function bridgeGeometry(data, { from, to, fromPoint, toPoint, floor = 3.5, height = 3, width = 3.5 }) {
+  const A = data.buildings.find((b) => b.id === from);
+  const B = data.buildings.find((b) => b.id === to);
+  if (!A || !B) {
+    console.warn(`Bridge skipped: building ${!A ? from : to} not found`);
+    return null;
+  }
+  let { d, a, b } = closestPoints(A.polygon, B.polygon);
+  if (fromPoint && toPoint) {
+    a = fromPoint;
+    b = toPoint;
+    d = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  }
+  if (!a || d < 0.5) return null;
+  const overlap = 1; // push 1 m into each building so the ends are hidden
+  const geo = new THREE.BoxGeometry(d + overlap * 2, height, width);
+  geo.rotateY(-Math.atan2(b[1] - a[1], b[0] - a[0]));
+  geo.translate((a[0] + b[0]) / 2, floor + height / 2, (a[1] + b[1]) / 2);
+  return geo.toNonIndexed();
+}
+
 // ---------- Main ----------
 export async function loadCampus(scene, url = `${import.meta.env.BASE_URL}data/campus.json`) {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Could not load ${url} (HTTP ${res.status})`);
   const data = await res.json();
+  applyOverrides(data);
 
   const group = new THREE.Group();
   group.name = 'campus';
@@ -249,6 +299,22 @@ export async function loadCampus(scene, url = `${import.meta.env.BASE_URL}data/c
     const mesh = new THREE.Mesh(stripGeometry(pos, idx), flatMaterial(GROUND_STYLES[style]));
     mesh.name = `roads-${style}`;
     group.add(mesh);
+  }
+
+  // Sky bridges (from overrides.js), merged into one mesh
+  const bridgeGeos = [];
+  for (const br of BRIDGES) {
+    const geo = bridgeGeometry(data, br);
+    if (geo) bridgeGeos.push(geo);
+  }
+  if (bridgeGeos.length) {
+    const mesh = new THREE.Mesh(
+      mergeGeometries(bridgeGeos, false),
+      new THREE.MeshLambertMaterial({ color: BRIDGE_COLOR })
+    );
+    mesh.name = 'bridges';
+    group.add(mesh);
+    bridgeGeos.forEach((g) => g.dispose());
   }
 
   scene.add(group);
