@@ -1,0 +1,461 @@
+{
+  "about": "Landmarks shown in the game. Positions are in meters (x = east, z = south), from OSM. Replace each \"TODO: verify\" line with a real fact.",
+  "landmarks": [
+    {
+      "id": "iit-main-gate",
+      "name": "IIT Main Gate",
+      "category": "gate",
+      "osm": [
+        "node/301037272"
+      ],
+      "position": {
+        "x": 380.1,
+        "z": -77.3
+      },
+      "info": [
+        "TODO: verify",
+        "TODO: verify"
+      ]
+    },
+    {
+      "id": "hostel-gate",
+      "name": "Hostel Gate",
+      "category": "gate",
+      "osm": [
+        "node/5246568790"
+      ],
+      "position": {
+        "x": -746.5,
+        "z": -541.5
+      },
+      "info": [
+        "TODO: verify",
+        "TODO: verify"
+      ]
+    },
+    {
+      "id": "jnu-gate",
+      "name": "JNU Gate",
+      "category": "gate",
+      "osm": [
+        "node/5034101924"
+      ],
+      "position": {
+        "x": -1302.1,
+        "z": -114
+      },
+      "info": [
+        "TODO: verify",
+        "TODO: verify"
+      ]
+    },
+    {
+      "id": "mehrauli-gate",
+      "name": "Mehrauli Gate",
+      "category": "gate",
+      "osm": [
+        "node/3636401292"
+      ],
+      "position": {
+        "x": 747,
+        "z": 245.8
+      },
+      "info": [
+        "TODO: verify",
+        "TODO: verify"
+      ]
+    },
+    {
+      "id": "main-building",
+      "name": "Main Building",
+      "category": "academic",
+      "osm": [
+        "way/44408525"
+      ],
+      "position": {
+        "x": -28.4,
+        "z": -39.7
+      },
+      "info": [
+        "TODO: verify",
+        "TODO: verify"
+      ]
+    },
+    {
+      "id": "academic-complex-east",
+      "name": "Academic Complex East",
+      "category": "academic",
+      "osm": [
+        "way/1088204564"
+      ],
+      "position": {
+        "x": 199.8,
+        "z": 106
+      },
+      "info": [
+        "TODO: verify",
+        "TODO: verify"
+      ]
+    },
+    {
+      "id": "academic-complex-west",
+      "name": "Academic Complex West",
+      "category": "academic",
+      "osm": [
+        "way/1088204565"
+      ],
+      "position": {
+        "x": -114.2,
+        "z": 238.6
+      },
+      "info": [
+        "TODO: verify",
+        "TODO: verify"
+      ]
+    },
+    {
+      "id": "lecture-hall-complex",
+      "name": "Lecture Hall Complex (LHC)",
+      "category": "academic",
+      "osm": [
+        "relation/19120455"
+      ],
+      "position": {
+        "x": 55.8,
+        "z": 218.1
+      },
+      "info": [
+        "TODO: verify",
+        "TODO: verify"
+      ]
+    },
+    {
+      "id": "dogra-hall",
+      "name": "Dogra Hall",
+      "category": "academic",
+      "osm": [
+        "way/1097568674"
+      ],
+      "position": {
+        "x": -50.3,
+        "z": 25
+      },
+      "info": [
+        "TODO: verify",
+        "TODO: verify"
+      ]
+    },
+    {
+      "id": "central-library",
+      "name": "Central Library",
+      "category": "academic",
+      "osm": [
+        "way/272259457"
+      ],
+      "position": {
+        "x": -116.3,
+        "z": 42.3
+      },
+      "info": [
+        "TODO: verify",
+        "TODO: verify"
+      ]
+    },
+    {
+      "id": "student-activity-centre",
+      "name": "Student Activity Centre (SAC)",
+      "category": "student life",
+      "osm": [
+        "way/351840871",
+        "way/351840888"
+      ],
+      "position": {
+        "x": -683.6,
+        "z": -67.8
+      },
+      "info": [
+        "TODO: verify",
+        "TODO: verify"
+      ]
+    },
+    {
+      "id": "athletic-ground",
+      "name": "Athletic Ground",
+      "category": "sports",
+      "osm": [
+        "way/358765528"
+      ],
+      "position": {
+        "x": -223.6,
+        "z": 151.9
+      },
+      "info": [
+        "TODO: verify",
+        "TODO: verify"
+      ]
+    },
+    {
+      "id": "satpura-house",
+      "name": "Satpura House",
+      "category": "hostel",
+      "osm": [
+        "way/256266967"
+      ],
+      "position": {
+        "x": -454.5,
+        "z": -354.7
+      },
+      "info": [
+        "TODO: verify",
+        "TODO: verify"
+      ]
+    },
+    {
+      "id": "vindhyachal-hostel",
+      "name": "Vindhyachal Hostel",
+      "category": "hostel",
+      "osm": [
+        "way/301448255"
+      ],
+      "position": {
+        "x": -608.6,
+        "z": -387.7
+      },
+      "info": [
+        "TODO: verify",
+        "TODO: verify"
+      ]
+    },
+    {
+      "id": "shivalik-hostel",
+      "name": "Shivalik Hostel",
+      "category": "hostel",
+      "osm": [
+        "way/358699046",
+        "way/351840823",
+        "way/351840825",
+        "way/351840828",
+        "way/351840829"
+      ],
+      "position": {
+        "x": -639.8,
+        "z": -279.9
+      },
+      "info": [
+        "TODO: verify",
+        "TODO: verify"
+      ]
+    },
+    {
+      "id": "himadri",
+      "name": "Himadri",
+      "category": "hostel",
+      "osm": [
+        "way/351868136"
+      ],
+      "position": {
+        "x": 441.7,
+        "z": -32.8
+      },
+      "info": [
+        "TODO: verify",
+        "TODO: verify"
+      ],
+      "note": "OSM does not say \"hostel\"; marked as one from its name. Verify."
+    },
+    {
+      "id": "udaigiri",
+      "name": "Udaigiri",
+      "category": "hostel",
+      "osm": [
+        "way/358870958"
+      ],
+      "position": {
+        "x": -307.8,
+        "z": -290.5
+      },
+      "info": [
+        "TODO: verify",
+        "TODO: verify"
+      ],
+      "note": "OSM does not say \"hostel\"; marked as one from its name. Verify."
+    },
+    {
+      "id": "girnar",
+      "name": "Girnar",
+      "category": "hostel",
+      "osm": [
+        "way/358870959"
+      ],
+      "position": {
+        "x": -369.8,
+        "z": -288.9
+      },
+      "info": [
+        "TODO: verify",
+        "TODO: verify"
+      ],
+      "note": "OSM does not say \"hostel\"; marked as one from its name. Verify."
+    },
+    {
+      "id": "aravali-hostel",
+      "name": "Aravali Hostel",
+      "category": "hostel",
+      "osm": [
+        "way/358870961"
+      ],
+      "position": {
+        "x": -888.6,
+        "z": -409.7
+      },
+      "info": [
+        "TODO: verify",
+        "TODO: verify"
+      ]
+    },
+    {
+      "id": "karakoram",
+      "name": "Karakoram",
+      "category": "hostel",
+      "osm": [
+        "way/358870962"
+      ],
+      "position": {
+        "x": -936.7,
+        "z": -290.4
+      },
+      "info": [
+        "TODO: verify",
+        "TODO: verify"
+      ],
+      "note": "OSM does not say \"hostel\"; marked as one from its name. Verify."
+    },
+    {
+      "id": "nilgiri",
+      "name": "Nilgiri",
+      "category": "hostel",
+      "osm": [
+        "way/358870963"
+      ],
+      "position": {
+        "x": -998.6,
+        "z": -178.6
+      },
+      "info": [
+        "TODO: verify",
+        "TODO: verify"
+      ],
+      "note": "OSM does not say \"hostel\"; marked as one from its name. Verify."
+    },
+    {
+      "id": "kumaon-hostel",
+      "name": "Kumaon Hostel",
+      "category": "hostel",
+      "osm": [
+        "way/543282135"
+      ],
+      "position": {
+        "x": -702.4,
+        "z": -470.6
+      },
+      "info": [
+        "TODO: verify",
+        "TODO: verify"
+      ]
+    },
+    {
+      "id": "dronagiri-house",
+      "name": "Dronagiri House",
+      "category": "hostel",
+      "osm": [
+        "way/1527964005"
+      ],
+      "position": {
+        "x": -463.5,
+        "z": -199.3
+      },
+      "info": [
+        "TODO: verify",
+        "TODO: verify"
+      ]
+    },
+    {
+      "id": "saptagiri-house",
+      "name": "Saptagiri House",
+      "category": "hostel",
+      "osm": [
+        "way/1527964006"
+      ],
+      "position": {
+        "x": -533.6,
+        "z": -243.7
+      },
+      "info": [
+        "TODO: verify",
+        "TODO: verify"
+      ]
+    },
+    {
+      "id": "zanskar-hostel",
+      "name": "Zanskar Hostel",
+      "category": "hostel",
+      "osm": [
+        "relation/5275220"
+      ],
+      "position": {
+        "x": -613.3,
+        "z": -192.1
+      },
+      "info": [
+        "TODO: verify",
+        "TODO: verify"
+      ]
+    },
+    {
+      "id": "hostel",
+      "name": "Hostel",
+      "category": "hostel",
+      "osm": [
+        "way/31565434"
+      ],
+      "position": {
+        "x": -619.2,
+        "z": 630.3
+      },
+      "info": [
+        "TODO: verify",
+        "TODO: verify"
+      ],
+      "note": "Outside the campus boundary in OSM; may not be an IIT hostel."
+    },
+    {
+      "id": "new-hostel",
+      "name": "New hostel",
+      "category": "hostel",
+      "osm": [
+        "way/131655350"
+      ],
+      "position": {
+        "x": -576.1,
+        "z": 614
+      },
+      "info": [
+        "TODO: verify",
+        "TODO: verify"
+      ],
+      "note": "Outside the campus boundary in OSM; may not be an IIT hostel."
+    }
+  ],
+  "unmatched": [
+    {
+      "name": "Sports Complex",
+      "category": "sports",
+      "reason": "No matching building or area in OpenStreetMap. Owner to give position."
+    },
+    {
+      "name": "Mittal Sports Complex",
+      "category": "sports",
+      "reason": "No matching building or area in OpenStreetMap. Owner to give position."
+    }
+  ]
+}

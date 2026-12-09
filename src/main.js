@@ -4,6 +4,7 @@ import { createCollision } from './player/collision.js';
 import { createPlayer, spawnAtGate } from './player/player.js';
 import { createFollowCamera } from './player/camera.js';
 import { createControlsHint, createSpeedControl } from './ui/hud.js';
+import { createLandmarks } from './game/landmarks.js';
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x87ceeb);
@@ -38,6 +39,7 @@ const followCam = createFollowCamera(camera, renderer.domElement);
 let campus = null;
 let collision = null;
 let player = null;
+let landmarks = null;
 const speedControl = createSpeedControl({ onChange: (v) => player?.setSpeedMultiplier(v) });
 
 async function start() {
@@ -55,6 +57,14 @@ async function start() {
     player.place(0, 0, 0);
   }
   followCam.setBehind(player.object.rotation.y);
+
+  // Landmarks are extra: if they fail to load, the game still runs.
+  try {
+    landmarks = await createLandmarks(scene, campus.data);
+    console.log(`Landmarks: ${landmarks.count}`);
+  } catch (err) {
+    console.warn('Landmarks not loaded:', err.message);
+  }
 }
 start().catch((err) => console.error('Game failed to start:', err));
 
@@ -114,17 +124,24 @@ window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
+  landmarks?.setSize(window.innerWidth, window.innerHeight);
 });
 
 // ---------- Game loop ----------
-const clock = new THREE.Clock();
+const timer = new THREE.Timer();
+timer.connect(document); // pauses time while the tab is hidden
 function animate() {
   requestAnimationFrame(animate);
-  const dt = Math.min(clock.getDelta(), 0.05); // avoid huge jumps after a tab switch
+  timer.update();
+  const dt = Math.min(Math.max(timer.getDelta(), 0), 0.05); // avoid huge jumps on a slow frame
   if (player) {
     player.update(dt, followCam.yaw, collision);
     followCam.update(dt, player.object.position, collision);
   }
   renderer.render(scene, camera);
+  if (landmarks && player) {
+    landmarks.update(player.object.position);
+    landmarks.render(scene, camera);
+  }
 }
 animate();

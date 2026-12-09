@@ -12,6 +12,9 @@ import { fileURLToPath } from 'node:url';
 
 // ---------- Settings ----------
 const BBOX = { south: 28.538, west: 77.181, north: 28.552, east: 77.202 };
+// Gates are searched in a slightly bigger box: some (e.g. JNU Gate) sit on the
+// campus boundary just outside BBOX.
+const GATE_BBOX = { south: 28.535, west: 77.175, north: 28.556, east: 77.205 };
 const CENTER = { lat: 28.545, lon: 77.1926 };
 
 const HIGHWAY_TYPES = ['footway', 'path', 'service', 'residential', 'tertiary'];
@@ -48,7 +51,7 @@ function buildQuery() {
   relation["natural"~"^(water|wood)$"]${b};
   way["amenity"="university"]["name"~"${CAMPUS_NAME}"]${b};
   relation["amenity"="university"]["name"~"${CAMPUS_NAME}"]${b};
-  node["barrier"~"^(gate|lift_gate|entrance)$"]["name"]${b};
+  node["barrier"~"^(gate|lift_gate|entrance)$"]["name"](${GATE_BBOX.south},${GATE_BBOX.west},${GATE_BBOX.north},${GATE_BBOX.east});
 );
 out geom;`;
 }
@@ -241,7 +244,7 @@ async function main() {
 
     if (type) {
       for (const { polygon, holes } of areaShapes(el)) {
-        const g = { type, polygon };
+        const g = { id: `${el.type}/${el.id}`, name: tags.name || null, type, polygon };
         if (holes.length) g.holes = holes;
         grounds.push(g);
       }
