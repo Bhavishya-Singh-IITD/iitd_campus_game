@@ -9,6 +9,7 @@ import { createProps } from './world/props.js';
 import { createGroundText } from './world/groundText.js';
 import { createQuickTravel } from './ui/menu.js';
 import { createMinimap } from './ui/minimap.js';
+import { createFullMap } from './ui/fullmap.js';
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x87ceeb);
@@ -46,6 +47,7 @@ let player = null;
 let landmarks = null;
 let props = null;
 let minimap = null;
+let fullMap = null;
 const speedControl = createSpeedControl({ onChange: (v) => player?.setSpeedMultiplier(v) });
 
 // Horizontal field of view of the camera, for the minimap's view cone.
@@ -71,6 +73,8 @@ function goTo(place) {
   }
   player.place(spot.x, spot.z, spot.yaw);
   followCam.setBehind(spot.yaw);
+  if (place.lookUp) followCam.lookUp(); // e.g. the tall flag at Himadri Circle
+  else followCam.setPitch(0.2); // a bit flatter than normal, so the building and its name fit
 }
 
 async function start() {
@@ -91,16 +95,25 @@ async function start() {
   }
   followCam.setBehind(player.object.rotation.y);
 
-  minimap = createMinimap(campus.data, { horizontalFov: horizontalFov() });
+  fullMap = createFullMap(campus.data, { horizontalFov: horizontalFov() });
+  minimap = createMinimap(campus.data, { horizontalFov: horizontalFov(), onClick: () => fullMap.open() });
+  if (props.flag) {
+    minimap.setFlag(props.flag);
+    fullMap.setFlag(props.flag);
+  }
 
   // Landmarks are extra: if they fail to load, the game still runs.
   try {
     landmarks = await createLandmarks(scene, campus.data);
     console.log(`Landmarks: ${landmarks.count}`);
-    if (landmarks.places.length) {
-      const menu = createQuickTravel(landmarks.places, goTo);
-      // Building inspector card goes below the jump list.
-      info.style.top = `${menu.element.getBoundingClientRect().bottom + 10}px`;
+    minimap.setPlaces(landmarks.places, landmarks.roads);
+    fullMap.setPlaces(landmarks.places, landmarks.roads);
+    if (landmarks.jumps.length) {
+      const menu = createQuickTravel(landmarks.jumps, goTo);
+      // Building inspector card goes below the jump list (which grows when a group opens).
+      const placeInfo = () => (info.style.top = `${menu.element.getBoundingClientRect().bottom + 10}px`);
+      placeInfo();
+      new ResizeObserver(placeInfo).observe(menu.element);
     }
   } catch (err) {
     console.warn('Landmarks not loaded:', err.message);
@@ -159,6 +172,13 @@ renderer.domElement.addEventListener('click', (e) => {
   showInfo(b);
 });
 
+// ---------- Full map keys: M opens / closes, Esc closes ----------
+window.addEventListener('keydown', (e) => {
+  if (e.target instanceof HTMLInputElement || !fullMap) return;
+  if (e.code === 'KeyM' && !e.repeat) fullMap.toggle();
+  else if (e.code === 'Escape') fullMap.close();
+});
+
 // ---------- Resize ----------
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
@@ -166,6 +186,7 @@ window.addEventListener('resize', () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
   landmarks?.setSize(window.innerWidth, window.innerHeight);
   minimap?.setFov(horizontalFov());
+  fullMap?.setFov(horizontalFov());
 });
 
 // ---------- Game loop ----------
@@ -176,9 +197,13 @@ function animate() {
   timer.update();
   const dt = Math.min(Math.max(timer.getDelta(), 0), 0.05); // avoid huge jumps on a slow frame
   if (player) {
-    player.update(dt, followCam.yaw, collision);
-    followCam.update(dt, player.object.position, collision);
+    if (!fullMap?.isOpen) {
+      // The game pauses while the full map is open.
+      player.update(dt, followCam.yaw, collision);
+      followCam.update(dt, player.object.position, collision);
+    }
     minimap?.update(player.object.position, followCam.yaw);
+    fullMap?.setPlayer(player.object.position, followCam.yaw);
   }
   props?.update(timer.getElapsed());
   renderer.render(scene, camera);

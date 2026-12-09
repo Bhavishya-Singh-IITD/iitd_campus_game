@@ -1,23 +1,20 @@
 // Text painted flat on the ground:
 // - "MAIN ROAD" every so often along the main road, from the Main Gate to SAC Circle
 //   (route follows OSM roads named "IIT Delhi Main Road", plus short links between them)
-// - names on grounds (BT Lawn, Hockey / Cricket / Football Ground)
+// - the name of every named ground (BT Lawn, Hockey Ground, Red Square, ...)
+// - names of the other named roads, along the road (like on a map)
 
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { groundLabels, roadGroups, boxAlong } from '../game/places.js';
 
 const MAIN_ROAD_NAME = /^IIT Delhi Main Road$/i;
 const ROUTE_END_ROAD = 'SAC Circle'; // route ends at this roundabout
 const LABEL_EVERY = 70; // m between "MAIN ROAD" markings
 const TEXT_Y = 0.2; // just above roads (0.12) and footpaths (0.15)
 
-// Ground names: OSM ground id -> text
-export const GROUND_NAMES = [
-  { id: 'way/358701096', text: 'BT Lawn' }, // OSM "Bio-Tech Lawns", in front of Main Building
-  { id: 'way/172078609', text: 'Hockey Ground' }, // OSM pitch, sport=field_hockey
-  { id: 'way/358705664', text: 'Cricket Ground' }, // OSM pitch, sport=cricket
-  { id: 'way/358705665', text: 'Football Ground' }, // OSM pitch, sport=soccer
-];
+const ROAD_TEXT_EVERY = 150; // m between road names on the same road
+const ROAD_TEXT_HEIGHT = { tertiary: 3.2, residential: 2.6, service: 2.2 }; // letter band (m)
 
 // ---------- Route along the main road ----------
 const key = (p) => `${p[0]},${p[1]}`;
@@ -194,45 +191,6 @@ function flatPlane(width, height, x, z, upX, upZ) {
   return geo;
 }
 
-// Box of a polygon along axis (ax, az): centre and lengths along / across the axis.
-function boxAlong(poly, ax, az) {
-  let mx = 0, mz = 0;
-  for (const [x, z] of poly) { mx += x; mz += z; }
-  mx /= poly.length;
-  mz /= poly.length;
-  let minA = Infinity, maxA = -Infinity, minB = Infinity, maxB = -Infinity;
-  for (const [x, z] of poly) {
-    const a = (x - mx) * ax + (z - mz) * az;
-    const b = (x - mx) * -az + (z - mz) * ax;
-    minA = Math.min(minA, a); maxA = Math.max(maxA, a);
-    minB = Math.min(minB, b); maxB = Math.max(maxB, b);
-  }
-  const ca = (minA + maxA) / 2, cb = (minB + maxB) / 2;
-  return {
-    cx: mx + ax * ca - az * cb,
-    cz: mz + az * ca + ax * cb,
-    ax, az,
-    long: maxA - minA,
-    short: maxB - minB,
-  };
-}
-
-// Box along the polygon's own long axis (principal axis).
-function orientedBox(poly) {
-  let mx = 0, mz = 0;
-  for (const [x, z] of poly) { mx += x; mz += z; }
-  mx /= poly.length;
-  mz /= poly.length;
-  let sxx = 0, szz = 0, sxz = 0;
-  for (const [x, z] of poly) {
-    sxx += (x - mx) ** 2;
-    szz += (z - mz) ** 2;
-    sxz += (x - mx) * (z - mz);
-  }
-  const ang = 0.5 * Math.atan2(2 * sxz, sxx - szz);
-  return boxAlong(poly, Math.cos(ang), Math.sin(ang));
-}
-
 // Closest point of a polyline to (x, z), with the direction of that piece.
 function nearestOnPath(path, x, z) {
   let best = null;
@@ -275,33 +233,66 @@ export function createGroundText(scene, data) {
     console.warn('Main road route not found; "MAIN ROAD" text skipped.');
   }
 
+  // ----- Ground names -----
   const placed = [];
-  for (const { id, text } of GROUND_NAMES) {
-    const g = (data.grounds || []).find((x) => x.id === id);
-    if (!g) {
-      console.warn(`Ground ${id} (${text}) not found in campus.json`);
-      continue;
-    }
-    // Long grounds: text along their length. Roundish ones: text parallel to the main road.
-    let box = orientedBox(g.polygon);
+  for (const g of groundLabels(data)) {
+    let box = g.box;
     const near = route && nearestOnPath(route, box.cx, box.cz);
-    if (near && box.long < box.short * 1.3) box = boxAlong(g.polygon, near.dx, near.dz);
+    // Long grounds: text along their length. Roundish ones: text parallel to the main road.
+    if (!box.band && near && box.long < box.short * 1.3) box = boxAlong(g.polygons.flat(), near.dx, near.dz);
 
-    const { tex, aspect } = labelTexture(text);
-    let h = Math.min(box.short * 0.4, 24);
+    const { tex, aspect } = labelTexture(g.name);
+    let h = Math.min(box.short * (box.band ? 0.6 : 0.4), 24);
     let w = h * aspect;
-    if (w > box.long * 0.8) { w = box.long * 0.8; h = w / aspect; }
+    const maxW = box.band ? box.long : box.long * 0.8;
+    if (w > maxW) { w = maxW; h = w / aspect; }
 
-    // Text "up" points away from the main road, so it reads upright from the road.
     let upX = -box.az, upZ = box.ax;
-    if (near && (box.cx - near.x) * upX + (box.cz - near.z) * upZ < 0) { upX = -upX; upZ = -upZ; }
+    if (box.band) {
+      // In the end band of a ground: reads upright when looking in from that end.
+      if ((g.cx - box.cx) * upX + (g.cz - box.cz) * upZ < 0) { upX = -upX; upZ = -upZ; }
+    } else if (near && (box.cx - near.x) * upX + (box.cz - near.z) * upZ < 0) {
+      // Text "up" points away from the main road, so it reads upright from the road.
+      upX = -upX; upZ = -upZ;
+    }
     const mesh = new THREE.Mesh(flatPlane(w, h, box.cx, box.cz, upX, upZ), decalMaterial(tex));
-    mesh.name = `ground-text-${text}`;
+    mesh.name = `ground-text-${g.name}`;
     mesh.renderOrder = 1;
     scene.add(mesh);
-    placed.push(text);
+    placed.push(g.name);
   }
 
-  console.log(`Ground text: ${markings} "MAIN ROAD" markings; ${placed.join(', ')}`);
+  // ----- Road names, lying along the road (Main Road has its own markings) -----
+  let roadNames = 0;
+  for (const road of roadGroups(data)) {
+    if (road.name === 'Main Road') continue;
+    const { tex, aspect } = labelTexture(road.name);
+    const spots = [];
+    const geos = [];
+    for (const { points, type } of road.lines) {
+      const h = ROAD_TEXT_HEIGHT[type] || 1.8;
+      const w = h * aspect;
+      for (let i = 0; i < points.length - 1; i++) {
+        const [ax, az] = points[i], [bx, bz] = points[i + 1];
+        const len = Math.hypot(bx - ax, bz - az);
+        if (len < w + 4) continue;
+        const mx = (ax + bx) / 2, mz = (az + bz) / 2;
+        if (spots.some(([sx, sz]) => Math.hypot(sx - mx, sz - mz) < ROAD_TEXT_EVERY)) continue;
+        // Read left to right as on a north-up map: text runs east-ish (or north on N-S roads).
+        let rx = (bx - ax) / len, rz = (bz - az) / len;
+        if (rx < -0.01 || (Math.abs(rx) <= 0.01 && rz > 0)) { rx = -rx; rz = -rz; }
+        geos.push(flatPlane(w, h, mx, mz, rz, -rx));
+        spots.push([mx, mz]);
+      }
+    }
+    if (!geos.length) continue;
+    const mesh = new THREE.Mesh(mergeGeometries(geos, false), decalMaterial(tex));
+    mesh.name = `road-text-${road.name}`;
+    mesh.renderOrder = 1;
+    scene.add(mesh);
+    roadNames += geos.length;
+  }
+
+  console.log(`Ground text: ${markings} "MAIN ROAD" markings; ${roadNames} road names; grounds: ${placed.join(', ')}`);
   return { route };
 }

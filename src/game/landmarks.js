@@ -1,33 +1,36 @@
-// Landmarks from public/data/landmarks.json:
-// - a floating name label above each one, visible within 150 m, fading with distance
-// - an info card (bottom left) when the player is within 15 m of the landmark
+// Names in the 3D view:
+// - a floating label above every named place (landmarks from landmarks.json, plus
+//   named OSM buildings, shops, roundabouts; see places.js). Grounds are left out:
+//   their names are painted on the grass (world/groundText.js).
+//   Landmark labels show within 150 m, other labels within 100 m, fading with distance.
+// - an info card (bottom left) when the player is within 15 m of a landmark
 //   (measured to the building's walls, so big buildings work too)
+// Also reads the jump list from landmarks.json.
 
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+import { buildPlaces, roadGroups, pointInPolygon } from './places.js';
 
-const LABEL_RANGE = 150; // m, labels hidden beyond this
-const LABEL_FULL = 60; // m, labels fully visible up to this, then fade out
+const LANDMARK_RANGE = 150; // m, landmark labels hidden beyond this
+const LANDMARK_FULL = 60; // m, fully visible up to this, then fade out
+const OTHER_RANGE = 100; // m, same for the other names
+const OTHER_FULL = 40;
 const CARD_RANGE = 15; // m, card shows within this
 const CARD_KEEP = 18; // m, card stays until you're this far (stops flicker at the edge)
-const LABEL_LIFT = 4; // m above the roof (or the ground for gates)
+const LABEL_LIFT = 4; // m above the roof (or the ground for points)
 
-const CATEGORY_COLORS = {
+export const CATEGORY_COLORS = {
   gate: '#f5b942',
   academic: '#7fb3ff',
   hostel: '#ff8a65',
   sports: '#7ad67a',
+  ground: '#7ad67a',
   'student life': '#c58cff',
+  food: '#ffb74d',
+  shop: '#f48fb1',
+  services: '#4dd0e1',
+  housing: '#e0c48c',
+  circle: '#f5b942',
 };
-
-function pointInPolygon(p, x, z) {
-  let inside = false;
-  for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
-    const [xi, zi] = p[i];
-    const [xj, zj] = p[j];
-    if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) inside = !inside;
-  }
-  return inside;
-}
 
 function distanceToPolygon(p, x, z) {
   if (pointInPolygon(p, x, z)) return 0;
@@ -42,14 +45,16 @@ function distanceToPolygon(p, x, z) {
   return best;
 }
 
-function makeLabel(name, color) {
+function makeLabel(name, color, small) {
   const el = document.createElement('div');
   el.style.cssText =
-    'display:flex;align-items:center;gap:6px;padding:3px 8px;border-radius:12px;white-space:nowrap;' +
-    'background:rgba(20,24,32,0.72);color:#fff;font:600 13px/1.3 system-ui,sans-serif;' +
-    'pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,0.6);';
+    'display:flex;align-items:center;gap:6px;border-radius:12px;white-space:nowrap;color:#fff;' +
+    'pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,0.6);' +
+    (small
+      ? 'padding:2px 7px;background:rgba(20,24,32,0.55);font:500 12px/1.3 system-ui,sans-serif;'
+      : 'padding:3px 8px;background:rgba(20,24,32,0.72);font:600 13px/1.3 system-ui,sans-serif;');
   const dot = document.createElement('span');
-  dot.style.cssText = `width:8px;height:8px;border-radius:50%;background:${color};flex:none;`;
+  dot.style.cssText = `width:${small ? 6 : 8}px;height:${small ? 6 : 8}px;border-radius:50%;background:${color};flex:none;`;
   el.append(dot, name);
   return el;
 }
@@ -92,39 +97,41 @@ export async function createLandmarks(scene, campusData) {
   if (!res.ok) throw new Error(`Could not load ${url} (HTTP ${res.status})`);
   const { landmarks = [], quickTravel = [] } = await res.json();
 
+  const places = buildPlaces(campusData, landmarks);
+  const roads = roadGroups(campusData);
+
   // Labels are HTML elements drawn on top of the 3D view.
   const labelRenderer = new CSS2DRenderer();
   labelRenderer.setSize(window.innerWidth, window.innerHeight);
   labelRenderer.domElement.style.cssText = 'position:fixed;top:0;left:0;pointer-events:none;';
   document.body.appendChild(labelRenderer.domElement);
 
-  // id -> all shapes with that id (a building cut by a passage has several pieces)
-  const shapes = new Map();
-  for (const s of [...campusData.buildings, ...(campusData.grounds || [])]) {
-    if (!s.id) continue;
-    if (!shapes.has(s.id)) shapes.set(s.id, []);
-    shapes.get(s.id).push(s);
-  }
-
-  const items = landmarks.map((l) => {
-    const found = (l.osm || []).flatMap((id) => shapes.get(id) || []);
-    const roof = found.reduce((h, s) => Math.max(h, s.height || 0), 0);
-    const el = makeLabel(l.name, CATEGORY_COLORS[l.category] || '#ccc');
-    const obj = new CSS2DObject(el);
-    obj.position.set(l.position.x, l.labelHeight ?? roof + LABEL_LIFT, l.position.z);
-    obj.visible = false;
-    scene.add(obj);
-    return { l, el, obj, polygons: found.map((s) => s.polygon) };
-  });
+  const items = places
+    .filter((p) => p.kind !== 'ground')
+    .map((p) => {
+      const isLandmark = p.kind === 'landmark';
+      const el = makeLabel(p.name, CATEGORY_COLORS[p.category] || '#ccc', !isLandmark);
+      const obj = new CSS2DObject(el);
+      obj.position.set(p.x, p.labelHeight ?? p.height + LABEL_LIFT, p.z);
+      obj.visible = false;
+      scene.add(obj);
+      return {
+        p, el, obj,
+        top: obj.position.y,
+        range: isLandmark ? LANDMARK_RANGE : OTHER_RANGE,
+        full: isLandmark ? LANDMARK_FULL : OTHER_FULL,
+        card: isLandmark,
+      };
+    });
 
   const card = makeCard();
   let active = null;
 
-  // Distance from the player to the landmark: to its walls if it has a footprint,
+  // Distance from the player to a landmark: to its walls if it has a footprint,
   // otherwise to its point (gates).
   function distanceTo(item, x, z) {
-    if (!item.polygons.length) return Math.hypot(item.l.position.x - x, item.l.position.z - z);
-    return Math.min(...item.polygons.map((p) => distanceToPolygon(p, x, z)));
+    if (!item.p.polygons.length) return Math.hypot(item.p.x - x, item.p.z - z);
+    return Math.min(...item.p.polygons.map((poly) => distanceToPolygon(poly, x, z)));
   }
 
   function update(playerPos) {
@@ -134,15 +141,18 @@ export async function createLandmarks(scene, campusData) {
     let activeDist = Infinity;
 
     for (const it of items) {
-      // Label: visible within LABEL_RANGE of its anchor, fading after LABEL_FULL.
-      const d = Math.hypot(it.l.position.x - x, it.l.position.z - z);
-      it.obj.visible = d <= LABEL_RANGE;
+      // Label: visible within its range, fading after `full`.
+      const d = Math.hypot(it.p.x - x, it.p.z - z);
+      it.obj.visible = d <= it.range;
       if (it.obj.visible) {
-        const fade = d <= LABEL_FULL ? 1 : 1 - (d - LABEL_FULL) / (LABEL_RANGE - LABEL_FULL);
+        const fade = d <= it.full ? 1 : 1 - (d - it.full) / (it.range - it.full);
         it.el.style.opacity = fade.toFixed(2);
+        // Up close, a label above the roof would be off the top of the screen:
+        // bring it down in front of the building (the normal camera tilt sees ~4 m + 0.17 m per metre away).
+        it.obj.position.y = Math.min(it.top, Math.max(3, 4 + 0.17 * d));
       }
-      // Card: only check landmarks that could be close (cheap skip for far ones).
-      if (d < LABEL_RANGE + 300) {
+      // Card: only landmarks that could be close (cheap skip for far ones).
+      if (it.card && d < LANDMARK_RANGE + 300) {
         const wd = distanceTo(it, x, z);
         if (wd < nearestDist) {
           nearestDist = wd;
@@ -159,7 +169,7 @@ export async function createLandmarks(scene, campusData) {
     if (next !== active) {
       active = next;
       if (active) {
-        fillCard(card, active.l);
+        fillCard(card, active.p.landmark);
         card.style.display = 'block';
       } else {
         card.style.display = 'none';
@@ -169,7 +179,8 @@ export async function createLandmarks(scene, campusData) {
 
   // Jump list: entries name a landmark id, or give a position directly.
   // stand = where the player is put (facing the place); without it, the nearest open spot.
-  const places = quickTravel
+  // group = sub-list it belongs to (e.g. Hostels); lookUp = tilt the camera up on arrival.
+  const jumps = quickTravel
     .map((q) => {
       const l = q.landmark && landmarks.find((x) => x.id === q.landmark);
       const position = q.position || (l && l.position);
@@ -177,7 +188,15 @@ export async function createLandmarks(scene, campusData) {
         console.warn(`Jump list: "${q.name}" has no position`);
         return null;
       }
-      return { name: q.name, x: position.x, z: position.z, stand: q.stand || null, spawn: !!q.spawn };
+      return {
+        name: q.name,
+        x: position.x,
+        z: position.z,
+        stand: q.stand || null,
+        spawn: !!q.spawn,
+        group: q.group || null,
+        lookUp: !!q.lookUp,
+      };
     })
     .filter(Boolean);
 
@@ -186,6 +205,8 @@ export async function createLandmarks(scene, campusData) {
     render: (scn, camera) => labelRenderer.render(scn, camera),
     setSize: (w, h) => labelRenderer.setSize(w, h),
     count: items.length,
-    places,
+    places, // every named place (for the maps)
+    roads, // named roads (for the maps)
+    jumps, // the jump list
   };
 }

@@ -178,6 +178,22 @@
       ]
     },
     {
+      "id": "bharti-school",
+      "name": "Bharti School of Telecom Technology and Management",
+      "category": "academic",
+      "osm": [
+        "way/272261119"
+      ],
+      "position": {
+        "x": -209,
+        "z": -2.3
+      },
+      "info": [
+        "TODO: verify",
+        "TODO: verify"
+      ]
+    },
+    {
       "id": "student-activity-centre",
       "name": "Student Activity Centre (SAC)",
       "category": "student life",
@@ -212,19 +228,55 @@
       "note": "At OSM point \"Rajdhani Chatkare Foods\" (node/4993985109)."
     },
     {
-      "id": "cycle-stand",
-      "name": "Cycle Stand",
+      "id": "cycle-repair-shop",
+      "name": "Cycle Repair Shop",
       "category": "student life",
-      "osm": [],
+      "osm": [
+        "way/1097553102"
+      ],
       "position": {
-        "x": -567.9,
-        "z": -162.4
+        "x": -566.5,
+        "z": -168.5
       },
       "info": [
-        "Cycle parking",
+        "TODO: verify",
         "TODO: verify"
       ],
-      "note": "Was OSM building way/1097553100."
+      "note": "Cycle stand (was OSM building way/1097553100) next to OSM \"Cycle Repair Shop\" (way/1097553102)."
+    },
+    {
+      "id": "iitd-hospital",
+      "name": "IITD Hospital",
+      "category": "services",
+      "osm": [
+        "way/272259459"
+      ],
+      "position": {
+        "x": -443.7,
+        "z": -108.3
+      },
+      "info": [
+        "TODO: verify",
+        "TODO: verify"
+      ],
+      "note": "OSM building=hospital (no name in OSM)."
+    },
+    {
+      "id": "sbi",
+      "name": "SBI",
+      "category": "services",
+      "osm": [
+        "way/1088204569"
+      ],
+      "position": {
+        "x": 64,
+        "z": 119
+      },
+      "info": [
+        "TODO: verify",
+        "TODO: verify"
+      ],
+      "note": "OSM name: State Bank of India."
     },
     {
       "id": "athletic-ground",
@@ -476,6 +528,38 @@
       ]
     },
     {
+      "id": "kailash-hostel",
+      "name": "Kailash Hostel",
+      "category": "hostel",
+      "osm": [],
+      "position": {
+        "x": 408.83,
+        "z": 41.92
+      },
+      "info": [
+        "TODO: verify",
+        "TODO: verify"
+      ],
+      "note": "OSM point node/3637466928 (tourism=hostel); its building has no name in OSM."
+    },
+    {
+      "id": "nalanda",
+      "name": "Nalanda",
+      "category": "hostel",
+      "osm": [
+        "way/44408529"
+      ],
+      "position": {
+        "x": -918.5,
+        "z": -85
+      },
+      "info": [
+        "TODO: verify",
+        "TODO: verify"
+      ],
+      "note": "OSM point \"Nalanda Hostel\" (tourism=hostel) is inside this building."
+    },
+    {
       "id": "hostel",
       "name": "Hostel",
       "category": "hostel",
@@ -567,7 +651,183 @@
         "x": 130.6,
         "z": 18.2
       },
-      "note": "Centre of OSM \"Himadri Circle\"; stand 50 m away so the 40 m flag fits in view (look up with the mouse)."
+      "note": "Centre of OSM \"Himadri Circle\"; stand 50 m away so the 40 m flag fits in view (look up with the mouse).",
+      "lookUp": true
+    },
+    {
+      "name": "Rajdhani",
+      "landmark": "rajdhani",
+      "stand": {
+        "x": -564.2,
+        "z": -147.4
+      }
+    },
+    {
+      "name": "Cycle Repair Shop",
+      "landmark": "cycle-repair-shop",
+      "stand": {
+        "x": -551.5,
+        "z": -176.8
+      }
+    },
+    {
+      "name": "IITD Hospital",
+      "landmark": "iitd-hospital",
+      "stand": {
+        "x": -437.8,
+        "z": -64
+      }
+    },
+    {
+      "name": "Bharti",
+      "landmark": "bharti-school",
+      "stand": {
+        "x": -205,
+        "z": -46.6
+      }
+    },
+    {
+      "name": "SBI",
+      "landmark": "sbi",
+      "stand": {
+        "x": 49.8,
+        "z": 126.1
+      }
+    },
+    {
+      "name": "Aravali",
+      "landmark": "aravali-hostel",
+      "group": "Hostels",
+      "stand": {
+        "x": -824.8,
+        "z": -403.9
+      }
+    },
+    {
+      "name": "Dronagiri",
+      "landmark": "dronagiri-house",
+      "group": "Hostels",
+      "stand": {
+        "x": -505.4,
+        "z": -145.7
+      }
+    },
+    {
+      "name": "Girnar",
+      "landmark": "girnar",
+      "group": "Hostels",
+      "stand": {
+        "x": -395.4,
+        "z": -226.5
+      }
+    },
+    {
+      "name": "Himadri",
+      "landmark": "himadri",
+      "group": "Hostels",
+      "stand": {
+        "x": 461.7,
+        "z": -26.8
+      }
+    },
+    {
+      "name": "Kailash",
+      "landmark": "kailash-hostel",
+      "group": "Hostels",
+      "stand": {
+        "x": 409.8,
+        "z": 32.9
+      }
+    },
+    {
+      "name": "Karakoram",
+      "landmark": "karakoram",
+      "group": "Hostels",
+      "stand": {
+        "x": -884,
+        "z": -324.9
+      }
+    },
+    {
+      "name": "Kumaon",
+      "landmark": "kumaon-hostel",
+      "group": "Hostels",
+      "stand": {
+        "x": -740.1,
+        "z": -421.9
+      }
+    },
+    {
+      "name": "Nalanda",
+      "landmark": "nalanda",
+      "group": "Hostels",
+      "stand": {
+        "x": -884.9,
+        "z": -97.9
+      }
+    },
+    {
+      "name": "Nilgiri",
+      "landmark": "nilgiri",
+      "group": "Hostels",
+      "stand": {
+        "x": -942.2,
+        "z": -202.5
+      }
+    },
+    {
+      "name": "Saptagiri",
+      "landmark": "saptagiri-house",
+      "group": "Hostels",
+      "stand": {
+        "x": -562.7,
+        "z": -303
+      }
+    },
+    {
+      "name": "Satpura",
+      "landmark": "satpura-house",
+      "group": "Hostels",
+      "stand": {
+        "x": -428.6,
+        "z": -287.1
+      }
+    },
+    {
+      "name": "Shivalik",
+      "landmark": "shivalik-hostel",
+      "group": "Hostels",
+      "stand": {
+        "x": -706.9,
+        "z": -285.1
+      }
+    },
+    {
+      "name": "Udaigiri",
+      "landmark": "udaigiri",
+      "group": "Hostels",
+      "stand": {
+        "x": -247.6,
+        "z": -304
+      }
+    },
+    {
+      "name": "Vindhyachal",
+      "landmark": "vindhyachal-hostel",
+      "group": "Hostels",
+      "stand": {
+        "x": -558.3,
+        "z": -337.1
+      }
+    },
+    {
+      "name": "Zanskar",
+      "landmark": "zanskar-hostel",
+      "group": "Hostels",
+      "stand": {
+        "x": -693.7,
+        "z": -173.4
+      }
     }
   ]
 }

@@ -7,14 +7,50 @@ export const HEIGHT_OVERRIDES = {
   'way/44408525': 20, // Main Building
 };
 
+// Names shown in the game instead of the OSM name (buildings and grounds), by ID.
+export const NAME_OVERRIDES = {
+  'way/272259459': 'IITD Hospital', // OSM: building=hospital, no name
+  'way/358701096': 'BT Lawn', // OSM: "Bio-Tech Lawns"
+  'way/358765528': 'Athletic Ground', // OSM: "Athletics grounds track"
+  'way/172078609': 'Hockey Ground', // OSM pitch, sport=field_hockey, no name
+  'way/358705664': 'Cricket Ground', // OSM pitch, sport=cricket, no name
+  'way/358705665': 'Football Ground', // OSM pitch, sport=soccer, no name
+};
+
+// Names replaced wherever they appear (buildings, grounds, places).
+export const RENAMES = {
+  'State Bank of India': 'SBI',
+};
+
+// Road names shown on the maps / painted on roads instead of the OSM name.
+export const ROAD_NAME_ALIASES = {
+  'IIT Delhi Main Road': 'Main Road',
+  'IIT Delhi Main road': 'Main Road',
+  'S.S. Bhattnagar Circle': 'Jwala Circle',
+  'North Ave': 'North Avenue',
+};
+
 // Buildings taken off the map.
 export const REMOVED_BUILDINGS = [
   'way/1097564986', // "Nescafe" kiosk next to Central Library
 ];
 
+// Several OSM buildings joined into one. polygon = their combined outline.
+export const MERGED_BUILDINGS = [
+  {
+    id: 'custom/scoops',
+    name: 'SCOOPS',
+    from: ['way/1097564983', 'way/1097564982', 'way/1097564981'], // three shops side by side
+    polygon: [
+      [-85.01, -41.98], [-80.71, -43.64], [-77.37, -44.68], [-72.4, -46.67],
+      [-75.49, -53.14], [-80.03, -51.28], [-83.3, -49.96], [-87.5, -48.35],
+    ],
+  },
+];
+
 // Buildings turned into an open cycle stand (roof on posts, walk-through).
 export const CYCLE_STANDS = [
-  { id: 'way/1097553100', name: 'Cycle Stand' }, // next to the Cycle Repair Shop
+  { id: 'way/1097553100', name: 'Cycle Repair Shop' }, // next to OSM "Cycle Repair Shop"
 ];
 
 // New buildings that OSM doesn't have as a shape.
@@ -135,7 +171,28 @@ export function applyOverrides(data) {
     if (h != null) b.height = h;
   }
 
+  // Names (b.name only: tags stay as in OSM, so building colours don't change)
+  for (const s of [...data.buildings, ...(data.grounds || []), ...(data.pois || [])]) {
+    if (NAME_OVERRIDES[s.id]) s.name = NAME_OVERRIDES[s.id];
+    if (s.name && RENAMES[s.name]) s.name = RENAMES[s.name];
+  }
+
+  // Removed buildings: keep their outlines so places inside them can be hidden too.
+  data.removed = data.buildings.filter((b) => REMOVED_BUILDINGS.includes(b.id)).map((b) => b.polygon);
   data.buildings = data.buildings.filter((b) => !REMOVED_BUILDINGS.includes(b.id));
+
+  for (const m of MERGED_BUILDINGS) {
+    const parts = data.buildings.filter((b) => m.from.includes(b.id));
+    if (!parts.length) continue;
+    data.buildings = data.buildings.filter((b) => !m.from.includes(b.id));
+    data.buildings.push({
+      id: m.id,
+      name: m.name,
+      tags: { ...parts[0].tags, name: m.name, merged_from: m.from.join(';') },
+      height: Math.max(...parts.map((b) => b.height)),
+      polygon: m.polygon,
+    });
+  }
 
   data.cycleStands = [];
   for (const cs of CYCLE_STANDS) {

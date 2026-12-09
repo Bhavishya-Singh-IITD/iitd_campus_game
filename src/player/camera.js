@@ -67,5 +67,13 @@ export function createFollowCamera(camera, dom) {
     setBehind(playerYaw) {
       yaw = playerYaw + Math.PI;
     },
+    // Tilt the camera as far up as it goes (e.g. to see the tall flag).
+    lookUp() {
+      pitch = MIN_PITCH;
+    },
+    // Set the tilt (0 = level, bigger = looking more down).
+    setPitch(p) {
+      pitch = Math.min(MAX_PITCH, Math.max(MIN_PITCH, p));
+    },
   };
 }

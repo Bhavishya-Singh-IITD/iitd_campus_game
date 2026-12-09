@@ -52,9 +52,28 @@ function buildQuery() {
   way["amenity"="university"]["name"~"${CAMPUS_NAME}"]${b};
   relation["amenity"="university"]["name"~"${CAMPUS_NAME}"]${b};
   node["barrier"~"^(gate|lift_gate|entrance)$"]["name"](${GATE_BBOX.south},${GATE_BBOX.west},${GATE_BBOX.north},${GATE_BBOX.east});
+  node["name"]["amenity"]${b};
+  node["name"]["shop"]${b};
+  node["name"]["tourism"]${b};
+  node["name"]["office"]${b};
+  node["name"]["healthcare"]${b};
+  node["name"]["building"]${b};
+  node["name"]["historic"]${b};
+  node["name"]["leisure"]${b};
+  way["name"]["amenity"]${b};
+  way["name"]["landuse"]${b};
+  relation["name"]["landuse"]${b};
 );
 out geom;`;
 }
+
+// Named points of interest (shops, cafes, offices, ...) are kept with these tags;
+// parking spots, ATMs, water coolers etc. are left out (they'd only clutter the map).
+const POI_KEYS = ['amenity', 'shop', 'tourism', 'office', 'healthcare', 'historic', 'leisure', 'building', 'landuse'];
+const SKIP_AMENITY = [
+  'parking', 'bicycle_parking', 'motorcycle_parking', 'parking_entrance', 'drinking_water',
+  'atm', 'bench', 'toilets', 'waste_basket', 'vending_machine',
+];
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -169,6 +188,19 @@ function polygonArea(p) {
   return Math.abs(a / 2);
 }
 
+// Centre of mass of a polygon ([x, z] rounded to cm).
+function polygonCentre(p) {
+  let a = 0, cx = 0, cz = 0;
+  for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
+    const f = p[j][0] * p[i][1] - p[i][0] * p[j][1];
+    a += f;
+    cx += (p[j][0] + p[i][0]) * f;
+    cz += (p[j][1] + p[i][1]) * f;
+  }
+  if (!a) return [round2(p[0][0]), round2(p[0][1])];
+  return [round2(cx / (3 * a)), round2(cz / (3 * a))];
+}
+
 function parseMeters(value) {
   if (value == null) return null;
   const n = parseFloat(String(value).replace(',', '.'));
@@ -193,6 +225,7 @@ async function main() {
   const roads = [];
   const grounds = [];
   const gates = [];
+  const pois = [];
   let boundary = null;
 
   for (const el of elements) {
@@ -250,6 +283,20 @@ async function main() {
         if (holes.length) g.holes = holes;
         grounds.push(g);
       }
+      continue;
+    }
+
+    // Everything else that has a name: a point of interest (areas give their centre).
+    const key = POI_KEYS.find((k) => tags[k]);
+    if (tags.name && key && !tags.place && !SKIP_AMENITY.includes(tags.amenity)) {
+      let x, z;
+      if (el.type === 'node') [x, z] = toLocal(el);
+      else {
+        const shapes = areaShapes(el).sort((a, b) => polygonArea(b.polygon) - polygonArea(a.polygon));
+        if (!shapes.length) continue;
+        [x, z] = polygonCentre(shapes[0].polygon);
+      }
+      pois.push({ id: `${el.type}/${el.id}`, name: tags.name, type: `${key}=${tags[key]}`, x, z });
     }
   }
 
@@ -267,6 +314,7 @@ async function main() {
     buildings,
     roads,
     grounds,
+    pois,
   };
 
   await mkdir(dirname(OUT_FILE), { recursive: true });
@@ -277,6 +325,7 @@ async function main() {
   console.log(`Buildings: ${buildings.length}`);
   console.log(`Roads:     ${roads.length}`);
   console.log(`Grounds:   ${grounds.length}`);
+  console.log(`Places:    ${pois.length} named points (shops, cafes, offices, ...)`);
   console.log(
     boundary
       ? `Boundary:  ${boundary.name} (${boundary.id}), ${boundary.polygon.length} points, ${(boundary.area / 1e6).toFixed(2)} km²`
