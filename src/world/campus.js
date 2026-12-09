@@ -1,0 +1,302 @@
+// Loads public/data/campus.json and builds the campus as a few merged meshes:
+// one mesh per material (buildings by type, ground types, road types).
+//
+// Data axes: x = east (m), z = south (m). Map data © OpenStreetMap contributors.
+
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+// ---------- Colours ----------
+const BUILDING_COLORS = {
+  academic: 0xb8c4d6, // light grey-blue (academic / institutional / default)
+  hostel: 0xb5583c, // warm brick
+  housing: 0xe3d3b0, // beige
+  sports: 0xf5f5f5, // white
+};
+
+// Flat layers: higher layer = drawn on top. y lift + polygonOffset avoid flicker.
+const GROUND_STYLES = {
+  grass: { color: 0x6aa84f, layer: 1 }, // landuse=grass, leisure=park
+  wood: { color: 0x3f7a3a, layer: 1 },
+  sports: { color: 0x4c9a45, layer: 2 }, // pitch, track, sports_centre, stadium
+  water: { color: 0x3a7bd5, layer: 3 },
+  road: { color: 0x5a5a5a, layer: 4 }, // tertiary, residential, service
+  footway: { color: 0x9e9e9e, layer: 5 }, // footway, path
+};
+
+const GROUND_TYPE_TO_STYLE = {
+  grass: 'grass',
+  park: 'grass',
+  wood: 'wood',
+  pitch: 'sports',
+  track: 'sports',
+  sports_centre: 'sports',
+  stadium: 'sports',
+  water: 'water',
+};
+
+const ROAD_WIDTHS = { tertiary: 8, residential: 6, service: 4, footway: 2, path: 1.5 };
+
+// ---------- Building classification ----------
+// TODO (owner to verify): names treated as hostels even when OSM doesn't say "Hostel".
+const HOSTEL_NAMES = [
+  'Aravali', 'Dronagiri', 'Girnar', 'Himadri', 'Jwalamukhi', 'Kailash', 'Karakoram',
+  'Kumaon', 'Nilgiri', 'Sahyadri', 'Saptagiri', 'Satpura', 'Shivalik', 'Udaigiri',
+  'Vindhyachal', 'Zanskar',
+];
+const HOSTEL_NAME_RE = new RegExp(`\\b(${HOSTEL_NAMES.join('|')})\\b`, 'i');
+
+const SPORTS_BUILDING = ['sports_hall', 'sports_centre', 'stadium', 'pavilion', 'gymnasium', 'grandstand'];
+const SPORTS_LEISURE = ['sports_centre', 'stadium', 'sports_hall', 'fitness_centre', 'swimming_pool'];
+const HOUSING_BUILDING = [
+  'residential', 'apartments', 'house', 'detached', 'semidetached_house', 'terrace', 'bungalow',
+];
+
+export function classifyBuilding(tags) {
+  const b = tags.building;
+  const name = tags.name || '';
+
+  if (SPORTS_BUILDING.includes(b) || SPORTS_LEISURE.includes(tags.leisure) || tags.sport ||
+      /\b(sports?|gym|gymnasium|stadium|swimming)\b/i.test(name)) return 'sports';
+
+  if (b === 'dormitory' || b === 'hostel' || tags.amenity === 'student_accommodation') return 'hostel';
+
+  if (/apartment|\bflats?\b|residence|guest/i.test(name)) return 'housing';
+
+  if (/hostel|\bhouse\b/i.test(name) || HOSTEL_NAME_RE.test(name)) return 'hostel';
+
+  if (HOUSING_BUILDING.includes(b)) return 'housing';
+
+  return 'academic';
+}
+
+// ---------- Geometry helpers ----------
+// Data point [x, z] -> shape point (x, -z). After rotateX(-90°) the shape lands
+// back on world (x, z) with extrusion going up +y.
+function cleanRing(ring) {
+  const out = [];
+  for (const p of ring) {
+    const last = out[out.length - 1];
+    if (!last || last[0] !== p[0] || last[1] !== p[1]) out.push(p);
+  }
+  if (out.length > 1) {
+    const [a, b] = [out[0], out[out.length - 1]];
+    if (a[0] === b[0] && a[1] === b[1]) out.pop();
+  }
+  return out.length >= 3 ? out : null;
+}
+
+function makeShape(polygon, holes = []) {
+  const ring = cleanRing(polygon);
+  if (!ring) return null;
+  const shape = new THREE.Shape(ring.map(([x, z]) => new THREE.Vector2(x, -z)));
+  for (const h of holes) {
+    const hr = cleanRing(h);
+    if (hr) shape.holes.push(new THREE.Path(hr.map(([x, z]) => new THREE.Vector2(x, -z))));
+  }
+  return shape;
+}
+
+function buildingGeometry(b) {
+  const shape = makeShape(b.polygon, b.holes);
+  if (!shape) return null;
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: b.height, bevelEnabled: false });
+  geo.rotateX(-Math.PI / 2);
+  geo.clearGroups();
+  return geo;
+}
+
+function groundGeometry(g, y) {
+  const shape = makeShape(g.polygon, g.holes);
+  if (!shape) return null;
+  const geo = new THREE.ShapeGeometry(shape);
+  geo.rotateX(-Math.PI / 2);
+  geo.translate(0, y, 0);
+  return geo;
+}
+
+// Appends a flat strip (with mitred joints) for a polyline into pos/idx arrays.
+function addStrip(points, width, y, pos, idx) {
+  const half = width / 2;
+  const n = points.length;
+  const base = pos.length / 3;
+  for (let i = 0; i < n; i++) {
+    const [x, z] = points[i];
+    let dx = 0, dz = 0;
+    let inX = 0, inZ = 0;
+    if (i > 0) {
+      const [px, pz] = points[i - 1];
+      const l = Math.hypot(x - px, z - pz) || 1;
+      inX = (x - px) / l; inZ = (z - pz) / l;
+      dx += inX; dz += inZ;
+    }
+    if (i < n - 1) {
+      const [nx, nz] = points[i + 1];
+      const l = Math.hypot(nx - x, nz - z) || 1;
+      dx += (nx - x) / l; dz += (nz - z) / l;
+    }
+    const l = Math.hypot(dx, dz) || 1;
+    dx /= l; dz /= l;
+    const ox = -dz, oz = dx; // perpendicular
+    let s = half;
+    if (i > 0 && i < n - 1) {
+      const dot = ox * -inZ + oz * inX; // cos of the miter angle
+      s = half / Math.max(dot, 0.3);
+    }
+    pos.push(x + ox * s, y, z + oz * s, x - ox * s, y, z - oz * s);
+  }
+  for (let i = 0; i < n - 1; i++) {
+    const a = base + 2 * i;
+    idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); // faces point up (+y)
+  }
+}
+
+function stripGeometry(pos, idx) {
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  const normals = new Float32Array(pos.length);
+  for (let i = 1; i < normals.length; i += 3) normals[i] = 1;
+  geo.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+  geo.setIndex(idx);
+  return geo;
+}
+
+function flatMaterial({ color, layer }) {
+  return new THREE.MeshLambertMaterial({
+    color,
+    polygonOffset: true,
+    polygonOffsetFactor: -layer,
+    polygonOffsetUnits: -layer * 2,
+  });
+}
+
+const layerY = (layer) => layer * 0.03;
+
+// ---------- Main ----------
+export async function loadCampus(scene, url = `${import.meta.env.BASE_URL}data/campus.json`) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Could not load ${url} (HTTP ${res.status})`);
+  const data = await res.json();
+
+  const group = new THREE.Group();
+  group.name = 'campus';
+
+  // Buildings, grouped by type
+  const buildingGeos = { academic: [], hostel: [], housing: [], sports: [] };
+  const buildingLists = { academic: [], hostel: [], housing: [], sports: [] };
+  let skipped = 0;
+  for (const b of data.buildings) {
+    b.kind = classifyBuilding(b.tags);
+    try {
+      const geo = buildingGeometry(b);
+      if (geo) {
+        buildingGeos[b.kind].push(geo);
+        buildingLists[b.kind].push(b);
+      } else skipped++;
+    } catch {
+      skipped++;
+    }
+  }
+  const buildingMeshes = [];
+  for (const [kind, geos] of Object.entries(buildingGeos)) {
+    if (!geos.length) continue;
+    // Remember which triangles belong to which building, so clicks can find it.
+    const faceEnds = new Uint32Array(geos.length);
+    let total = 0;
+    geos.forEach((g, i) => {
+      total += g.attributes.position.count / 3;
+      faceEnds[i] = total;
+    });
+    const mesh = new THREE.Mesh(
+      mergeGeometries(geos, false),
+      new THREE.MeshLambertMaterial({ color: BUILDING_COLORS[kind] })
+    );
+    mesh.name = `buildings-${kind}`;
+    mesh.userData = { faceEnds, buildings: buildingLists[kind] };
+    group.add(mesh);
+    buildingMeshes.push(mesh);
+    geos.forEach((g) => g.dispose());
+  }
+
+  // Grounds (grass, sports, wood, water)
+  const groundGeos = {};
+  for (const g of data.grounds) {
+    const style = GROUND_TYPE_TO_STYLE[g.type];
+    if (!style) continue;
+    try {
+      const geo = groundGeometry(g, layerY(GROUND_STYLES[style].layer));
+      if (geo) (groundGeos[style] ||= []).push(geo);
+    } catch {
+      skipped++;
+    }
+  }
+  for (const [style, geos] of Object.entries(groundGeos)) {
+    const mesh = new THREE.Mesh(mergeGeometries(geos, false), flatMaterial(GROUND_STYLES[style]));
+    mesh.name = `ground-${style}`;
+    group.add(mesh);
+    geos.forEach((g) => g.dispose());
+  }
+
+  // Roads: two strip meshes (roads, footpaths)
+  const strips = { road: { pos: [], idx: [] }, footway: { pos: [], idx: [] } };
+  for (const r of data.roads) {
+    const style = r.type === 'footway' || r.type === 'path' ? 'footway' : 'road';
+    const width = ROAD_WIDTHS[r.type] ?? 4;
+    addStrip(r.points, width, layerY(GROUND_STYLES[style].layer), strips[style].pos, strips[style].idx);
+  }
+  for (const [style, { pos, idx }] of Object.entries(strips)) {
+    if (!pos.length) continue;
+    const mesh = new THREE.Mesh(stripGeometry(pos, idx), flatMaterial(GROUND_STYLES[style]));
+    mesh.name = `roads-${style}`;
+    group.add(mesh);
+  }
+
+  scene.add(group);
+
+  const counts = Object.fromEntries(Object.entries(buildingGeos).map(([k, v]) => [k, v.length]));
+  console.log(
+    `Campus: ${data.buildings.length} buildings`, counts,
+    `| ${data.roads.length} roads | ${data.grounds.length} grounds`,
+    `| ${group.children.length} meshes (draw calls)`,
+    skipped ? `| skipped ${skipped} bad shapes` : ''
+  );
+
+  return { group, data, buildingMeshes, highlight: null };
+}
+
+// ---------- Building picking (click a building to see which one it is) ----------
+export function pickBuilding(campus, raycaster) {
+  const hit = raycaster.intersectObjects(campus.buildingMeshes, false)[0];
+  if (!hit) return null;
+  const { faceEnds, buildings } = hit.object.userData;
+  let lo = 0, hi = faceEnds.length - 1;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (faceEnds[mid] > hit.faceIndex) hi = mid;
+    else lo = mid + 1;
+  }
+  return buildings[lo];
+}
+
+const highlightMaterial = new THREE.MeshLambertMaterial({
+  color: 0xffcc00,
+  emissive: 0x553300,
+  polygonOffset: true,
+  polygonOffsetFactor: -2,
+  polygonOffsetUnits: -4,
+});
+
+// Paints the given building yellow (or clears the highlight when b is null).
+export function highlightBuilding(campus, b) {
+  if (campus.highlight) {
+    campus.group.remove(campus.highlight);
+    campus.highlight.geometry.dispose();
+    campus.highlight = null;
+  }
+  if (!b) return;
+  const geo = buildingGeometry({ ...b, height: b.height + 0.2 });
+  if (!geo) return;
+  campus.highlight = new THREE.Mesh(geo, highlightMaterial);
+  campus.highlight.name = 'building-highlight';
+  campus.group.add(campus.highlight);
+}
