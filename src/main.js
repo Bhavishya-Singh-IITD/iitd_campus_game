@@ -3,7 +3,7 @@ import { loadCampus, pickBuilding, highlightBuilding } from './world/campus.js';
 import { createCollision } from './player/collision.js';
 import { createPlayer, spawnAtGate } from './player/player.js';
 import { createFollowCamera } from './player/camera.js';
-import { createControlsHint } from './ui/hud.js';
+import { createControlsHint, createSpeedControl } from './ui/hud.js';
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x87ceeb);
@@ -38,11 +38,13 @@ const followCam = createFollowCamera(camera, renderer.domElement);
 let campus = null;
 let collision = null;
 let player = null;
+const speedControl = createSpeedControl({ onChange: (v) => player?.setSpeedMultiplier(v) });
 
 async function start() {
   campus = await loadCampus(scene);
   collision = createCollision(campus.data);
   player = await createPlayer(scene);
+  player.setSpeedMultiplier(speedControl.value);
 
   const spawn = spawnAtGate(campus.data, collision);
   if (spawn) {

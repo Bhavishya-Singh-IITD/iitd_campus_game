@@ -15,7 +15,10 @@ const FADE_TIME = 0.25; // s, animation cross-fade
 // ---------- Keyboard ----------
 function createKeyboard() {
   const down = new Set();
-  window.addEventListener('keydown', (e) => down.add(e.code));
+  window.addEventListener('keydown', (e) => {
+    if (e.target instanceof HTMLInputElement) return; // typing in a HUD box, not moving
+    down.add(e.code);
+  });
   window.addEventListener('keyup', (e) => down.delete(e.code));
   window.addEventListener('blur', () => down.clear());
   const any = (...codes) => codes.some((c) => down.has(c));
@@ -107,6 +110,7 @@ export async function createPlayer(scene) {
   const keys = createKeyboard();
   const velocity = new THREE.Vector2(); // x, z in m/s
   let facing = 0; // yaw; 0 = facing +z
+  let speedMultiplier = 1; // set from the HUD speed slider (1 = normal)
 
   function update(dt, cameraYaw, collision) {
     // Direction from keys, relative to where the camera looks.
@@ -121,7 +125,7 @@ export async function createPlayer(scene) {
     if (moving) { dx /= len; dz /= len; }
 
     const running = moving && keys.run();
-    const targetSpeed = moving ? (running ? RUN_SPEED : WALK_SPEED) : 0;
+    const targetSpeed = moving ? (running ? RUN_SPEED : WALK_SPEED) * speedMultiplier : 0;
     const k = 1 - Math.exp(-ACCELERATION * dt);
     velocity.x += (dx * targetSpeed - velocity.x) * k;
     velocity.y += (dz * targetSpeed - velocity.y) * k;
@@ -157,7 +161,13 @@ export async function createPlayer(scene) {
     velocity.set(0, 0);
   }
 
-  return { object: root, update, place };
+  // Faster player = faster legs too (capped so the animation doesn't blur).
+  function setSpeedMultiplier(m) {
+    speedMultiplier = m;
+    if (mixer) mixer.timeScale = Math.min(m, 3);
+  }
+
+  return { object: root, update, place, setSpeedMultiplier };
 }
 
 // ---------- Spawn ----------
