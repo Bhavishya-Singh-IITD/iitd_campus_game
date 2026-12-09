@@ -1,0 +1,194 @@
+// Third-person player: loads public/models/character.glb (Idle / Walk / Run
+// animations), falls back to a capsule if the model is missing, and moves with
+// WASD relative to the camera. Shift = run.
+
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const WALK_SPEED = 4; // m/s
+const RUN_SPEED = 8; // m/s
+const ACCELERATION = 12; // how quickly speed changes (higher = snappier)
+const TURN_RATE = 10; // how quickly the character turns to face movement
+const MODEL_HEIGHT = 1.75; // m, model is scaled to this height
+const FADE_TIME = 0.25; // s, animation cross-fade
+
+// ---------- Keyboard ----------
+function createKeyboard() {
+  const down = new Set();
+  window.addEventListener('keydown', (e) => down.add(e.code));
+  window.addEventListener('keyup', (e) => down.delete(e.code));
+  window.addEventListener('blur', () => down.clear());
+  const any = (...codes) => codes.some((c) => down.has(c));
+  return {
+    forward: () => any('KeyW', 'ArrowUp'),
+    back: () => any('KeyS', 'ArrowDown'),
+    left: () => any('KeyA', 'ArrowLeft'),
+    right: () => any('KeyD', 'ArrowRight'),
+    run: () => any('ShiftLeft', 'ShiftRight'),
+  };
+}
+
+// ---------- Model ----------
+function makeCapsule() {
+  const group = new THREE.Group();
+  const body = new THREE.Mesh(
+    new THREE.CapsuleGeometry(0.35, 1.1, 4, 12),
+    new THREE.MeshLambertMaterial({ color: 0xff7a1a })
+  );
+  body.position.y = 0.9;
+  const visor = new THREE.Mesh(
+    new THREE.BoxGeometry(0.4, 0.15, 0.2),
+    new THREE.MeshLambertMaterial({ color: 0x222222 })
+  );
+  visor.position.set(0, 1.45, 0.3); // front of the capsule = +z
+  group.add(body, visor);
+  return group;
+}
+
+function findClip(clips, patterns) {
+  for (const re of patterns) {
+    const clip = clips.find((c) => re.test(c.name));
+    if (clip) return clip;
+  }
+  return null;
+}
+
+async function loadCharacter(root) {
+  const url = `${import.meta.env.BASE_URL}models/character.glb`;
+  const gltf = await new GLTFLoader().loadAsync(url);
+  const model = gltf.scene;
+
+  // Scale to MODEL_HEIGHT and stand it on the ground.
+  let box = new THREE.Box3().setFromObject(model);
+  const height = box.max.y - box.min.y;
+  if (height > 0) model.scale.multiplyScalar(MODEL_HEIGHT / height);
+  box = new THREE.Box3().setFromObject(model);
+  model.position.y -= box.min.y;
+  root.add(model);
+
+  const mixer = new THREE.AnimationMixer(model);
+  const clips = gltf.animations;
+  const pick = {
+    idle: findClip(clips, [/^idle$/i, /idle/i]),
+    walk: findClip(clips, [/^walk(ing)?$/i, /^(?!.*jump).*walk/i]),
+    run: findClip(clips, [/^run(ning)?$/i, /^(?!.*jump).*run/i]),
+  };
+  const actions = {};
+  for (const [name, clip] of Object.entries(pick)) if (clip) actions[name] = mixer.clipAction(clip);
+  console.log('Character loaded. Animations:', clips.map((c) => c.name).join(', '));
+  return { mixer, actions };
+}
+
+// ---------- Player ----------
+export async function createPlayer(scene) {
+  const root = new THREE.Group();
+  root.name = 'player';
+  scene.add(root);
+
+  let mixer = null;
+  let actions = {};
+  try {
+    ({ mixer, actions } = await loadCharacter(root));
+  } catch (err) {
+    console.warn('character.glb could not be loaded, using a capsule instead.', err?.message || err);
+    root.add(makeCapsule());
+  }
+
+  let current = null;
+  function play(name) {
+    const next = actions[name] || (name === 'run' ? actions.walk : null) || actions.idle;
+    if (!next || next === current) return;
+    next.reset().setEffectiveWeight(1).fadeIn(FADE_TIME).play();
+    if (current) current.fadeOut(FADE_TIME);
+    current = next;
+  }
+  play('idle');
+
+  const keys = createKeyboard();
+  const velocity = new THREE.Vector2(); // x, z in m/s
+  let facing = 0; // yaw; 0 = facing +z
+
+  function update(dt, cameraYaw, collision) {
+    // Direction from keys, relative to where the camera looks.
+    const fx = -Math.sin(cameraYaw), fz = -Math.cos(cameraYaw); // camera forward
+    const rx = Math.cos(cameraYaw), rz = -Math.sin(cameraYaw); // camera right
+    const ax = (keys.right() ? 1 : 0) - (keys.left() ? 1 : 0);
+    const az = (keys.forward() ? 1 : 0) - (keys.back() ? 1 : 0);
+    let dx = fx * az + rx * ax;
+    let dz = fz * az + rz * ax;
+    const len = Math.hypot(dx, dz);
+    const moving = len > 0;
+    if (moving) { dx /= len; dz /= len; }
+
+    const running = moving && keys.run();
+    const targetSpeed = moving ? (running ? RUN_SPEED : WALK_SPEED) : 0;
+    const k = 1 - Math.exp(-ACCELERATION * dt);
+    velocity.x += (dx * targetSpeed - velocity.x) * k;
+    velocity.y += (dz * targetSpeed - velocity.y) * k;
+
+    // Move with collision (slides along walls).
+    const before = { x: root.position.x, z: root.position.z };
+    const after = collision
+      ? collision.move(before, velocity.x * dt, velocity.y * dt)
+      : { x: before.x + velocity.x * dt, z: before.z + velocity.y * dt };
+    root.position.x = after.x;
+    root.position.z = after.z;
+    const actualSpeed = dt > 0 ? Math.hypot(after.x - before.x, after.z - before.z) / dt : 0;
+
+    // Turn smoothly toward the movement direction.
+    if (moving) {
+      const target = Math.atan2(dx, dz);
+      let diff = target - facing;
+      diff = Math.atan2(Math.sin(diff), Math.cos(diff)); // shortest way round
+      facing += diff * (1 - Math.exp(-TURN_RATE * dt));
+      root.rotation.y = facing;
+    }
+
+    // Animation
+    if (!moving || actualSpeed < 0.3) play('idle');
+    else play(running ? 'run' : 'walk');
+    if (mixer) mixer.update(dt);
+  }
+
+  function place(x, z, yaw) {
+    root.position.set(x, 0, z);
+    facing = yaw;
+    root.rotation.y = yaw;
+    velocity.set(0, 0);
+  }
+
+  return { object: root, update, place };
+}
+
+// ---------- Spawn ----------
+// Finds a spot just inside the given gate, facing into campus.
+// Returns { x, z, yaw } or null if the gate isn't in the data.
+export function spawnAtGate(data, collision, match = (g) => /main gate/i.test(g.name) && g.ref === '1') {
+  const gate = (data.gates || []).find(match);
+  const boundary = data.boundary?.polygon;
+  if (!gate || !boundary) return null;
+
+  // Nearest boundary edge to the gate, and the direction pointing into campus.
+  let best = null;
+  for (let i = 0; i < boundary.length; i++) {
+    const [ax, az] = boundary[i];
+    const [bx, bz] = boundary[(i + 1) % boundary.length];
+    const sx = bx - ax, sz = bz - az;
+    const len2 = sx * sx + sz * sz || 1e-9;
+    const t = Math.max(0, Math.min(1, ((gate.x - ax) * sx + (gate.z - az) * sz) / len2));
+    const qx = ax + t * sx, qz = az + t * sz;
+    const d = Math.hypot(gate.x - qx, gate.z - qz);
+    if (!best || d < best.d) best = { d, qx, qz, nx: -sz / Math.sqrt(len2), nz: sx / Math.sqrt(len2) };
+  }
+  let { nx, nz } = best;
+  if (collision.isBlocked(best.qx + nx * 2, best.qz + nz * 2)) { nx = -nx; nz = -nz; } // point inward
+
+  // Start from the gate (or the boundary, if the gate sits outside it) and walk
+  // inward until there's a free spot, normally ~8 m in.
+  const base = collision.isBlocked(gate.x, gate.z) ? { x: best.qx, z: best.qz } : gate;
+  for (let step = 8; step <= 60; step += 2) {
+    const x = base.x + nx * step, z = base.z + nz * step;
+    if (!collision.isBlocked(x, z)) return { x, z, yaw: Math.atan2(nx, nz), gate };
+  }
+  return null;
+}

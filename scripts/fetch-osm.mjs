@@ -17,6 +17,9 @@ const CENTER = { lat: 28.545, lon: 77.1926 };
 const HIGHWAY_TYPES = ['footway', 'path', 'service', 'residential', 'tertiary'];
 const LEISURE_TYPES = ['pitch', 'track', 'park', 'sports_centre', 'stadium'];
 
+// Name of the campus boundary area in OSM (amenity=university).
+const CAMPUS_NAME = 'Indian Institute of Technology Delhi';
+
 const ENDPOINTS = [
   'https://overpass-api.de/api/interpreter',
   'https://overpass.kumi.systems/api/interpreter',
@@ -43,28 +46,46 @@ function buildQuery() {
   relation["landuse"="grass"]${b};
   way["natural"~"^(water|wood)$"]${b};
   relation["natural"~"^(water|wood)$"]${b};
+  way["amenity"="university"]["name"~"${CAMPUS_NAME}"]${b};
+  relation["amenity"="university"]["name"~"${CAMPUS_NAME}"]${b};
+  node["barrier"~"^(gate|lift_gate|entrance)$"]["name"]${b};
 );
 out geom;`;
 }
 
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// Tries each server; if all are busy, waits (15 s, 30 s, 60 s) and tries again.
 async function fetchOverpass(query) {
   let lastError;
-  for (const url of ENDPOINTS) {
-    try {
-      console.log(`Fetching from ${url} ...`);
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded',
-          'User-Agent': 'iitd-campus-game/0.1 (osm fetch script)',
-        },
-        body: 'data=' + encodeURIComponent(query),
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`);
-      return await res.json();
-    } catch (err) {
-      console.warn(`  failed: ${err.message}`);
-      lastError = err;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    if (attempt > 0) {
+      const s = 15 * 2 ** (attempt - 1);
+      console.log(`All servers busy, retrying in ${s} s ...`);
+      await wait(s * 1000);
+    }
+    for (const url of ENDPOINTS) {
+      try {
+        console.log(`Fetching from ${url} ...`);
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'User-Agent': 'iitd-campus-game/0.1 (osm fetch script)',
+          },
+          body: 'data=' + encodeURIComponent(query),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`);
+        const text = await res.text();
+        try {
+          return JSON.parse(text);
+        } catch {
+          throw new Error('server did not return JSON (probably busy)');
+        }
+      } catch (err) {
+        console.warn(`  failed: ${err.message}`);
+        lastError = err;
+      }
     }
   }
   throw lastError;
@@ -139,6 +160,12 @@ function areaShapes(el) {
   return [];
 }
 
+function polygonArea(p) {
+  let a = 0;
+  for (let i = 0, j = p.length - 1; i < p.length; j = i++) a += p[j][0] * p[i][1] - p[i][0] * p[j][1];
+  return Math.abs(a / 2);
+}
+
 function parseMeters(value) {
   if (value == null) return null;
   const n = parseFloat(String(value).replace(',', '.'));
@@ -162,9 +189,29 @@ async function main() {
   const buildings = [];
   const roads = [];
   const grounds = [];
+  const gates = [];
+  let boundary = null;
 
   for (const el of elements) {
     const tags = el.tags || {};
+
+    // Campus boundary: keep the biggest outline of the university area.
+    if (tags.amenity === 'university' && new RegExp(CAMPUS_NAME).test(tags.name || '')) {
+      for (const { polygon } of areaShapes(el)) {
+        const area = polygonArea(polygon);
+        if (!boundary || area > boundary.area) {
+          boundary = { id: `${el.type}/${el.id}`, name: tags.name, area: Math.round(area), polygon };
+        }
+      }
+      continue;
+    }
+
+    // Named gates (nodes).
+    if (el.type === 'node' && tags.barrier && tags.name) {
+      const [x, z] = toLocal(el);
+      gates.push({ id: `node/${el.id}`, name: tags.name, ref: tags.ref || null, x, z });
+      continue;
+    }
 
     if (tags.building) {
       for (const { polygon, holes } of areaShapes(el)) {
@@ -210,6 +257,8 @@ async function main() {
       center: CENTER,
       axes: 'x = east (m), z = south (m)',
     },
+    boundary,
+    gates,
     buildings,
     roads,
     grounds,
@@ -223,6 +272,13 @@ async function main() {
   console.log(`Buildings: ${buildings.length}`);
   console.log(`Roads:     ${roads.length}`);
   console.log(`Grounds:   ${grounds.length}`);
+  console.log(
+    boundary
+      ? `Boundary:  ${boundary.name} (${boundary.id}), ${boundary.polygon.length} points, ${(boundary.area / 1e6).toFixed(2)} km²`
+      : 'Boundary:  NOT FOUND'
+  );
+  console.log(`Gates (${gates.length}):`);
+  for (const g of gates) console.log(`  - ${g.name}${g.ref ? ` (ref ${g.ref})` : ''} at x ${g.x}, z ${g.z}`);
 
   const named = [...new Set(buildings.filter((b) => b.name).map((b) => b.name))].sort();
   console.log(`\nNamed buildings (${named.length}):`);
