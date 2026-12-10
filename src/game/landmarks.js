@@ -106,8 +106,12 @@ export async function createLandmarks(scene, campusData) {
   labelRenderer.domElement.style.cssText = 'position:fixed;top:0;left:0;pointer-events:none;';
   document.body.appendChild(labelRenderer.domElement);
 
+  // 3D labels only inside the campus boundary (gates sit on it, so they stay).
+  // The maps still get every place.
+  const ring = campusData.boundary?.polygon;
+  const inCampus = (p) => !ring || p.category === 'gate' || pointInPolygon(ring, p.x, p.z);
   const items = places
-    .filter((p) => p.kind !== 'ground')
+    .filter((p) => p.kind !== 'ground' && inCampus(p))
     .map((p) => {
       const isLandmark = p.kind === 'landmark';
       const el = makeLabel(p.name, CATEGORY_COLORS[p.category] || '#ccc', !isLandmark);

@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { applyOverrides, BRIDGES } from './overrides.js';
+import { insideCampus } from './boundary.js';
 
 // ---------- Colours ----------
 const BUILDING_COLORS = {
@@ -231,6 +232,10 @@ export async function loadCampus(scene, url = `${import.meta.env.BASE_URL}data/c
   if (!res.ok) throw new Error(`Could not load ${url} (HTTP ${res.status})`);
   const data = await res.json();
   applyOverrides(data);
+  // Type (colour) of every building, also the ones outside: the maps draw those too.
+  for (const b of data.buildings) b.kind = b.kind || classifyBuilding(b.tags); // overrides.js may set kind directly
+  // Only what's inside the campus boundary is built in 3D (the maps still use all of data).
+  const shown = insideCampus(data);
 
   const group = new THREE.Group();
   group.name = 'campus';
@@ -239,8 +244,7 @@ export async function loadCampus(scene, url = `${import.meta.env.BASE_URL}data/c
   const buildingGeos = { academic: [], hostel: [], housing: [], sports: [], food: [] };
   const buildingLists = { academic: [], hostel: [], housing: [], sports: [], food: [] };
   let skipped = 0;
-  for (const b of data.buildings) {
-    b.kind = b.kind || classifyBuilding(b.tags); // overrides.js may set kind directly
+  for (const b of shown.buildings) {
     try {
       const geo = buildingGeometry(b);
       if (geo) {
@@ -274,7 +278,7 @@ export async function loadCampus(scene, url = `${import.meta.env.BASE_URL}data/c
 
   // Grounds (grass, sports, wood, water)
   const groundGeos = {};
-  for (const g of data.grounds) {
+  for (const g of shown.grounds) {
     const style = GROUND_TYPE_TO_STYLE[g.type];
     if (!style) continue;
     try {
@@ -293,7 +297,7 @@ export async function loadCampus(scene, url = `${import.meta.env.BASE_URL}data/c
 
   // Roads: two strip meshes (roads, footpaths)
   const strips = { road: { pos: [], idx: [] }, footway: { pos: [], idx: [] } };
-  for (const r of data.roads) {
+  for (const r of shown.roads) {
     const style = r.type === 'footway' || r.type === 'path' ? 'footway' : 'road';
     const width = ROAD_WIDTHS[r.type] ?? 4;
     addStrip(r.points, width, layerY(GROUND_STYLES[style].layer), strips[style].pos, strips[style].idx);
@@ -325,8 +329,8 @@ export async function loadCampus(scene, url = `${import.meta.env.BASE_URL}data/c
 
   const counts = Object.fromEntries(Object.entries(buildingGeos).map(([k, v]) => [k, v.length]));
   console.log(
-    `Campus: ${data.buildings.length} buildings`, counts,
-    `| ${data.roads.length} roads | ${data.grounds.length} grounds`,
+    `Campus (inside boundary): ${shown.buildings.length} buildings`, counts,
+    `| ${shown.roads.length} road pieces | ${shown.grounds.length} grounds`,
     `| ${group.children.length} meshes (draw calls)`,
     skipped ? `| skipped ${skipped} bad shapes` : ''
   );

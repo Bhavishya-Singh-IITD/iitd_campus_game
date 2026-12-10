@@ -1,6 +1,7 @@
 // Small hand-made objects on top of the OSM campus:
 // - the tall national flag (tiranga) at Himadri Circle
 // - open cycle stands (roof on posts with bicycles), from overrides.js
+// - big stones (one object per group, e.g. "Stones"), from overrides.js
 
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -155,6 +156,68 @@ function createCycleStand(stand) {
   return { roofGeos, bikeGeos };
 }
 
+// ---------- Stones ----------
+const STONE_TINTS = [0x8b8378, 0x7d776d, 0x958c7f, 0x86806f];
+
+// Same numbers for the same seed every time, so a stone never changes shape.
+function seeded(seed) {
+  let t = seed * 9301 + 49297;
+  return () => {
+    t = (t * 9301 + 49297) % 233280;
+    return t / 233280;
+  };
+}
+
+// A rough rock: a round mesh pushed in and out in a few places, flat underneath,
+// with flat faces so it looks chipped rather than smooth.
+function rockGeometry({ center, size, angle = 0, seed = 1 }) {
+  const rnd = seeded(seed);
+  const waves = Array.from({ length: 4 }, () => ({
+    fx: 1.5 + rnd() * 3, fy: 1.5 + rnd() * 3, fz: 1.5 + rnd() * 3,
+    phase: rnd() * Math.PI * 2, amp: 0.06 + rnd() * 0.1,
+  }));
+  const geo = new THREE.IcosahedronGeometry(1, 2);
+  const pos = geo.attributes.position;
+  const [length, height, width] = size;
+  const a = (angle * Math.PI) / 180, ca = Math.cos(a), sa = Math.sin(a);
+  const tint = new THREE.Color(STONE_TINTS[seed % STONE_TINTS.length]);
+  const colors = new Float32Array(pos.count * 3);
+  for (let i = 0; i < pos.count; i++) {
+    let x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    let r = 1;
+    for (const w of waves) r += w.amp * Math.sin(x * w.fx + w.phase) * Math.sin(y * w.fy + w.phase * 0.7) * Math.sin(z * w.fz + w.phase * 1.3);
+    x *= r; y *= r; z *= r;
+    y = Math.max(y, -0.35) + 0.35; // flat base sitting on the ground
+    const lx = (x * length) / 2, ly = (y * height) / 1.6 - 0.08, lz = (z * width) / 2; // sunk 8 cm into the ground
+    pos.setXYZ(i, center[0] + lx * ca - lz * sa, ly, center[1] + lx * sa + lz * ca);
+    const shade = 0.8 + 0.2 * Math.min(1, ly / height); // a bit darker near the ground
+    colors.set([tint.r * shade, tint.g * shade, tint.b * shade], i * 3);
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  geo.deleteAttribute('uv');
+  geo.computeVertexNormals();
+  return geo;
+}
+
+// Footprint (rectangle, a little smaller than the stone) so the player walks around it.
+function rockCollider({ center, size, angle = 0 }) {
+  const a = (angle * Math.PI) / 180, ca = Math.cos(a), sa = Math.sin(a);
+  const hl = size[0] * 0.4, hw = size[2] * 0.4;
+  return [[-hl, -hw], [hl, -hw], [hl, hw], [-hl, hw]].map(([x, z]) => [center[0] + x * ca - z * sa, center[1] + x * sa + z * ca]);
+}
+
+const stoneMaterial = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
+
+function createStones(scene, group) {
+  const mesh = new THREE.Mesh(mergeGeometries(group.rocks.map(rockGeometry), false), stoneMaterial);
+  mesh.name = group.name;
+  const obj = new THREE.Group();
+  obj.name = group.name; // one object for all the stones of this group
+  obj.add(mesh);
+  scene.add(obj);
+  return group.rocks.map(rockCollider);
+}
+
 // ---------- All props ----------
 export function createProps(scene, data) {
   const colliders = [];
@@ -187,6 +250,8 @@ export function createProps(scene, data) {
     bikes.name = 'cycle-stand-bikes';
     scene.add(bikes);
   }
+
+  for (const group of data.stones || []) colliders.push(...createStones(scene, group));
 
   return {
     colliders,

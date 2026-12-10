@@ -212,12 +212,14 @@ export function buildPlaces(data, landmarks = []) {
     });
   }
 
-  // Named buildings (same name close together = one place)
+  // Named buildings (same name close together = one place; pieces of one building,
+  // e.g. cut by a passage, always count as one place)
+  const placeOfId = new Map();
   for (const b of data.buildings) {
     if (!b.name || covered.has(b.id)) continue;
     const [cx, cz] = centreOf([b.polygon]);
     if (!inCampus(cx, cz)) continue;
-    const p = near(b.name, cx, cz);
+    const p = placeOfId.get(b.id) || near(b.name, cx, cz);
     if (p) {
       if (p.kind === 'building') {
         p.polygons.push(b.polygon);
@@ -231,6 +233,7 @@ export function buildPlaces(data, landmarks = []) {
       name: b.name, x: cx, z: cz, kind: 'building', category: b.kind || 'academic',
       polygons: [b.polygon], height: b.height, priority: 2, area: polygonArea(b.polygon),
     });
+    placeOfId.set(b.id, places[places.length - 1]);
   }
 
   // Named grounds

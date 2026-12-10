@@ -6,7 +6,7 @@
 
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { groundLabels, roadGroups, boxAlong } from '../game/places.js';
+import { groundLabels, roadGroups, boxAlong, pointInPolygon } from '../game/places.js';
 
 const MAIN_ROAD_NAME = /^IIT Delhi Main Road$/i;
 const ROUTE_END_ROAD = 'SAC Circle'; // route ends at this roundabout
@@ -214,10 +214,14 @@ function nearestOnPath(path, x, z) {
 export function createGroundText(scene, data) {
   const route = mainRoadRoute(data);
   let markings = 0;
+  // Nothing is painted outside the campus boundary (the 3D world ends at the wall).
+  const ring = data.boundary?.polygon;
+  const inCampus = (x, z) => !ring || pointInPolygon(ring, x, z);
 
   if (route) {
     const geos = [];
     samplesAlong(route, LABEL_EVERY, 25, 20).forEach((s, i) => {
+      if (!inCampus(s.x, s.z)) return;
       // Alternate direction so people coming from either end can read some.
       const sign = i % 2 === 0 ? 1 : -1;
       geos.push(flatPlane(3.2, 9, s.x, s.z, s.dx * sign, s.dz * sign));
@@ -236,6 +240,7 @@ export function createGroundText(scene, data) {
   // ----- Ground names -----
   const placed = [];
   for (const g of groundLabels(data)) {
+    if (!inCampus(g.cx, g.cz)) continue;
     let box = g.box;
     const near = route && nearestOnPath(route, box.cx, box.cz);
     // Long grounds: text along their length. Roundish ones: text parallel to the main road.
@@ -276,6 +281,7 @@ export function createGroundText(scene, data) {
         const [ax, az] = points[i], [bx, bz] = points[i + 1];
         const len = Math.hypot(bx - ax, bz - az);
         if (len < w + 4) continue;
+        if (!inCampus(ax, az) || !inCampus(bx, bz)) continue;
         const mx = (ax + bx) / 2, mz = (az + bz) / 2;
         if (spots.some(([sx, sz]) => Math.hypot(sx - mx, sz - mz) < ROAD_TEXT_EVERY)) continue;
         // Read left to right as on a north-up map: text runs east-ish (or north on N-S roads).

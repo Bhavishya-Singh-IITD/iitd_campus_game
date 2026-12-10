@@ -10,6 +10,8 @@ import { createGroundText } from './world/groundText.js';
 import { createQuickTravel } from './ui/menu.js';
 import { createMinimap } from './ui/minimap.js';
 import { createFullMap } from './ui/fullmap.js';
+import { createCoords } from './ui/coords.js';
+import { createBoundaryWall, WALL_HEIGHT } from './world/boundary.js';
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x87ceeb);
@@ -47,6 +49,7 @@ let player = null;
 let landmarks = null;
 let props = null;
 let minimap = null;
+let coords = null;
 let fullMap = null;
 const speedControl = createSpeedControl({ onChange: (v) => player?.setSpeedMultiplier(v) });
 
@@ -79,9 +82,10 @@ function goTo(place) {
 
 async function start() {
   campus = await loadCampus(scene);
+  createBoundaryWall(scene, campus.data);
   props = createProps(scene, campus.data);
   createGroundText(scene, campus.data);
-  collision = createCollision(campus.data, { extraPolygons: props.colliders });
+  collision = createCollision(campus.data, { extraPolygons: props.colliders, boundaryHeight: WALL_HEIGHT });
   player = await createPlayer(scene);
   player.setSpeedMultiplier(speedControl.value);
 
@@ -97,6 +101,7 @@ async function start() {
 
   fullMap = createFullMap(campus.data, { horizontalFov: horizontalFov() });
   minimap = createMinimap(campus.data, { horizontalFov: horizontalFov(), onClick: () => fullMap.open() });
+  coords = createCoords(minimap.element);
   if (props.flag) {
     minimap.setFlag(props.flag);
     fullMap.setFlag(props.flag);
@@ -203,6 +208,7 @@ function animate() {
       followCam.update(dt, player.object.position, collision);
     }
     minimap?.update(player.object.position, followCam.yaw);
+    coords?.update(player.object.position);
     fullMap?.setPlayer(player.object.position, followCam.yaw);
   }
   props?.update(timer.getElapsed());

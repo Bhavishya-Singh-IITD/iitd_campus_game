@@ -18,7 +18,8 @@ function pointInPolygon(p, x, z) {
 }
 
 // extraPolygons: more footprints to block (e.g. the flag's plinth), height 2 m.
-export function createCollision(data, { radius = 0.4, extraPolygons = [] } = {}) {
+// boundaryHeight: height of the wall on the campus boundary (0 = no wall), for the camera.
+export function createCollision(data, { radius = 0.4, extraPolygons = [], boundaryHeight = 0 } = {}) {
   const grid = new Map(); // key -> { segs: [], polys: [] }
   const cell = (cx, cz) => {
     const k = cellKey(cx, cz);
@@ -66,7 +67,7 @@ export function createCollision(data, { radius = 0.4, extraPolygons = [] } = {})
   for (const p of extraPolygons) addBlocker(p, 2);
 
   const boundary = data.boundary?.polygon || null;
-  if (boundary) addRing(boundary, 0);
+  if (boundary) addRing(boundary, boundaryHeight);
 
   const cellAt = (x, z) => grid.get(cellKey(Math.floor(x / CELL), Math.floor(z / CELL)));
 

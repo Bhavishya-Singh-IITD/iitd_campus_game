@@ -15,6 +15,7 @@ export const NAME_OVERRIDES = {
   'way/172078609': 'Hockey Ground', // OSM pitch, sport=field_hockey, no name
   'way/358705664': 'Cricket Ground', // OSM pitch, sport=cricket, no name
   'way/358705665': 'Football Ground', // OSM pitch, sport=soccer, no name
+  'way/351814372': 'Sahyadri Hostel', // owner: "yeh Sahyadri Hostel hai" (OSM: no name)
 };
 
 // Names replaced wherever they appear (buildings, grounds, places).
@@ -44,6 +45,55 @@ export const MERGED_BUILDINGS = [
     polygon: [
       [-85.01, -41.98], [-80.71, -43.64], [-77.37, -44.68], [-72.4, -46.67],
       [-75.49, -53.14], [-80.03, -51.28], [-83.3, -49.96], [-87.5, -48.35],
+    ],
+  },
+];
+
+// Buildings moved as a group by offset [x, z] in meters.
+export const MOVED_BUILDINGS = [
+  {
+    // Himadri (the round core and its 4 wings), moved forward so it touches Kailash
+    // (relation/5251101) on one side and Sahyadri (way/351814372) on the other (owner's request).
+    name: 'Himadri',
+    ids: ['way/351868136', 'way/351868215', 'way/351868277', 'way/351868265', 'way/351868273'],
+    offset: [19.12, 27.12],
+    kind: 'hostel', // all 5 parts in the hostel colour, so it stands apart from its neighbours
+  },
+];
+
+// New grounds that OSM doesn't have. type works like OSM grounds (grass, park, pitch, ...).
+export const NEW_GROUNDS = [
+  {
+    // Small lawn between the U-shaped service road and Block 1 (owner's sketch).
+    id: 'custom/mac-lawn',
+    name: 'Mac Lawn', // TODO: owner to confirm spelling (sketch said "Mach Lawn")
+    type: 'grass',
+    polygon: [[21.97, -56.98], [31.2, -60.8], [23.6, -79.1], [14.37, -75.25]],
+  },
+];
+
+// New footpaths that OSM doesn't have. Same fields as campus.json roads.
+export const NEW_ROADS = [
+  {
+    // Along the passage through Block 2 to Block 6 (see CORRIDORS).
+    id: 'custom/blocks-passage',
+    name: null,
+    type: 'footway',
+    points: [[-98.49, -43.53], [-170.52, -232.74]],
+  },
+];
+
+// Big stones, kept together as one object. center [x, z] and size
+// [length, height, width] in meters, angle in degrees. seed = shape of that stone.
+export const STONES = [
+  {
+    name: 'Stones',
+    // Inside the U-shaped service road near Main Building / Block 1 (owner's sketch)
+    rocks: [
+      { center: [11.6, -48.6], size: [3.8, 2.0, 3.0], angle: 20, seed: 1 },
+      { center: [17.4, -50.6], size: [3.2, 1.7, 2.6], angle: -35, seed: 2 },
+      { center: [14.6, -54.2], size: [1.7, 1.0, 1.3], angle: 60, seed: 3 },
+      { center: [9.9, -52.3], size: [1.1, 0.7, 0.9], angle: 10, seed: 4 },
     ],
   },
 ];
@@ -82,6 +132,21 @@ export const PASSAGES = [
     openings: [-3.5, 3.5], // two gates side by side with a 2 m pillar between
     width: 5,
     height: 5,
+  },
+];
+
+// Straight walk-through passages that cut through every building on the way.
+// The passage runs from -> to (meters), open at ground level up to height,
+// buildings continue above it (like the Wind Tunnel).
+export const CORRIDORS = [
+  {
+    // From the footpath door in Block 2 straight through Block 3, 4, 5 and 6
+    // (at right angles to the blocks), to the road behind Block 6. Owner's request.
+    name: 'Blocks passage',
+    from: [-98.49, -43.53],
+    to: [-170.52, -232.74],
+    width: 4,
+    height: 4,
   },
 ];
 
@@ -165,6 +230,19 @@ function splitForPassage(b, p) {
   return pieces.map((piece) => ({ ...piece, passage: p.name }));
 }
 
+// True if polygon b overlaps the rectangle of corridor c (from -> to, given width).
+function touchesCorridor(b, c) {
+  const len = Math.hypot(c.to[0] - c.from[0], c.to[1] - c.from[1]);
+  const ux = (c.to[0] - c.from[0]) / len, uz = (c.to[1] - c.from[1]) / len;
+  let poly = b.polygon;
+  poly = clipHalf(poly, (pt) => (pt[0] - c.from[0]) * ux + (pt[1] - c.from[1]) * uz); // past `from`
+  poly = clipHalf(poly, (pt) => len - ((pt[0] - c.from[0]) * ux + (pt[1] - c.from[1]) * uz)); // before `to`
+  const side = (pt) => (pt[0] - c.from[0]) * -uz + (pt[1] - c.from[1]) * ux;
+  poly = clipHalf(poly, (pt) => side(pt) + c.width / 2);
+  poly = clipHalf(poly, (pt) => c.width / 2 - side(pt));
+  return poly.length >= 3 && area(poly) > 0.5;
+}
+
 export function applyOverrides(data) {
   for (const b of data.buildings) {
     const h = HEIGHT_OVERRIDES[b.id];
@@ -213,9 +291,35 @@ export function applyOverrides(data) {
     });
   }
 
+  for (const m of MOVED_BUILDINGS) {
+    const [ox, oz] = m.offset;
+    const move = (ring) => ring.map(([x, z]) => [Math.round((x + ox) * 100) / 100, Math.round((z + oz) * 100) / 100]);
+    for (const b of data.buildings) {
+      if (!m.ids.includes(b.id)) continue;
+      b.polygon = move(b.polygon);
+      if (b.holes) b.holes = b.holes.map(move);
+      if (m.kind) b.kind = m.kind;
+    }
+  }
+
+  data.grounds = [...(data.grounds || []), ...NEW_GROUNDS.map((g) => ({ ...g, polygon: g.polygon.map((p) => [...p]) }))];
+  data.roads = [...data.roads, ...NEW_ROADS.map((r) => ({ ...r, points: r.points.map((p) => [...p]) }))];
+  data.stones = STONES;
+
   for (const p of PASSAGES) {
     const i = data.buildings.findIndex((b) => b.id === p.building);
     if (i === -1) continue;
     data.buildings.splice(i, 1, ...splitForPassage(data.buildings[i], p));
+  }
+
+  // Corridors: every building (piece) on the way gets the same cut as a passage.
+  for (const c of CORRIDORS) {
+    const cut = { ...c, openings: [0] };
+    const next = [];
+    for (const b of data.buildings) {
+      if (!b.minHeight && touchesCorridor(b, c)) next.push(...splitForPassage(b, { ...cut, name: c.name }));
+      else next.push(b);
+    }
+    data.buildings = next;
   }
 }

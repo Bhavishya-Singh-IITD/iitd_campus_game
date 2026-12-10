@@ -3,6 +3,7 @@
 // Shows every place and road name, the tiranga and where you are.
 
 import { MAP_COLORS, drawCampus, drawLabels, drawFlag, drawPlayer, drawNorth } from './mapDraw.js';
+import { formatPosition } from './coords.js';
 
 const PAD = 40; // px around the campus when the map first opens
 const MAX_SCALE = 8; // px per metre, most zoomed in
@@ -35,6 +36,11 @@ export function createFullMap(data, { horizontalFov = 75 } = {}) {
   title.style.cssText =
     'position:absolute;top:12px;left:14px;padding:5px 10px;border-radius:8px;background:rgba(20,24,32,0.8);' +
     'color:#fff;font:700 14px system-ui,sans-serif;pointer-events:none;';
+  // Ground point under the mouse, (x, y, z) like the box under the minimap.
+  const cursorPos = document.createElement('div');
+  cursorPos.style.cssText =
+    'position:absolute;top:48px;left:14px;padding:4px 9px;border-radius:8px;background:rgba(20,24,32,0.8);' +
+    'color:#fff;font:13px/1.4 ui-monospace,Menlo,monospace;pointer-events:none;display:none;';
   const hint = document.createElement('div');
   hint.textContent = 'Scroll: zoom · Drag: move · M / Esc: close';
   hint.style.cssText =
@@ -53,7 +59,7 @@ export function createFullMap(data, { horizontalFov = 75 } = {}) {
   meBtn.style.cssText =
     'position:absolute;top:10px;right:54px;height:34px;padding:0 12px;border:none;border-radius:17px;cursor:pointer;' +
     'background:rgba(20,24,32,0.85);color:#fff;font:600 13px system-ui,sans-serif;';
-  panel.append(canvas, title, hint, close, meBtn);
+  panel.append(canvas, title, cursorPos, hint, close, meBtn);
   backdrop.append(panel);
   document.body.appendChild(backdrop);
   const g = canvas.getContext('2d');
@@ -106,7 +112,7 @@ export function createFullMap(data, { horizontalFov = 75 } = {}) {
     // Markers and names in screen pixels
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     const reserved = [
-      { x: 0, y: 0, w: 260, h: 46 }, // title
+      { x: 0, y: 0, w: 260, h: 80 }, // title + mouse position
       { x: w - 170, y: 0, w: 170, h: 54 }, // buttons
       { x: w / 2 - 12, y: 6, w: 24, h: 36 }, // north arrow
     ];
@@ -129,6 +135,7 @@ export function createFullMap(data, { horizontalFov = 75 } = {}) {
     view.cx = wx - (mx - w / 2) / view.scale;
     view.cz = wz - (my - h / 2) / view.scale;
     redraw();
+    showCursorPos();
   }
   canvas.addEventListener(
     'wheel',
@@ -145,7 +152,24 @@ export function createFullMap(data, { horizontalFov = 75 } = {}) {
     canvas.setPointerCapture(e.pointerId);
     canvas.style.cursor = 'grabbing';
   });
+  // World point under the mouse (y = 0: on the ground).
+  let mouse = null;
+  function showCursorPos() {
+    if (!mouse) return;
+    const { w, h } = size();
+    const wx = view.cx + (mouse.x - w / 2) / view.scale;
+    const wz = view.cz + (mouse.y - h / 2) / view.scale;
+    cursorPos.textContent = formatPosition(wx, 0, wz);
+    cursorPos.style.display = 'block';
+  }
+  canvas.addEventListener('pointerleave', () => {
+    mouse = null;
+    cursorPos.style.display = 'none';
+  });
   canvas.addEventListener('pointermove', (e) => {
+    const r = canvas.getBoundingClientRect();
+    mouse = { x: e.clientX - r.left, y: e.clientY - r.top };
+    showCursorPos();
     if (!drag) return;
     view.cx -= (e.clientX - drag.x) / view.scale;
     view.cz -= (e.clientY - drag.y) / view.scale;
