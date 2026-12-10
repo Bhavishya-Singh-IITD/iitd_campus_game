@@ -13,9 +13,17 @@ export const HEIGHT_OVERRIDES = {
 // 'slab': the tall Main Building with rows of windows between concrete fins.
 // 'stone': the low pink-beige sandstone block around its south half (OSM "Admin Building"),
 // with the institute's name on the face towards BT Lawn.
+// 'lhc': Lecture Hall Complex (owner's photos, 11 Dec): light sandstone walls with rows of
+// windows, glass walls round its courtyard (details in lhc.js).
 export const FACADES = {
   'way/44408525': 'slab',
   'way/358757485': 'stone',
+  'relation/19120455': 'lhc',
+};
+// Walls of a facade building that are glass instead: the edges whose middle lies within
+// radius m of point. LHC: its curved front (owner's photos).
+export const FACADE_GLASS = {
+  'relation/19120455': { point: [49.04, 186.37], radius: 15 },
 };
 
 // Names shown in the game instead of the OSM name (buildings and grounds), by ID.
@@ -139,6 +147,12 @@ export const NO_TREE_GROUNDS = [
 ];
 
 // New footpaths that OSM doesn't have. Same fields as campus.json roads.
+// OSM roads given new points. The little drop-off loop in front of the Lecture Hall
+// Complex ran over its front steps (lhc.js); it now turns 2–3 m short of them.
+export const ROAD_POINTS = {
+  'way/577531956': [[55.36, 174.1], [55.44, 175.72], [54.9, 176.0], [45.26, 177.04], [13.76, 100.62]],
+};
+
 export const NEW_ROADS = [
   {
     // Along the passage through Block 2 to Block 6 (see CORRIDORS).
@@ -252,6 +266,33 @@ export const INTERIORS = [
     paths: [
       [[15, -3.5], [15, -66]], // meets the OSM footpath that goes on south (way/1097564980)
       [[15, -60.5], [-24, -60.5]],
+    ],
+  },
+  {
+    // Lecture Hall Complex (owner's photos, 11 Dec): in through the curved glass front, a
+    // tall lobby, straight on across the round courtyard (OSM's hole in the building),
+    // then a lecture hall. a = m from the front point of the glass front (OSM node, a = 0)
+    // towards the courtyard's centre, s = sideways (+ = west, on the right going in).
+    // Floors are 0.9 m up (steps at the front); heights here are from the ground.
+    // TODO (owner to verify): the lobby, the hall and their sizes are a game layout read
+    // off photos, not the real plan.
+    name: 'LHC inside',
+    buildings: ['relation/19120455'],
+    from: [49.04, 186.37],
+    to: [56.45, 219.5],
+    splitAtCourt: true, // cut in two along the line through the courtyard, keeping it open
+    voids: [
+      // Lobby: open at the glass front (lhc.js puts glass and the doors there)
+      { a: [-8, 21], s: [-12.5, 12.5], height: 8.6 },
+      // Glass doors from the lobby out into the courtyard
+      { a: [19, 25.5], s: [-2.5, 2.5], height: 4.2 },
+      // Two doors from the courtyard into the hall's front corners
+      { a: [39.5, 48.5], s: [6, 9.5], height: 3.4 },
+      { a: [39.5, 48.5], s: [-9.5, -6], height: 3.4 },
+      { a: [48, 73.5], s: [-13, 13], height: 10.5, room: { id: 'custom/lhc-hall', name: 'Lecture Hall', type: 'lecture' } },
+    ],
+    paths: [
+      [[-12, 0], [-6.2, 0], [33.9, 0]], // up the steps, through the lobby, into the courtyard
     ],
   },
 ];
@@ -469,6 +510,41 @@ function carve(b, fr, voids, name) {
     delete out.holes;
     return out;
   });
+}
+
+// A building with a courtyard (its first hole) -> two halves with no hole, cut along the
+// frame's line through the courtyard's centre. Each half has a round notch where the
+// courtyard is, so the courtyard stays open after carve() (which drops holes).
+function splitAtCourt(b, fr) {
+  const hole = b.holes[0];
+  const sc = hole.reduce((t, p) => t + fr.toLocal(p)[1], 0) / hole.length;
+  const S = (p) => fr.toLocal(p)[1] - sc;
+  const on = (p) => Math.abs(S(p)) < 1e-6;
+  const halves = [];
+  for (const sign of [1, -1]) {
+    const outer = clipHalf(b.polygon, (p) => sign * S(p));
+    const inner = clipHalf(hole, (p) => sign * S(p));
+    if (outer.length < 3) continue;
+    const j = inner.findIndex((p, k) => on(p) && on(inner[(k + 1) % inner.length]));
+    if (j === -1) return [b]; // the line misses the courtyard: leave the building whole
+    // Arc of the courtyard on this side, from one end on the line to the other
+    let arc = [...inner.slice(j + 1), ...inner.slice(0, j + 1)];
+    const A = (p) => fr.toLocal(p)[0];
+    const [lo, hi] = [Math.min(A(arc[0]), A(arc[arc.length - 1])), Math.max(A(arc[0]), A(arc[arc.length - 1]))];
+    // The cut edge of the outer half that the courtyard sits on
+    const i = outer.findIndex((p, k) => {
+      const q = outer[(k + 1) % outer.length];
+      return on(p) && on(q) && Math.min(A(p), A(q)) <= lo + 1e-6 && Math.max(A(p), A(q)) >= hi - 1e-6;
+    });
+    if (i === -1) return [b];
+    const P = outer[i];
+    if (Math.hypot(arc[0][0] - P[0], arc[0][1] - P[1]) > Math.hypot(arc[arc.length - 1][0] - P[0], arc[arc.length - 1][1] - P[1])) arc = arc.reverse();
+    const ring = [...outer.slice(0, i + 1), ...arc, ...outer.slice(i + 1)].map(([x, z]) => [round2(x), round2(z)]);
+    const piece = { ...b, polygon: ring };
+    delete piece.holes;
+    halves.push(piece);
+  }
+  return halves.length === 2 ? halves : [b];
 }
 
 // Board over the opening where a lane (void v) comes out of the building at its a0 end.
@@ -704,6 +780,7 @@ export function applyOverrides(data) {
     data.grounds.push({ id: m.id, name: m.name, type: m.type, polygon: m.polygon.map((p) => [...p]) });
   }
   data.roads = [...data.roads, ...NEW_ROADS.map((r) => ({ ...r, points: r.points.map((p) => [...p]) }))];
+  for (const r of data.roads) if (ROAD_POINTS[r.id]) r.points = ROAD_POINTS[r.id].map((p) => [...p]);
   applyMainRoad(data);
   data.stones = STONES;
 
@@ -713,6 +790,8 @@ export function applyOverrides(data) {
     if (!FACADES[b.id]) continue;
     b.facade = FACADES[b.id];
     b.outline = b.polygon.map((p) => [...p]);
+    if (b.holes) b.courts = b.holes.map((h) => h.map((p) => [...p])); // courtyard walls (lhc)
+    if (FACADE_GLASS[b.id]) b.glassNear = FACADE_GLASS[b.id];
   }
 
   for (const p of PASSAGES) {
@@ -728,6 +807,17 @@ export function applyOverrides(data) {
   data.signs = [];
   for (const it of INTERIORS) {
     const fr = frameOf(it.from, it.to);
+    if (it.splitAtCourt) {
+      for (const b of data.buildings.filter((x) => it.buildings.includes(x.id) && x.holes?.length)) {
+        // Round lawn in the middle of the courtyard (maps; lhc.js draws it in 3D)
+        const h = b.holes[0];
+        const cx = h.reduce((t, p) => t + p[0], 0) / h.length, cz = h.reduce((t, p) => t + p[1], 0) / h.length;
+        const r = 0.55 * (h.reduce((t, p) => t + Math.hypot(p[0] - cx, p[1] - cz), 0) / h.length);
+        const polygon = Array.from({ length: 32 }, (_, k) => [round2(cx + r * Math.cos((k / 32) * Math.PI * 2)), round2(cz + r * Math.sin((k / 32) * Math.PI * 2))]);
+        data.grounds.push({ id: `custom/court-lawn-${b.id}`, name: null, type: 'grass', polygon });
+      }
+      data.buildings = data.buildings.flatMap((b) => (it.buildings.includes(b.id) && b.holes?.length ? splitAtCourt(b, fr) : [b]));
+    }
     data.buildings = data.buildings.flatMap((b) =>
       it.buildings.includes(b.id) && !b.minHeight ? carve(b, fr, it.voids, it.name) : [b]
     );

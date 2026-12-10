@@ -48,6 +48,14 @@ const TILES = {
   penthouse: [12, 6.6],
 };
 const tileOf = (key) => TILES[key] || [4, 4];
+// Lecture Hall Complex (lhc.js has its details). TODO (owner to verify): heights read off photos.
+const LHC_TOP = 17.5; // OSM: 5 levels
+const LHC_TILE = 16; // m of wall in one texture copy (4 bays of 4 m)
+const LHC_PLINTH = 0.9; // floors inside are this high (steps at the front)
+const LHC_FLOORS = [5.2, 9.0, 12.8]; // floor levels above the ground floor
+export const LHC = { TOP: LHC_TOP, PLINTH: LHC_PLINTH, FLOORS: LHC_FLOORS };
+TILES.lhc = [LHC_TILE, LHC_TOP];
+TILES.lhcCourt = [12, LHC_TOP];
 
 // ---------- Small helpers ----------
 export function random(seed) {
@@ -79,7 +87,7 @@ export function toTexture(c, repeatV = false) {
 }
 
 // Soft dark and light patches, drawn three times across so the texture repeats without a seam.
-function patches(g, rand, W, H, n, rMin, rMax, alpha) {
+export function patches(g, rand, W, H, n, rMin, rMax, alpha) {
   for (let i = 0; i < n; i++) {
     const x = rand() * W, y = rand() * H, r = rMin + rand() * (rMax - rMin);
     const dark = rand() < 0.6;
@@ -95,7 +103,7 @@ function patches(g, rand, W, H, n, rMin, rMax, alpha) {
 }
 
 // Fine grain: tiny light and dark specks.
-function grain(g, rand, W, H, n, a = 0.08) {
+export function grain(g, rand, W, H, n, a = 0.08) {
   for (let i = 0; i < n; i++) {
     g.fillStyle = rand() < 0.5 ? `rgba(0,0,0,${a * rand()})` : `rgba(255,255,255,${a * rand()})`;
     g.fillRect(Math.floor(rand() * W), Math.floor(rand() * H), 2, 2);
@@ -106,7 +114,7 @@ const CURTAINS = ['#e9e4d8', '#ded8cb', '#cdd9e2', '#e6d6b8', '#d7dde6', '#efe9d
 
 // One window (x, y, w, h in px): dark frame; glass with the sky in it, curtains, blinds,
 // or dark; a mullion and a transom.
-function pane(g, rand, x, y, w, h, frame = '#3b3a36', curtains = CURTAINS) {
+export function pane(g, rand, x, y, w, h, frame = '#3b3a36', curtains = CURTAINS) {
   g.fillStyle = frame;
   g.fillRect(x, y, w, h);
   const f = Math.max(2, Math.round(Math.min(w, h) * 0.06));
@@ -171,7 +179,7 @@ function windowAC(g, rand, cx, y, w, h) {
 }
 
 // Drawing in metres: x across the copy, y up from the ground.
-function painter(g, W, H, tileW, tileH) {
+export function painter(g, W, H, tileW, tileH) {
   const sx = W / tileW, sy = H / tileH;
   const X = (m) => m * sx;
   const Y = (m) => (tileH - m) * sy; // canvas top = top of the texture
@@ -417,6 +425,128 @@ function stoneTexture() {
   return toTexture(c);
 }
 
+// Lecture Hall Complex walls (owner's photos, 11 Dec): light sandstone panels, a pink
+// granite plinth, a row of windows on every floor (taller on the ground floor) in 4 m
+// bays, a light band at each floor, a parapet with a coping.
+const LHC_TONES = ['#e6d7c0', '#dfcfb6', '#e9dcc8', '#e2d2ba', '#ddcbb0', '#e8d9c3', '#e4d3b9'];
+const LHC_CURTAINS = ['#e8e8e4', '#dcdcd6', '#cdd9e2', '#e9e4d8', '#d9d2c2'];
+
+function graniteBand(g, rand, X, Y, y0, y1, W, base = '#a9786a') {
+  g.fillStyle = base;
+  g.fillRect(0, Y(y1), W, Y(y0) - Y(y1));
+  for (let i = 0; i < 6000; i++) {
+    g.fillStyle = rand() < 0.5 ? 'rgba(60,30,25,0.35)' : 'rgba(235,210,200,0.3)';
+    g.fillRect(rand() * W, Y(y1) + rand() * (Y(y0) - Y(y1)), 2, 2);
+  }
+}
+
+function lhcTexture() {
+  const W = 2048, H = 1024;
+  const { c, g } = makeCanvas(W, H);
+  const rand = random(909);
+  const { sx, sy, X, Y, band } = painter(g, W, H, LHC_TILE, LHC_TOP);
+  g.fillStyle = '#e3d4bd';
+  g.fillRect(0, 0, W, H);
+  // Stone panels 1.6 x 0.8 m, every other course shifted by half a panel
+  for (let y = LHC_PLINTH, row = 0; y < LHC_TOP; y += 0.8, row++) {
+    const off = (row % 2) * 0.8;
+    for (let x = -off; x < LHC_TILE; x += 1.6) {
+      const tone = pick(rand, LHC_TONES);
+      for (const ox of [0, LHC_TILE]) {
+        const bx = X(x + ox), by = Y(y + 0.8);
+        g.fillStyle = tone;
+        g.fillRect(bx, by, 1.6 * sx, 0.8 * sy);
+        g.fillStyle = 'rgba(120,100,80,0.28)'; // joints
+        g.fillRect(bx, by, 2, 0.8 * sy);
+        g.fillRect(bx, by, 1.6 * sx, 2);
+      }
+    }
+  }
+  patches(g, rand, W, H, 26, 30, 140, 0.07);
+  graniteBand(g, rand, X, Y, 0, LHC_PLINTH, W);
+  band(LHC_PLINTH - 0.06, LHC_PLINTH, '#c99c8c');
+  // Light band at each floor, a thin shadow under it
+  for (const f of LHC_FLOORS) {
+    band(f - 0.2, f + 0.15, '#efe4d3');
+    band(f - 0.26, f - 0.2, 'rgba(70,55,40,0.22)');
+  }
+  // Windows: one per 4 m bay, centred
+  const win = (y0, y1) => {
+    for (let k = 0; k < LHC_TILE / 4; k++) {
+      const x0 = k * 4 + 0.8, x1 = k * 4 + 3.2;
+      g.fillStyle = 'rgba(60,45,30,0.35)'; // reveal: shade at the top and the left
+      g.fillRect(X(x0) - 4, Y(y1) - 5, X(x1) - X(x0) + 8, Y(y0) - Y(y1) + 5);
+      pane(g, rand, X(x0), Y(y1), X(x1) - X(x0), Y(y0) - Y(y1), '#4b4a47', LHC_CURTAINS);
+      g.fillStyle = '#efe6d8'; // sill
+      g.fillRect(X(x0) - 6, Y(y0), X(x1) - X(x0) + 12, 0.1 * sy);
+      streak(g, X, Y, sy, rand, x0 + 0.3 + rand() * 1.6, y0 - 0.1, 0.1);
+    }
+  };
+  win(LHC_PLINTH + 0.8, LHC_PLINTH + 3.7); // ground floor
+  for (const f of LHC_FLOORS) win(f + 0.9, f + 2.65);
+  // Parapet and coping
+  band(LHC_TOP - 0.9, LHC_TOP - 0.84, 'rgba(70,55,40,0.2)');
+  band(LHC_TOP - 0.25, LHC_TOP, '#f1e8da');
+  band(LHC_TOP - 0.31, LHC_TOP - 0.25, 'rgba(70,55,40,0.3)');
+  grain(g, rand, W, H, 26000, 0.05);
+  return toTexture(c);
+}
+
+// Glass walls (the courtyard, the curved front): two floors of glass between stone
+// spandrels, thin dark mullions every 1.5 m, a stone pier every 6 m. The glass shows the
+// sky and the trees in it, as in the photos.
+function lhcGlassTexture() {
+  const W = 1024, H = 1024, TW = 12;
+  const { c, g } = makeCanvas(W, H);
+  const rand = random(919);
+  const { sx, sy, X, Y, band, box } = painter(g, W, H, TW, LHC_TOP);
+  const sky = g.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, '#a9c4cf');
+  sky.addColorStop(0.55, '#6f8f99');
+  sky.addColorStop(1, '#2f454b');
+  g.fillStyle = sky;
+  g.fillRect(0, 0, W, H);
+  // Trees reflected low down
+  for (let i = 0; i < 70; i++) {
+    const x = rand() * W, y = Y(LHC_PLINTH + 1 + rand() * 5), r = (0.5 + rand() * 1.4) * sx;
+    for (const ox of [-W, 0, W]) {
+      const gr = g.createRadialGradient(x + ox, y, 0, x + ox, y, r);
+      gr.addColorStop(0, 'rgba(25,45,30,0.5)');
+      gr.addColorStop(1, 'rgba(25,45,30,0)');
+      g.fillStyle = gr;
+      g.fillRect(x + ox - r, y - r, r * 2, r * 2);
+    }
+  }
+  // Soft diagonal light
+  g.save();
+  g.globalAlpha = 0.12;
+  g.fillStyle = '#ffffff';
+  for (let k = 0; k < 5; k++) {
+    const x = rand() * W;
+    g.beginPath();
+    g.moveTo(x, 0); g.lineTo(x + 60, 0); g.lineTo(x - 140, H); g.lineTo(x - 200, H);
+    g.fill();
+  }
+  g.restore();
+  graniteBand(g, rand, X, Y, 0, LHC_PLINTH, W);
+  // Spandrels at each floor, a dark transom over the ground floor doors
+  for (const f of LHC_FLOORS) {
+    band(f - 0.45, f + 0.45, '#ddcdb4');
+    band(f - 0.5, f - 0.45, '#3a3532');
+    band(f + 0.45, f + 0.5, '#3a3532');
+  }
+  band(LHC_PLINTH + 3, LHC_PLINTH + 3.08, '#3a3532');
+  band(LHC_TOP - 1, LHC_TOP, '#e4d5bf'); // parapet
+  band(LHC_TOP - 1.06, LHC_TOP - 1, '#3a3532');
+  for (let x = 0; x < TW - 0.01; x += 1.5) box(x - 0.04, x + 0.04, LHC_PLINTH, LHC_TOP - 1, '#3a3532');
+  for (let x = 0; x < TW - 0.01; x += 6) {
+    for (const ox of [0, TW]) box(x + ox - 0.3, x + ox + 0.3, LHC_PLINTH, LHC_TOP - 1, '#cdb79c');
+    box(x - 0.3, x - 0.24, LHC_PLINTH, LHC_TOP - 1, 'rgba(60,45,30,0.35)');
+  }
+  grain(g, rand, W, H, 9000, 0.04);
+  return toTexture(c);
+}
+
 // Flat roofs: grey concrete tiles with stains.
 function roofTexture() {
   const N = 512;
@@ -502,6 +632,8 @@ export function facadeMaterials() {
     inner: texMaterial(inner),
     ceiling: texMaterial(plainTexture('#e6e0d4', 707), 0.6),
     penthouse: texMaterial(penthouseTexture()),
+    lhc: texMaterial(lhcTexture()),
+    lhcCourt: texMaterial(lhcGlassTexture(), 0.25),
   };
   return materials;
 }
@@ -679,13 +811,21 @@ export function buildFacades(buildings) {
   const buckets = {};
   const owners = {};
   const infos = new Map();
+  const courts = new Map(); // courtyard walls of the Lecture Hall Complex
+  const onEdge = (w) => (o) => segDistance(w.a, o.a, o.b) < 0.05 && segDistance(w.b, o.a, o.b) < 0.05;
   for (const b of buildings) {
     if (!infos.has(b.id)) infos.set(b.id, outlineInfo(b));
+    if (!courts.has(b.id)) courts.set(b.id, (b.courts || []).flatMap((h) => edgesOf(ringOf(h))));
     const edges = infos.get(b.id);
     const before = Object.fromEntries(Object.entries(buckets).map(([k, v]) => [k, v.pos.length]));
     prism(buckets, b.polygon, b.minHeight || 0, b.height, (w) => {
       const e = edges.find((o) => segDistance(w.a, o.a, o.b) < 0.05 && segDistance(w.b, o.a, o.b) < 0.05);
-      if (!e) return { key: 'inner' };
+      if (!e) return courts.get(b.id).some(onEdge(w)) ? { key: 'lhcCourt' } : { key: 'inner' };
+      if (b.facade === 'lhc') {
+        const g = b.glassNear;
+        const near = g && Math.hypot((e.a[0] + e.b[0]) / 2 - g.point[0], (e.a[1] + e.b[1]) / 2 - g.point[1]) < g.radius;
+        return { key: near ? 'lhcCourt' : 'lhc' };
+      }
       // End faces: the texture centred on the whole end (also where a lane cuts it)
       if (b.facade === 'slab') return e.long ? { key: 'slab', right: e.right } : { key: 'end', mid: [(e.a[0] + e.b[0]) / 2, (e.a[1] + e.b[1]) / 2] };
       return { key: 'stone' };

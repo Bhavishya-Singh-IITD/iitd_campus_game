@@ -173,16 +173,23 @@ export async function createPlayer(scene) {
         play('jump', JUMP_FADE);
       }
     }
+    // Height of the floor here: 0 outside; steps, raised floors and the lecture hall's
+    // rows of seats are higher (collision.floorAt, from lhc.js).
+    const floor = collision?.floorAt ? collision.floorAt(root.position.x, root.position.z) : 0;
     let landed = false;
     if (airborne) {
       verticalSpeed -= GRAVITY * dt;
       root.position.y += verticalSpeed * dt;
-      if (root.position.y <= 0) {
-        root.position.y = 0;
+      if (root.position.y <= floor) {
+        root.position.y = floor;
         verticalSpeed = 0;
         airborne = false;
         landed = true;
       }
+    } else {
+      // Walk up and down steps smoothly instead of jumping to each new height.
+      const dy = floor - root.position.y;
+      root.position.y = Math.abs(dy) < 0.005 ? floor : root.position.y + dy * (1 - Math.exp(-18 * dt));
     }
 
     // Turn smoothly toward the movement direction.

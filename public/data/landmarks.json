@@ -983,9 +983,22 @@
       "name": "LHC",
       "landmark": "lecture-hall-complex",
       "stand": {
-        "x": 151.6,
-        "z": 209.7
-      }
+        "x": 44.67,
+        "z": 166.85
+      },
+      "note": "In front of the steps, facing the entrance (lhc.js)."
+    },
+    {
+      "name": "Lecture Hall (LHC)",
+      "position": {
+        "x": 60.06,
+        "z": 235.65
+      },
+      "stand": {
+        "x": 64.36,
+        "z": 254.88
+      },
+      "note": "Inside LHC's lecture hall, on the top landing at the back, facing the screen (lhc.js)."
     },
     {
       "name": "SAC Circle",

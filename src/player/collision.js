@@ -22,7 +22,9 @@ function pointInPolygon(p, x, z) {
 // walls: [[a, b], ...] wall pieces along the boundary (gaps at the gates) and
 // wallHeight: their height. They only stop the camera: the boundary line itself
 // stops the player everywhere, gates included.
-export function createCollision(data, { radius = 0.4, extraPolygons = [], trunks = [], walls = [], wallHeight = 0 } = {}) {
+// floors: [{ polygon, y } or { polygon, at(x, z) }] places where the floor is higher than
+// the ground (steps, raised floors, rows of seats); the first one containing a point wins.
+export function createCollision(data, { radius = 0.4, extraPolygons = [], trunks = [], walls = [], wallHeight = 0, floors = [] } = {}) {
   const grid = new Map(); // key -> { segs: [], polys: [] }
   const cell = (cx, cz) => {
     const k = cellKey(cx, cz);
@@ -184,5 +186,19 @@ export function createCollision(data, { radius = 0.4, extraPolygons = [], trunks
     return null;
   }
 
-  return { radius, move, isBlocked, raycastWalls, findFreeSpot, boundary };
+  // Height of the floor at (x, z): 0 on open ground.
+  const floorList = floors.map((f) => {
+    const xs = f.polygon.map((p) => p[0]), zs = f.polygon.map((p) => p[1]);
+    return { ...f, box: [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)] };
+  });
+  function floorAt(x, z) {
+    for (const f of floorList) {
+      const [x0, z0, x1, z1] = f.box;
+      if (x < x0 || x > x1 || z < z0 || z > z1 || !pointInPolygon(f.polygon, x, z)) continue;
+      return f.at ? f.at(x, z) : f.y;
+    }
+    return 0;
+  }
+
+  return { radius, move, isBlocked, raycastWalls, findFreeSpot, floorAt, boundary };
 }

@@ -189,7 +189,8 @@ export function createInteriors(scene, data) {
     const local = [];
     for (const v of it.voids) {
       if (!v.room) continue;
-      const style = STYLE[v.room.type] || STYLE.cafe;
+      const style = STYLE[v.room.type];
+      if (!style) continue; // e.g. the lecture hall: built by lhc.js
       shell(mine, v, doors, style);
       if (v.room.type === 'cafe') cafe(mine, local, v);
       if (v.room.type === 'computers') computerRoom(mine, local, v);

@@ -12,7 +12,7 @@ export const MAP_COLORS = {
   road: '#5a5a5a',
   footway: '#c9c9c9',
   cycleStand: '#7d8a96',
-  rooms: { cafe: '#f4e2c6', computers: '#dbe7f3' },
+  rooms: { cafe: '#f4e2c6', computers: '#dbe7f3', lecture: '#e8c9c4' },
   stone: '#8b8378',
   tree: 'rgba(47,102,40,0.82)',
   flameTree: 'rgba(196,92,40,0.82)',
