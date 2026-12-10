@@ -12,6 +12,8 @@ import { createMinimap } from './ui/minimap.js';
 import { createFullMap } from './ui/fullmap.js';
 import { createCoords } from './ui/coords.js';
 import { createBoundaryWall, WALL_HEIGHT } from './world/boundary.js';
+import { createGates } from './world/gates.js';
+import { createInteriors } from './world/interiors.js';
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x87ceeb);
@@ -82,10 +84,16 @@ function goTo(place) {
 
 async function start() {
   campus = await loadCampus(scene);
-  createBoundaryWall(scene, campus.data);
+  const wall = createBoundaryWall(scene, campus.data);
+  const gates = createGates(scene, campus.data);
+  const rooms = createInteriors(scene, campus.data);
   props = createProps(scene, campus.data);
   createGroundText(scene, campus.data);
-  collision = createCollision(campus.data, { extraPolygons: props.colliders, boundaryHeight: WALL_HEIGHT });
+  collision = createCollision(campus.data, {
+    extraPolygons: [...props.colliders, ...gates.colliders, ...rooms.colliders],
+    walls: wall?.segments || [],
+    wallHeight: WALL_HEIGHT,
+  });
   player = await createPlayer(scene);
   player.setSpeedMultiplier(speedControl.value);
 

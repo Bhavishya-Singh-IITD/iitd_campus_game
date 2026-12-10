@@ -30,6 +30,7 @@ export const CATEGORY_COLORS = {
   services: '#4dd0e1',
   housing: '#e0c48c',
   circle: '#f5b942',
+  stones: '#b5ada0',
 };
 
 function distanceToPolygon(p, x, z) {
@@ -125,6 +126,7 @@ export async function createLandmarks(scene, campusData) {
         range: isLandmark ? LANDMARK_RANGE : OTHER_RANGE,
         full: isLandmark ? LANDMARK_FULL : OTHER_FULL,
         card: isLandmark,
+        lower: p.category !== 'gate', // a gate's label stays above its name board
       };
     });
 
@@ -153,7 +155,7 @@ export async function createLandmarks(scene, campusData) {
         it.el.style.opacity = fade.toFixed(2);
         // Up close, a label above the roof would be off the top of the screen:
         // bring it down in front of the building (the normal camera tilt sees ~4 m + 0.17 m per metre away).
-        it.obj.position.y = Math.min(it.top, Math.max(3, 4 + 0.17 * d));
+        if (it.lower) it.obj.position.y = Math.min(it.top, Math.max(3, 4 + 0.17 * d));
       }
       // Card: only landmarks that could be close (cheap skip for far ones).
       if (it.card && d < LANDMARK_RANGE + 300) {

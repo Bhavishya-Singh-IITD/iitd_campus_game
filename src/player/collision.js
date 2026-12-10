@@ -18,8 +18,10 @@ function pointInPolygon(p, x, z) {
 }
 
 // extraPolygons: more footprints to block (e.g. the flag's plinth), height 2 m.
-// boundaryHeight: height of the wall on the campus boundary (0 = no wall), for the camera.
-export function createCollision(data, { radius = 0.4, extraPolygons = [], boundaryHeight = 0 } = {}) {
+// walls: [[a, b], ...] wall pieces along the boundary (gaps at the gates) and
+// wallHeight: their height. They only stop the camera: the boundary line itself
+// stops the player everywhere, gates included.
+export function createCollision(data, { radius = 0.4, extraPolygons = [], walls = [], wallHeight = 0 } = {}) {
   const grid = new Map(); // key -> { segs: [], polys: [] }
   const cell = (cx, cz) => {
     const k = cellKey(cx, cz);
@@ -36,17 +38,16 @@ export function createCollision(data, { radius = 0.4, extraPolygons = [], bounda
   // h / minH = wall top / bottom, used by the camera ray (boundary walls have h = 0: invisible).
   // walk = false: the wall starts above head height (roof over a passage), so the player
   // walks under it, but it still blocks the camera.
+  const addSeg = ([ax, az], [bx, bz], h, minH = 0, walk = true) => {
+    const seg = { ax, az, bx, bz, h, minH, walk };
+    forCells(
+      Math.min(ax, bx) - radius, Math.min(az, bz) - radius,
+      Math.max(ax, bx) + radius, Math.max(az, bz) + radius,
+      (c) => c.segs.push(seg)
+    );
+  };
   const addRing = (ring, h, minH = 0, walk = true) => {
-    for (let i = 0; i < ring.length; i++) {
-      const [ax, az] = ring[i];
-      const [bx, bz] = ring[(i + 1) % ring.length];
-      const seg = { ax, az, bx, bz, h, minH, walk };
-      forCells(
-        Math.min(ax, bx) - radius, Math.min(az, bz) - radius,
-        Math.max(ax, bx) + radius, Math.max(az, bz) + radius,
-        (c) => c.segs.push(seg)
-      );
-    }
+    for (let i = 0; i < ring.length; i++) addSeg(ring[i], ring[(i + 1) % ring.length], h, minH, walk);
   };
 
   const addBlocker = (polygon, h) => {
@@ -67,7 +68,8 @@ export function createCollision(data, { radius = 0.4, extraPolygons = [], bounda
   for (const p of extraPolygons) addBlocker(p, 2);
 
   const boundary = data.boundary?.polygon || null;
-  if (boundary) addRing(boundary, boundaryHeight);
+  if (boundary) addRing(boundary, 0); // h = 0: the camera looks out through the gates
+  for (const [a, b] of walls) addSeg(a, b, wallHeight, 0, false);
 
   const cellAt = (x, z) => grid.get(cellKey(Math.floor(x / CELL), Math.floor(z / CELL)));
 

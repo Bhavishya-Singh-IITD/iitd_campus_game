@@ -1,6 +1,7 @@
-// Drawing shared by the minimap and the full map: the campus picture, names of
-// places and roads (overlapping names are skipped, most important first), the
-// tiranga marker, the player with its view cone and the north arrow.
+// Drawing shared by the minimap and the full map: the campus picture (with the
+// rooms inside buildings, the stones and the gates), names of places and roads
+// (overlapping names are skipped, most important first), the tiranga marker, the
+// player with its view cone and the north arrow.
 
 export const MAP_COLORS = {
   background: '#9aa77a',
@@ -11,6 +12,9 @@ export const MAP_COLORS = {
   road: '#5a5a5a',
   footway: '#c9c9c9',
   cycleStand: '#7d8a96',
+  rooms: { cafe: '#f4e2c6', computers: '#dbe7f3' },
+  stone: '#8b8378',
+  gate: '#b4654a',
   buildings: { academic: '#b8c4d6', hostel: '#b5583c', housing: '#e3d3b0', sports: '#f5f5f5', food: '#e8a33d' },
 };
 const GROUND_STYLE = {
@@ -22,7 +26,7 @@ const ROAD_WIDTH = { tertiary: 8, residential: 6, service: 4, footway: 2, path: 
 // Text colours on the map, by category.
 const TEXT_COLORS = {
   hostel: '#7a2a10', ground: '#1d5c1f', sports: '#1d5c1f', food: '#7a4a00', shop: '#8a1f4a',
-  services: '#00626e', housing: '#6b5530', circle: '#6b4a00', gate: '#7a5200',
+  services: '#00626e', housing: '#6b5530', circle: '#6b4a00', gate: '#7a5200', stones: '#4a4540',
   'student life': '#5a2a8a', academic: '#1d2a3a',
 };
 
@@ -69,7 +73,24 @@ export function drawCampus(g, data, pxPerMetre) {
     path(b.polygon, true);
     g.fillStyle = MAP_COLORS.buildings[b.kind] || MAP_COLORS.buildings.academic;
     g.fill();
-    g.stroke();
+    if (!b.passage && !b.interior) g.stroke(); // no seams across a building cut into pieces
+  }
+
+  // Rooms inside buildings (CCD, CSC), in their own light colour
+  for (const r of data.rooms || []) {
+    path(r.polygon, true);
+    g.fillStyle = MAP_COLORS.rooms[r.type] || MAP_COLORS.rooms.cafe;
+    g.fill();
+  }
+
+  // Stones: small ovals
+  g.fillStyle = MAP_COLORS.stone;
+  for (const s of data.stones || []) {
+    for (const r of s.rocks) {
+      g.beginPath();
+      g.ellipse(r.center[0], r.center[1], r.size[0] / 2, r.size[2] / 2, ((r.angle || 0) * Math.PI) / 180, 0, Math.PI * 2);
+      g.fill();
+    }
   }
 
   if (data.boundary) {
@@ -79,6 +100,19 @@ export function drawCampus(g, data, pxPerMetre) {
     g.lineWidth = Math.max(2.5, 1.5 / pxPerMetre);
     g.stroke();
     g.setLineDash([]);
+  }
+
+  // Gates: the two pillars and the beam across the road
+  for (const gt of data.gateways || []) {
+    const half = gt.width / 2 + 0.7;
+    const p1 = [gt.x - gt.wx * half, gt.z - gt.wz * half], p2 = [gt.x + gt.wx * half, gt.z + gt.wz * half];
+    g.strokeStyle = MAP_COLORS.gate;
+    g.lineWidth = Math.max(1.2, 2 / pxPerMetre);
+    path([p1, p2], false);
+    g.stroke();
+    g.fillStyle = MAP_COLORS.gate;
+    const s = Math.max(1.4, 3 / pxPerMetre);
+    for (const [x, z] of [p1, p2]) g.fillRect(x - s / 2, z - s / 2, s, s);
   }
 }
 

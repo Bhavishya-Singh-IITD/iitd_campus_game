@@ -3,6 +3,7 @@
 // - landmarks from landmarks.json (hand-made, they win over OSM names)
 // - named OSM buildings, grounds and points (shops, cafes, offices, ...)
 // - roundabouts ("... Circle" roads)
+// - rooms inside buildings (CCD, CSC) and the stones (overrides.js)
 // Plus named roads (for road names on the maps and on the road surface).
 // Only things inside the campus boundary are kept.
 
@@ -273,6 +274,23 @@ export function buildPlaces(data, landmarks = []) {
       continue;
     }
     places.push({ name, x, z, kind: 'circle', category: 'circle', polygons: [], height: 0, priority: 1, area: 0 });
+  }
+
+  // Rooms inside buildings (overrides.js INTERIORS): label low, inside the room
+  const ROOM_CATEGORY = { cafe: 'food', computers: 'services' };
+  for (const r of data.rooms || []) {
+    const [cx, cz] = centreOf([r.polygon]);
+    places.push({
+      name: r.name, x: cx, z: cz, kind: 'building', category: ROOM_CATEGORY[r.type] || 'academic',
+      polygons: [r.polygon], height: 0, labelHeight: r.height - 0.8, priority: 2, area: polygonArea(r.polygon),
+    });
+  }
+
+  // Stones (one name per group)
+  for (const s of data.stones || []) {
+    const x = s.rocks.reduce((t, r) => t + r.center[0], 0) / s.rocks.length;
+    const z = s.rocks.reduce((t, r) => t + r.center[1], 0) / s.rocks.length;
+    places.push({ name: s.name, x, z, kind: 'poi', category: 'stones', polygons: [], height: 2, priority: 3, area: 0 });
   }
 
   // Points of interest (shops, cafes, offices, ...)

@@ -21,6 +21,7 @@ export const NAME_OVERRIDES = {
 // Names replaced wherever they appear (buildings, grounds, places).
 export const RENAMES = {
   'State Bank of India': 'SBI',
+  'Cafe Coffee Day': 'CCD', // owner: call it CCD everywhere
 };
 
 // Road names shown on the maps / painted on roads instead of the OSM name.
@@ -34,6 +35,7 @@ export const ROAD_NAME_ALIASES = {
 // Buildings taken off the map.
 export const REMOVED_BUILDINGS = [
   'way/1097564986', // "Nescafe" kiosk next to Central Library
+  'way/1097564988', // OSM "Cafe Coffee Day" box inside Main Building: CCD is now a room off the Wind Tunnel (INTERIORS)
 ];
 
 // Several OSM buildings joined into one. polygon = their combined outline.
@@ -81,6 +83,13 @@ export const NEW_ROADS = [
     type: 'footway',
     points: [[-98.49, -43.53], [-170.52, -232.74]],
   },
+  {
+    // OSM "IIT Delhi JNU Gate Road" stops 17 m short of the wall: carried on to Gate 5.
+    id: 'custom/jnu-gate-road',
+    name: null,
+    type: 'service',
+    points: [[-1279.3, -103.0], [-1296.1, -103.2]],
+  },
 ];
 
 // Big stones, kept together as one object. center [x, z] and size
@@ -116,6 +125,64 @@ export const NEW_BUILDINGS = [
     size: [14, 9],
     angle: 26.7,
     height: 5,
+  },
+  {
+    // Owner's pick (full-map point 550.3, 482.1): the open triangle between East Avenue,
+    // West Avenue and the road joining them. Size and height are a game choice.
+    id: 'custom/kalyana-mandapam',
+    name: 'Kalyana Mandapam',
+    tags: { building: 'yes' },
+    center: [550.3, 482.1],
+    size: [30, 20],
+    angle: 0,
+    height: 9,
+  },
+];
+
+// Campus gates, with the owner's numbers and names. center [x, z] = where the road
+// meets the boundary wall (the wall has an opening there); width = opening between the
+// two pillars (m, game choice). osm = OSM gate point at the same spot.
+export const GATES = [
+  { id: 'gate-1', name: 'Gate 1', title: 'Main Gate', center: [382.0, -87.3], width: 12, osm: 'node/301037272' },
+  { id: 'gate-2', name: 'Gate 2', title: 'IIT Market', center: [751.6, 247.7], width: 9, osm: 'node/3636401292' },
+  { id: 'gate-3', name: 'Gate 3', title: null, center: [617.4, 608.4], width: 9, osm: 'node/10804284762' },
+  { id: 'gate-4', name: 'Gate 4', title: 'MBA', center: [-1001.9, 301.0], width: 9, osm: 'node/10049590724' },
+  { id: 'gate-5', name: 'Gate 5', title: 'JNU', center: [-1296.1, -103.2], width: 9, osm: 'node/5034101924' },
+  { id: 'gate-6', name: 'Gate 6', title: 'RK Puram', center: [-747.5, -539.5], width: 9, osm: 'node/5246568790' },
+];
+
+// Rooms and lanes inside buildings: open at ground level up to `height`, the
+// building continues above (like the Wind Tunnel). Each void is a rectangle in the
+// frame of the line from -> to (the Wind Tunnel line):
+//   a = metres along it (0 = Main Building's east face, 24.4 = its west face)
+//   s = metres sideways (+ = north). The Wind Tunnel's passages are s = 1..6 (left,
+//   coming from the west side) and s = -6..-1 (right).
+// Every void cuts all the listed buildings: OSM's "Admin Building" outline wraps around
+// the south half of Main Building, so the lanes run through both, out to open ground.
+// room = a room with furniture and a name; door = opening between a room and a lane.
+export const INTERIORS = [
+  {
+    name: 'Main Building inside',
+    buildings: ['way/44408525', 'way/358757485'],
+    from: [-12.51, -31.98],
+    to: [-35.32, -23.32],
+    voids: [
+      // CCD: small cafe off the left passage, near its west end (owner's sketch)
+      { a: [14, 23.4], s: [6.8, 13.8], height: 3.6, room: { id: 'custom/ccd', name: 'CCD', type: 'cafe' } },
+      { a: [16.5, 19], s: [5.9, 6.9], height: 2.8, door: true },
+      // Narrow lane from the right passage, straight on through the south end (towards LHC)
+      { a: [13.5, 16.5], s: [-75, -5.9], height: 4 },
+      // Lane on its left, out through the east side, opening towards BT Lawn
+      { a: [-30, 13.6], s: [-14.5, -11.5], height: 4 },
+      // CSC: computer room a little further on, on the right of the lane
+      { a: [17.3, 23.4], s: [-34, -18], height: 3.6, room: { id: 'custom/csc', name: 'CSC', type: 'computers' } },
+      { a: [16.4, 17.4], s: [-23.5, -21], height: 2.8, door: true },
+    ],
+    // Footpaths along the lanes ([a, s] points), so the maps show them too
+    paths: [
+      [[15, -3.5], [15, -66]], // meets the OSM footpath that goes on south (way/1097564980)
+      [[15, -13], [-24, -13]],
+    ],
   },
 ];
 
@@ -243,6 +310,101 @@ function touchesCorridor(b, c) {
   return poly.length >= 3 && area(poly) > 0.5;
 }
 
+// ---------- Interiors ----------
+const round2 = (v) => Math.round(v * 100) / 100;
+
+// Frame of a line: toLocal([x, z]) -> [a, s] (along, sideways) and back.
+// Sideways is the same direction as in splitForPassage.
+function frameOf(from, to) {
+  const len = Math.hypot(to[0] - from[0], to[1] - from[1]);
+  const ux = (to[0] - from[0]) / len, uz = (to[1] - from[1]) / len;
+  return {
+    ux, uz,
+    toLocal: ([x, z]) => [(x - from[0]) * ux + (z - from[1]) * uz, (x - from[0]) * -uz + (z - from[1]) * ux],
+    toWorld: ([a, s]) => [round2(from[0] + a * ux - s * uz), round2(from[1] + a * uz + s * ux)],
+  };
+}
+
+// Part of polygon inside the frame rectangle a0..a1 x s0..s1 (±Infinity = no limit).
+function clipRect(poly, fr, [a0, a1], [s0, s1]) {
+  const A = (p) => fr.toLocal(p)[0], S = (p) => fr.toLocal(p)[1];
+  if (a0 > -Infinity) poly = clipHalf(poly, (p) => A(p) - a0);
+  if (a1 < Infinity) poly = clipHalf(poly, (p) => a1 - A(p));
+  if (s0 > -Infinity) poly = clipHalf(poly, (p) => S(p) - s0);
+  if (s1 < Infinity) poly = clipHalf(poly, (p) => s1 - S(p));
+  return poly.length >= 3 && area(poly) > 0.05 ? poly : null;
+}
+
+// Cuts the voids out of building b at ground level. Returns solid pieces (ground up)
+// and roof pieces over each void (from the void's height up). The voids' edges make a
+// grid; in each grid column, cells of the same kind next to each other become one piece.
+function carve(b, fr, voids, name) {
+  const hits = voids.filter((v) => clipRect(b.polygon, fr, v.a, v.s));
+  if (!hits.length) return [b];
+  const bands = (key) => {
+    const xs = [...new Set(hits.flatMap((v) => v[key]))].sort((m, n) => m - n);
+    return [-Infinity, ...xs].map((x, i) => [x, i < xs.length ? xs[i] : Infinity]);
+  };
+  const mid = ([lo, hi]) => (lo === -Infinity ? hi - 1 : hi === Infinity ? lo + 1 : (lo + hi) / 2);
+  const pieces = [];
+  for (const ca of bands('a')) {
+    const am = mid(ca);
+    let run = null;
+    const flush = () => {
+      if (!run) return;
+      const poly = clipRect(b.polygon, fr, ca, [run.s0, run.s1]);
+      if (poly) pieces.push(run.h ? { ...b, polygon: poly, minHeight: run.h } : { ...b, polygon: poly });
+      run = null;
+    };
+    for (const cs of bands('s')) {
+      const sm = mid(cs);
+      const over = hits.filter((v) => v.a[0] < am && am < v.a[1] && v.s[0] < sm && sm < v.s[1]);
+      const h = over.length ? Math.max(...over.map((v) => v.height)) : 0;
+      if (run && run.h === h) run.s1 = cs[1];
+      else {
+        flush();
+        run = { s0: cs[0], s1: cs[1], h };
+      }
+    }
+    flush();
+  }
+  return pieces.map((piece) => {
+    const out = { ...piece, interior: name };
+    delete out.holes;
+    return out;
+  });
+}
+
+// ---------- Gates ----------
+function insideRing(ring, x, z) {
+  let c = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, zi] = ring[i], [xj, zj] = ring[j];
+    if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) c = !c;
+  }
+  return c;
+}
+
+// Gate on the nearest boundary edge: its centre on the wall line, the wall direction
+// (wx, wz) and the direction into the campus (nx, nz). theta turns a local frame so
+// that local +z points into the campus (see shapes.js frameMatrix).
+function placeGate(g, ring) {
+  let best = null;
+  for (let i = 0; i < ring.length; i++) {
+    const a = ring[i], b = ring[(i + 1) % ring.length];
+    const dx = b[0] - a[0], dz = b[1] - a[1];
+    const len2 = dx * dx + dz * dz;
+    if (len2 < 1e-6) continue;
+    const t = Math.max(0, Math.min(1, ((g.center[0] - a[0]) * dx + (g.center[1] - a[1]) * dz) / len2));
+    const x = a[0] + dx * t, z = a[1] + dz * t;
+    const d = Math.hypot(x - g.center[0], z - g.center[1]);
+    if (!best || d < best.d) best = { d, x, z, wx: dx / Math.sqrt(len2), wz: dz / Math.sqrt(len2) };
+  }
+  let nx = -best.wz, nz = best.wx;
+  if (!insideRing(ring, best.x + nx, best.z + nz)) { nx = -nx; nz = -nz; }
+  return { ...g, x: round2(best.x), z: round2(best.z), wx: nz, wz: -nx, nx, nz, theta: Math.atan2(nx, nz) };
+}
+
 export function applyOverrides(data) {
   for (const b of data.buildings) {
     const h = HEIGHT_OVERRIDES[b.id];
@@ -311,6 +473,28 @@ export function applyOverrides(data) {
     if (i === -1) continue;
     data.buildings.splice(i, 1, ...splitForPassage(data.buildings[i], p));
   }
+
+  // Rooms and lanes inside buildings (after the passages, so the pieces next to the
+  // Wind Tunnel are cut too; roof pieces are left alone).
+  data.interiors = [];
+  data.rooms = [];
+  for (const it of INTERIORS) {
+    const fr = frameOf(it.from, it.to);
+    data.buildings = data.buildings.flatMap((b) =>
+      it.buildings.includes(b.id) && !b.minHeight ? carve(b, fr, it.voids, it.name) : [b]
+    );
+    const rect = (v) => [[v.a[0], v.s[0]], [v.a[1], v.s[0]], [v.a[1], v.s[1]], [v.a[0], v.s[1]]].map(fr.toWorld);
+    for (const v of it.voids) {
+      if (v.room) data.rooms.push({ ...v.room, height: v.height, polygon: rect(v) });
+    }
+    (it.paths || []).forEach((pts, i) =>
+      data.roads.push({ id: `custom/inside-path-${i + 1}`, name: null, type: 'footway', points: pts.map(fr.toWorld) })
+    );
+    data.interiors.push({ ...it, theta: Math.atan2(-fr.uz, fr.ux) });
+  }
+
+  // Gates on the boundary wall
+  data.gateways = data.boundary ? GATES.map((g) => placeGate(g, data.boundary.polygon)) : [];
 
   // Corridors: every building (piece) on the way gets the same cut as a passage.
   for (const c of CORRIDORS) {

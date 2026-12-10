@@ -2,68 +2,112 @@
   "about": "Landmarks shown in the game. Positions are in meters (x = east, z = south), from OSM. Replace each \"TODO: verify\" line with a real fact.",
   "landmarks": [
     {
-      "id": "iit-main-gate",
-      "name": "IIT Main Gate",
+      "id": "gate-1",
+      "name": "Gate 1 (Main Gate)",
       "category": "gate",
       "osm": [
         "node/301037272"
       ],
       "position": {
-        "x": 380.1,
-        "z": -77.3
+        "x": 382,
+        "z": -87.3
       },
+      "labelHeight": 9,
       "info": [
         "TODO: verify",
         "TODO: verify"
-      ]
-    },
-    {
-      "id": "hostel-gate",
-      "name": "Hostel Gate",
-      "category": "gate",
-      "osm": [
-        "node/5246568790"
       ],
-      "position": {
-        "x": -746.5,
-        "z": -541.5
-      },
-      "info": [
-        "TODO: verify",
-        "TODO: verify"
-      ]
+      "note": "Gate number and name from the owner."
     },
     {
-      "id": "jnu-gate",
-      "name": "JNU Gate",
-      "category": "gate",
-      "osm": [
-        "node/5034101924"
-      ],
-      "position": {
-        "x": -1302.1,
-        "z": -114
-      },
-      "info": [
-        "TODO: verify",
-        "TODO: verify"
-      ]
-    },
-    {
-      "id": "mehrauli-gate",
-      "name": "Mehrauli Gate",
+      "id": "gate-2",
+      "name": "Gate 2 (IIT Market)",
       "category": "gate",
       "osm": [
         "node/3636401292"
       ],
       "position": {
-        "x": 747,
-        "z": 245.8
+        "x": 751.6,
+        "z": 247.7
       },
+      "labelHeight": 9,
       "info": [
         "TODO: verify",
         "TODO: verify"
-      ]
+      ],
+      "note": "Gate number and name from the owner."
+    },
+    {
+      "id": "gate-3",
+      "name": "Gate 3",
+      "category": "gate",
+      "osm": [
+        "node/10804284762"
+      ],
+      "position": {
+        "x": 617.4,
+        "z": 608.4
+      },
+      "labelHeight": 9,
+      "info": [
+        "TODO: verify",
+        "TODO: verify"
+      ],
+      "note": "Gate number and name from the owner."
+    },
+    {
+      "id": "gate-4",
+      "name": "Gate 4 (MBA)",
+      "category": "gate",
+      "osm": [
+        "node/10049590724"
+      ],
+      "position": {
+        "x": -1001.9,
+        "z": 301
+      },
+      "labelHeight": 9,
+      "info": [
+        "TODO: verify",
+        "TODO: verify"
+      ],
+      "note": "Gate number and name from the owner."
+    },
+    {
+      "id": "gate-5",
+      "name": "Gate 5 (JNU)",
+      "category": "gate",
+      "osm": [
+        "node/5034101924"
+      ],
+      "position": {
+        "x": -1296.1,
+        "z": -103.2
+      },
+      "labelHeight": 9,
+      "info": [
+        "TODO: verify",
+        "TODO: verify"
+      ],
+      "note": "Gate number and name from the owner."
+    },
+    {
+      "id": "gate-6",
+      "name": "Gate 6 (RK Puram)",
+      "category": "gate",
+      "osm": [
+        "node/5246568790"
+      ],
+      "position": {
+        "x": -747.5,
+        "z": -539.5
+      },
+      "labelHeight": 9,
+      "info": [
+        "TODO: verify",
+        "TODO: verify"
+      ],
+      "note": "Gate number and name from the owner."
     },
     {
       "id": "main-building",
@@ -597,8 +641,8 @@
   "unmatched": [],
   "quickTravel": [
     {
-      "name": "IIT Delhi Main Gate",
-      "landmark": "iit-main-gate",
+      "name": "Gate 1 (Main Gate)",
+      "landmark": "gate-1",
       "spawn": true
     },
     {
@@ -828,6 +872,60 @@
         "x": -693.7,
         "z": -173.4
       }
+    },
+    {
+      "name": "Gate 1 (Main Gate)",
+      "landmark": "gate-1",
+      "stand": {
+        "x": 377.7,
+        "z": -74
+      },
+      "group": "Gates"
+    },
+    {
+      "name": "Gate 2 (IIT Market)",
+      "landmark": "gate-2",
+      "stand": {
+        "x": 738.5,
+        "z": 242.8
+      },
+      "group": "Gates"
+    },
+    {
+      "name": "Gate 3",
+      "landmark": "gate-3",
+      "stand": {
+        "x": 604.3,
+        "z": 603.6
+      },
+      "group": "Gates"
+    },
+    {
+      "name": "Gate 4 (MBA)",
+      "landmark": "gate-4",
+      "stand": {
+        "x": -994,
+        "z": 289.5
+      },
+      "group": "Gates"
+    },
+    {
+      "name": "Gate 5 (JNU)",
+      "landmark": "gate-5",
+      "stand": {
+        "x": -1283,
+        "z": -98.3
+      },
+      "group": "Gates"
+    },
+    {
+      "name": "Gate 6 (RK Puram)",
+      "landmark": "gate-6",
+      "stand": {
+        "x": -753.2,
+        "z": -526.7
+      },
+      "group": "Gates"
     }
   ]
 }
