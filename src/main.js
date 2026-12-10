@@ -18,6 +18,7 @@ import { createBoundaryWall, WALL_HEIGHT } from './world/boundary.js';
 import { createGates } from './world/gates.js';
 import { createInteriors } from './world/interiors.js';
 import { createMainBuilding } from './world/mainBuilding.js';
+import { createDograHall } from './world/dograHall.js';
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x87ceeb);
@@ -137,6 +138,8 @@ async function start() {
   const rooms = createInteriors(scene, campus.data);
   // Main Building's fins, roof structures, name, staircase and flags (owner's photos)
   mainBuilding = createMainBuilding(scene, campus.data);
+  // Dogra Hall's raised shell roof on the front block (owner's photos)
+  createDograHall(scene, campus.data);
   props = createProps(scene, campus.data);
   const groundText = createGroundText(scene, campus.data);
   createRoadMarkings(scene, campus.shown, { avoid: groundText.textSpots });
