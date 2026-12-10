@@ -37,7 +37,7 @@ The phase prompts are in `Phase/Phase0.txt` to `Phase/Phase7.txt`. CLAUDE.md doe
 - Rajdhani building, SCOOPS (3 shops merged into one), cycle stand at Cycle Repair Shop.
 - 40 m waving Tiranga at Himadri Circle.
 - Text painted on the ground: "MAIN ROAD", ground names and road names.
-- Jump list (top left), see-through, with "Hostels (16)", "Gates (6)" and "Blocks (6)" groups first, then 31 single places (owner's list of main places plus the other landmarks, BT Lawn and Delhi 16).
+- Jump list (top left), see-through, with "Hostels (17)", "Gates (6)" and "Blocks (6)" groups first, then 31 single places (owner's list of main places plus the other landmarks, BT Lawn and Delhi 16). The old "Gate 1 (Main Gate)" line at the top was removed (owner); Gate 1 is still under Gates. Main Building's jump spot is the owner's spot on BT Lawn (63.3, -23.2).
 - Every name appears in 3D, on the minimap and on the full map.
 - Player coordinates shown under the minimap.
 - Full map shows the mouse position (top left).
@@ -52,6 +52,12 @@ The phase prompts are in `Phase/Phase0.txt` to `Phase/Phase7.txt`. CLAUDE.md doe
 - Full map: click any name (place or road) to go there; the name under the mouse gets an orange box.
 - Space: a small jump (0.7 m, plays the model's Jump pose).
 - Landmark info card switched off for now (`SHOW_INFO_CARD = false` in `landmarks.js`); the owner will turn it back on at the end.
+- Info cards (`src/ui/card.js`): dark rounded card at the bottom left with a coloured top line, type tag, × button and a Copy button for building IDs. Used by the Option+click inspector and by the landmark card (× hides it until you walk away from that landmark).
+- "Security Office" navy name board over the BT Lawn lane opening, on Admin Building's east face (`sign` on the void in `INTERIORS`; `exitSign` in overrides.js finds the wall; drawn in interiors.js; name on the maps and in 3D).
+- Jwalamukhi Hostel = way/358870960 (owner's ID); landmark and in the Hostels list.
+- Lawn Tennis Ground (7 small OSM courts merged) and Volleyball Ground (3 courts merged), north-west of SAC Circle (`MERGED_GROUNDS`).
+- Jia Sarai Gate (7th gate): Doctors Residence Road carried on 35 m to the wall, gate at its end (owner's spot, not OSM's "IITD Jia Sarai Gate" point 70 m away).
+- Removed everywhere: "Baqsa" (way/1097550742), house "2A/05" (way/352448510), "Fabindia" shop point (node/8252699196, `REMOVED_POIS`).
 - Renamed: "Rakesh Cafeteria" → "Delhi 16"; way/1088204566 → "Staff Canteen/Naivedyam".
 
 ---
@@ -147,6 +153,7 @@ That copy ran on port 5182, and headless Chrome (`--remote-debugging-port=9333`)
 - `fullmap.js`: full campus map with scroll zoom, drag, "Show me" and the mouse coordinates. Clicking a name calls `onPick` (main.js `goToMapName`): places in the jump list go to the list's stand, other places to the nearest open spot, roads onto the road facing along it.
 - `coords.js`: "(x, y, z)" box under the minimap, plus `formatPosition`.
 - `menu.js`: the "Jump to" list (top left) with collapsible groups (open state saved in localStorage). Order follows `quickTravel`; a group sits where its first member is.
+- `card.js`: the info card (inspector and landmark card), with its own small stylesheet.
 - `hud.js`: controls hint bar (bottom) and the speed slider (bottom right, saved in localStorage).
 - `style.css`: **empty** (Phase 4).
 
@@ -215,7 +222,8 @@ There is no `building-overrides.json`. All manual changes are in **`src/world/ov
 - `HEIGHT_OVERRIDES` `{id: metres}`. `NAME_OVERRIDES` `{id: name}`. `RENAMES` `{oldName: newName}`.
 - `ROAD_NAME_ALIASES`: "IIT Delhi Main Road" → "Main Road", "S.S. Bhattnagar Circle" → "Jwala Circle", "North Ave" → "North Avenue".
 - `REMOVED_BUILDINGS`: the Nescafe kiosk and the old OSM "Cafe Coffee Day" box inside Main Building.
-- `MERGED_BUILDINGS`: SCOOPS.
+- `MERGED_BUILDINGS`: SCOOPS. `MERGED_GROUNDS`: Lawn Tennis Ground, Volleyball Ground.
+- `REMOVED_POIS`: named points taken off the maps and labels (Fabindia).
 - `MOVED_BUILDINGS`: the 5 Himadri pieces, offset (19.12, 27.12), coloured as hostel.
 - `NEW_GROUNDS`: Mac Lawn, Kalyana Mandapam. `NEW_ROADS`: Blocks passage footpath, JNU gate road extension.
 - `STONES`: 4 rocks, each with centre, size, angle and seed.
@@ -245,8 +253,9 @@ These are the owner's numbering, which differs from OSM's `ref` numbers.
 | Gate 4 | MBA | node/10049590724 (OSM "Vishwakarma Bhawan Gate") | 9 m |
 | Gate 5 | JNU | node/5034101924 | 9 m |
 | Gate 6 | RK Puram | node/5246568790 (OSM "Hostel Gate") | 9 m |
+| Jia Sarai Gate | (no number) | none; end of Doctors Residence Road at (-391.9, -176.3) | 9 m |
 
-- Other OSM gates (Katwaria Sarai, Jia Sarai, Metro Station, Sarvodaya Enclave) are not built.
+- Other OSM gates (Katwaria Sarai, Metro Station, Sarvodaya Enclave) are not built. OSM's own "IITD Jia Sarai Gate" point is unused; the owner placed Jia Sarai Gate elsewhere.
 - The player still cannot leave the campus through a gate.
 
 ### Landmarks
@@ -313,7 +322,6 @@ Missions should be a small array in `src/game/missions.js` built on trigger circ
 
 **Waiting on the owner:**
 - LSC: no OSM feature has that name. The owner needs to Option+click it and send the ID.
-- Jwalamukhi hostel: its building has no name in OSM. Closest unnamed building is way/358870960; not assumed.
 - Feedback on the flag camera (camera looks up on the "Himadri Circle (Flag)" jump).
 - Mac Lawn spelling.
 - "Library" in the owner's jump list request was taken as Central Library (already in the list).

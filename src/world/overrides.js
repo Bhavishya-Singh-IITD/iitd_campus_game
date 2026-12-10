@@ -17,6 +17,7 @@ export const NAME_OVERRIDES = {
   'way/358705665': 'Football Ground', // OSM pitch, sport=soccer, no name
   'way/351814372': 'Sahyadri Hostel', // owner: "yeh Sahyadri Hostel hai" (OSM: no name)
   'way/1088204566': 'Staff Canteen/Naivedyam', // owner's note (Phase/rough.txt); OSM: no name
+  'way/358870960': 'Jwalamukhi Hostel', // owner sent this ID (OSM: no name)
 };
 
 // Names replaced wherever they appear (buildings, grounds, places).
@@ -38,6 +39,13 @@ export const ROAD_NAME_ALIASES = {
 export const REMOVED_BUILDINGS = [
   'way/1097564986', // "Nescafe" kiosk next to Central Library
   'way/1097564988', // OSM "Cafe Coffee Day" box inside Main Building: CCD is now a room off the Wind Tunnel (INTERIORS)
+  'way/1097550742', // "Baqsa" near Kumaon / Vindhyachal (owner: remove it completely)
+  'way/352448510', // house "2A/05" off West Avenue (owner: remove it everywhere)
+];
+
+// Named points (shops etc.) taken off the maps and the 3D labels.
+export const REMOVED_POIS = [
+  'node/8252699196', // "Fabindia" shop point off Central Avenue (owner: remove it everywhere)
 ];
 
 // Several OSM buildings joined into one. polygon = their combined outline.
@@ -62,6 +70,30 @@ export const MOVED_BUILDINGS = [
     ids: ['way/351868136', 'way/351868215', 'way/351868277', 'way/351868265', 'way/351868273'],
     offset: [19.12, 27.12],
     kind: 'hostel', // all 5 parts in the hostel colour, so it stands apart from its neighbours
+  },
+];
+
+// Several small OSM grounds joined into one big ground (owner's request).
+// polygon = a rectangle around all of them, 3 m out, along the courts' own direction.
+export const MERGED_GROUNDS = [
+  {
+    // 7 small unnamed courts north-west of SAC Circle (a row of 5 and 2 more south of it)
+    id: 'custom/lawn-tennis-ground',
+    name: 'Lawn Tennis Ground',
+    type: 'pitch',
+    from: [
+      'way/358699048', 'way/1304043917', 'way/1304043918', 'way/1304043919',
+      'way/1304043920', 'way/1304043921', 'way/1304043922',
+    ],
+    polygon: [[-725.3, -303.3], [-727.2, -236.4], [-820.5, -239.1], [-818.5, -306.0]],
+  },
+  {
+    // 3 courts named "IIT Delhi Volleyball Ground" in OSM, north of the tennis courts
+    id: 'custom/volleyball-ground',
+    name: 'Volleyball Ground',
+    type: 'pitch',
+    from: ['way/358699049', 'way/1304043923', 'way/1304043924'],
+    polygon: [[-710.5, -372.1], [-711.9, -347.0], [-771.1, -350.1], [-769.7, -375.2]],
   },
 ];
 
@@ -102,6 +134,14 @@ export const NEW_ROADS = [
     name: null,
     type: 'service',
     points: [[-1279.3, -103.0], [-1296.1, -103.2]],
+  },
+  {
+    // OSM "Doctors Residence Road" ends 35 m short of the wall: carried straight on to the
+    // Jia Sarai Gate (owner's request).
+    id: 'custom/jia-sarai-gate-road',
+    name: null,
+    type: 'service',
+    points: [[-422.9, -159.9], [-391.9, -176.3]],
   },
 ];
 
@@ -152,6 +192,9 @@ export const GATES = [
   { id: 'gate-4', name: 'Gate 4', title: 'MBA', center: [-1001.9, 301.0], width: 9, osm: 'node/10049590724' },
   { id: 'gate-5', name: 'Gate 5', title: 'JNU', center: [-1296.1, -103.2], width: 9, osm: 'node/5034101924' },
   { id: 'gate-6', name: 'Gate 6', title: 'RK Puram', center: [-747.5, -539.5], width: 9, osm: 'node/5246568790' },
+  // Owner: at the end of Doctors Residence Road, carried on to the wall (NEW_ROADS). OSM's own
+  // "IITD Jia Sarai Gate" point (node/9867248184) is 70 m south-east, where a footpath meets the wall.
+  { id: 'gate-jia-sarai', name: 'Jia Sarai Gate', title: null, center: [-391.9, -176.3], width: 9, osm: null },
 ];
 
 // Rooms and lanes inside buildings: open at ground level up to `height`, the
@@ -163,6 +206,8 @@ export const GATES = [
 // Every void cuts all the listed buildings: OSM's "Admin Building" outline wraps around
 // the south half of Main Building, so the lanes run through both, out to open ground.
 // room = a room with furniture and a name; door = opening between a room and a lane.
+// sign = name board on the outside wall, over the opening where the lane comes out
+// (at its a0 end); see data.signs in applyOverrides.
 export const INTERIORS = [
   {
     name: 'Main Building inside',
@@ -178,7 +223,8 @@ export const INTERIORS = [
       // Lane on its left, out through the east side, opening towards BT Lawn. Owner: it
       // comes out 15% along the outside wall (Admin Building's east face, s -69.5 .. -9.6)
       // from its left end as seen from BT Lawn (the south end): centre s = -60.5.
-      { a: [-30, 13.6], s: [-62, -59], height: 4 },
+      // Owner: "Security Office" written over this opening, seen from BT Lawn.
+      { a: [-30, 13.6], s: [-62, -59], height: 4, sign: 'Security Office' },
       // CSC: computer room a little further on, on the right of the lane
       { a: [17.3, 23.4], s: [-34, -18], height: 3.6, room: { id: 'custom/csc', name: 'CSC', type: 'computers' } },
       { a: [16.4, 17.4], s: [-23.5, -21], height: 2.8, door: true },
@@ -380,6 +426,45 @@ function carve(b, fr, voids, name) {
   });
 }
 
+// Board over the opening where a lane (void v) comes out of the building at its a0 end.
+// Walks along the lane's middle line from the inside outwards; the last point under the
+// building is the outside wall. The board lies flat on that wall, just in front of it.
+// Returns { name, x, z (board centre on the ground), nx, nz (facing), width, bottom }.
+function exitSign(pieces, fr, v) {
+  const s = (v.s[0] + v.s[1]) / 2;
+  const under = ([x, z]) => pieces.some((b) => insideRing(b.polygon, x, z));
+  let last = null;
+  for (let a = v.a[1]; a >= v.a[0]; a -= 0.05) {
+    if (under(fr.toWorld([a, s]))) last = a;
+    else if (last != null) break;
+  }
+  if (last == null) return null;
+  const [px, pz] = fr.toWorld([last - 0.025, s]);
+  // The wall edge nearest that point gives the board's direction.
+  let best = null;
+  for (const b of pieces) {
+    const ring = b.polygon;
+    for (let i = 0; i < ring.length; i++) {
+      const [ax, az] = ring[i], [bx, bz] = ring[(i + 1) % ring.length];
+      const dx = bx - ax, dz = bz - az, len2 = dx * dx + dz * dz;
+      if (len2 < 1e-6) continue;
+      const t = Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / len2));
+      const d = Math.hypot(ax + dx * t - px, az + dz * t - pz);
+      if (!best || d < best.d) best = { d, x: ax + dx * t, z: az + dz * t, dx, dz, len: Math.sqrt(len2) };
+    }
+  }
+  let nx = -best.dz / best.len, nz = best.dx / best.len;
+  if (under([best.x + nx * 0.3, best.z + nz * 0.3])) { nx = -nx; nz = -nz; } // point away from the building
+  const out = 0.12; // m in front of the wall
+  return {
+    name: v.sign,
+    x: round2(best.x + nx * out), z: round2(best.z + nz * out),
+    nx: Math.round(nx * 1e4) / 1e4, nz: Math.round(nz * 1e4) / 1e4,
+    width: v.s[1] - v.s[0] + 1.2,
+    bottom: v.height + 0.3,
+  };
+}
+
 // ---------- Gates ----------
 function insideRing(ring, x, z) {
   let c = false;
@@ -421,6 +506,8 @@ export function applyOverrides(data) {
     if (NAME_OVERRIDES[s.id]) s.name = NAME_OVERRIDES[s.id];
     if (s.name && RENAMES[s.name]) s.name = RENAMES[s.name];
   }
+
+  data.pois = (data.pois || []).filter((p) => !REMOVED_POIS.includes(p.id));
 
   // Removed buildings: keep their outlines so places inside them can be hidden too.
   data.removed = data.buildings.filter((b) => REMOVED_BUILDINGS.includes(b.id)).map((b) => b.polygon);
@@ -470,6 +557,10 @@ export function applyOverrides(data) {
   }
 
   data.grounds = [...(data.grounds || []), ...NEW_GROUNDS.map((g) => ({ ...g, polygon: g.polygon.map((p) => [...p]) }))];
+  for (const m of MERGED_GROUNDS) {
+    data.grounds = data.grounds.filter((g) => !m.from.includes(g.id));
+    data.grounds.push({ id: m.id, name: m.name, type: m.type, polygon: m.polygon.map((p) => [...p]) });
+  }
   data.roads = [...data.roads, ...NEW_ROADS.map((r) => ({ ...r, points: r.points.map((p) => [...p]) }))];
   data.stones = STONES;
 
@@ -483,6 +574,7 @@ export function applyOverrides(data) {
   // Wind Tunnel are cut too; roof pieces are left alone).
   data.interiors = [];
   data.rooms = [];
+  data.signs = [];
   for (const it of INTERIORS) {
     const fr = frameOf(it.from, it.to);
     data.buildings = data.buildings.flatMap((b) =>
@@ -491,6 +583,10 @@ export function applyOverrides(data) {
     const rect = (v) => [[v.a[0], v.s[0]], [v.a[1], v.s[0]], [v.a[1], v.s[1]], [v.a[0], v.s[1]]].map(fr.toWorld);
     for (const v of it.voids) {
       if (v.room) data.rooms.push({ ...v.room, height: v.height, polygon: rect(v) });
+      if (v.sign) {
+        const sign = exitSign(data.buildings.filter((b) => it.buildings.includes(b.id)), fr, v);
+        if (sign) data.signs.push(sign);
+      }
     }
     (it.paths || []).forEach((pts, i) =>
       data.roads.push({ id: `custom/inside-path-${i + 1}`, name: null, type: 'footway', points: pts.map(fr.toWorld) })

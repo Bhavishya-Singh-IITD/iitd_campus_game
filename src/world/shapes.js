@@ -72,6 +72,7 @@ export function mergeParts(parts, matrix, name) {
 }
 
 // Canvas texture with a big first line and an optional smaller second line.
+// A line too long for the board is drawn smaller so it fits.
 export function signTexture(title, subtitle, { bg = '#16325c', fg = '#ffffff', border = '#d9b44a', width = 1024, height = 200 } = {}) {
   const c = document.createElement('canvas');
   c.width = width;
@@ -85,14 +86,18 @@ export function signTexture(title, subtitle, { bg = '#16325c', fg = '#ffffff', b
   g.fillStyle = fg;
   g.textAlign = 'center';
   g.textBaseline = 'middle';
+  const line = (text, weight, size, y) => {
+    g.font = `${weight} ${size}px system-ui, sans-serif`;
+    const room = width - height * 0.4; // leave a margin inside the border
+    const w = g.measureText(text).width;
+    if (w > room) g.font = `${weight} ${Math.floor((size * room) / w)}px system-ui, sans-serif`;
+    g.fillText(text, width / 2, y);
+  };
   if (subtitle) {
-    g.font = `800 ${Math.round(height * 0.44)}px system-ui, sans-serif`;
-    g.fillText(title, width / 2, height * 0.36);
-    g.font = `700 ${Math.round(height * 0.28)}px system-ui, sans-serif`;
-    g.fillText(subtitle, width / 2, height * 0.76);
+    line(title, 800, Math.round(height * 0.44), height * 0.36);
+    line(subtitle, 700, Math.round(height * 0.28), height * 0.76);
   } else {
-    g.font = `800 ${Math.round(height * 0.58)}px system-ui, sans-serif`;
-    g.fillText(title, width / 2, height * 0.53);
+    line(title, 800, Math.round(height * 0.58), height * 0.53);
   }
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;

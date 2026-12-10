@@ -4,7 +4,8 @@ import { createCollision } from './player/collision.js';
 import { createPlayer, spawnAtGate } from './player/player.js';
 import { createFollowCamera } from './player/camera.js';
 import { createControlsHint, createSpeedControl } from './ui/hud.js';
-import { createLandmarks } from './game/landmarks.js';
+import { createLandmarks, CATEGORY_COLORS } from './game/landmarks.js';
+import { createInfoCard } from './ui/card.js';
 import { createProps } from './world/props.js';
 import { createGroundText } from './world/groundText.js';
 import { createQuickTravel } from './ui/menu.js';
@@ -145,13 +146,7 @@ async function start() {
     console.log(`Landmarks: ${landmarks.count}`);
     minimap.setPlaces(landmarks.places, landmarks.roads);
     fullMap.setPlaces(landmarks.places, landmarks.roads);
-    if (landmarks.jumps.length) {
-      const menu = createQuickTravel(landmarks.jumps, goTo);
-      // Building inspector card goes below the jump list (which grows when a group opens).
-      const placeInfo = () => (info.style.top = `${menu.element.getBoundingClientRect().bottom + 10}px`);
-      placeInfo();
-      new ResizeObserver(placeInfo).observe(menu.element);
-    }
+    if (landmarks.jumps.length) createQuickTravel(landmarks.jumps, goTo);
   } catch (err) {
     console.warn('Landmarks not loaded:', err.message);
   }
@@ -160,42 +155,30 @@ start().catch((err) => console.error('Game failed to start:', err));
 
 // ---------- Building inspector ----------
 // Option+click a building to see its name and OSM ID (kept on purpose, so the
-// owner can point at exact buildings when asking for changes).
-const info = document.createElement('div');
-info.style.cssText =
-  'position:fixed;top:12px;left:12px;max-width:340px;padding:10px 12px;' +
-  'background:rgba(255,255,255,0.93);border-radius:8px;color:#222;' +
-  'font:13px/1.5 system-ui,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.25);display:none;';
-document.body.appendChild(info);
+// owner can point at exact buildings when asking for changes). The card sits at the
+// bottom left; its × button (or Option+click on empty ground) closes it.
+const info = createInfoCard({ onClose: () => campus && highlightBuilding(campus, null) });
 
 function showInfo(b) {
-  info.replaceChildren();
   if (!b) {
-    info.style.display = 'none';
+    info.hide();
     return;
   }
   let cx = 0, cz = 0;
   for (const [x, z] of b.polygon) { cx += x; cz += z; }
-  const rows = [
-    ['Name', b.name || '(no name in OSM)'],
-    ['ID', b.id],
-    ['Type', b.kind],
-    ['Height', `${b.height} m`],
-    ['OSM tag', `building=${b.tags.building}`],
-    ['Position', `x ${Math.round(cx / b.polygon.length)}, z ${Math.round(cz / b.polygon.length)}`],
-  ];
-  for (const [label, value] of rows) {
-    const row = document.createElement('div');
-    const strong = document.createElement('b');
-    strong.textContent = `${label}: `;
-    row.append(strong, String(value));
-    info.append(row);
-  }
-  const hint = document.createElement('div');
-  hint.style.cssText = 'margin-top:6px;color:#666;font-size:12px;';
-  hint.textContent = 'Tell Claude the ID to change this building. Option+click empty ground to close.';
-  info.append(hint);
-  info.style.display = 'block';
+  info.show({
+    title: b.name || 'No name in OSM',
+    untitled: !b.name,
+    tag: b.kind,
+    color: CATEGORY_COLORS[b.kind] || CATEGORY_COLORS.academic,
+    rows: [
+      { label: 'ID', value: b.id, mono: true, copy: true },
+      { label: 'Height', value: `${b.height} m` },
+      { label: 'OSM tag', value: `building=${b.tags.building}`, mono: true },
+      { label: 'Position', value: `x ${Math.round(cx / b.polygon.length)}, z ${Math.round(cz / b.polygon.length)}` },
+    ],
+    note: 'Send this ID to Claude to change the building.',
+  });
 }
 
 const raycaster = new THREE.Raycaster();

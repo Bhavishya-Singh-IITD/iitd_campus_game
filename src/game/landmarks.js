@@ -5,11 +5,13 @@
 //   Landmark labels show within 150 m, other labels within 100 m, fading with distance.
 // - an info card (bottom left) when the player is within 15 m of a landmark
 //   (measured to the building's walls, so big buildings work too).
+//   Its × button hides it until you walk away from that landmark.
 //   Switched off for now (SHOW_INFO_CARD); the code stays, set it to true to bring it back.
 // Also reads the jump list from landmarks.json.
 
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { buildPlaces, roadGroups, pointInPolygon } from './places.js';
+import { createInfoCard } from '../ui/card.js';
 
 const LANDMARK_RANGE = 150; // m, landmark labels hidden beyond this
 const LANDMARK_FULL = 60; // m, fully visible up to this, then fade out
@@ -62,36 +64,15 @@ function makeLabel(name, color, small) {
   return el;
 }
 
-function makeCard() {
-  const el = document.createElement('div');
-  el.style.cssText =
-    'position:fixed;left:12px;bottom:48px;max-width:320px;padding:12px 14px;border-radius:10px;' +
-    'background:rgba(20,24,32,0.85);color:#fff;font:13px/1.5 system-ui,sans-serif;' +
-    'box-shadow:0 4px 16px rgba(0,0,0,0.35);display:none;pointer-events:none;';
-  document.body.appendChild(el);
-  return el;
-}
-
-function fillCard(card, l) {
-  card.replaceChildren();
-  const title = document.createElement('div');
-  title.style.cssText = 'font-weight:700;font-size:15px;';
-  title.textContent = l.name;
-  const cat = document.createElement('div');
-  cat.style.cssText = `color:${CATEGORY_COLORS[l.category] || '#ccc'};font-size:12px;text-transform:capitalize;margin-bottom:6px;`;
-  cat.textContent = l.category;
-  card.append(title, cat);
-  for (const line of l.info || []) {
-    const p = document.createElement('div');
-    p.textContent = line;
-    card.append(p);
-  }
-  if (l.note) {
-    const n = document.createElement('div');
-    n.style.cssText = 'margin-top:6px;color:#aaa;font-size:11px;font-style:italic;';
-    n.textContent = l.note;
-    card.append(n);
-  }
+// Card contents for a landmark (ui/card.js draws it).
+function cardFor(l) {
+  return {
+    title: l.name,
+    tag: l.category,
+    color: CATEGORY_COLORS[l.category] || '#ccc',
+    lines: l.info || [],
+    note: l.note,
+  };
 }
 
 export async function createLandmarks(scene, campusData) {
@@ -128,12 +109,13 @@ export async function createLandmarks(scene, campusData) {
         range: isLandmark ? LANDMARK_RANGE : OTHER_RANGE,
         full: isLandmark ? LANDMARK_FULL : OTHER_FULL,
         card: isLandmark,
-        lower: p.category !== 'gate', // a gate's label stays above its name board
+        lower: p.category !== 'gate' && !p.fixedLabel, // labels above a name board stay put
       };
     });
 
-  const card = makeCard();
   let active = null;
+  let dismissed = null; // landmark whose card was closed with ×, until you walk away from it
+  const card = createInfoCard({ onClose: () => (dismissed = active) });
 
   // Distance from the player to a landmark: to its walls if it has a footprint,
   // otherwise to its point (gates).
@@ -176,12 +158,9 @@ export async function createLandmarks(scene, campusData) {
 
     if (next !== active) {
       active = next;
-      if (active) {
-        fillCard(card, active.p.landmark);
-        card.style.display = 'block';
-      } else {
-        card.style.display = 'none';
-      }
+      if (active !== dismissed) dismissed = null;
+      if (active && active !== dismissed) card.show(cardFor(active.p.landmark));
+      else card.hide();
     }
   }
 

@@ -21,7 +21,7 @@ export function createQuickTravel(places, onGo) {
     'position:fixed;top:12px;left:12px;width:190px;padding:10px;border-radius:10px;' +
     'background:rgba(20,24,32,0.4);color:#fff;font:13px/1.4 system-ui,sans-serif;' +
     'text-shadow:0 1px 2px rgba(0,0,0,0.7);user-select:none;z-index:10;' +
-    'max-height:calc(100vh - 260px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,0.3) transparent;';
+    'max-height:calc(100vh - 300px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,0.3) transparent;';
 
   const title = document.createElement('div');
   title.textContent = 'Jump to';

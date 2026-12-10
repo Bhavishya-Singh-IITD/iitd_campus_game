@@ -4,15 +4,20 @@
 // - CCD (cafe): counter with a coffee machine, small tables with chairs, cups of coffee
 // - CSC (computer room): desks with computers, keyboards and chairs
 // Furniture layout is a game choice, not the real rooms.
+// Also the name boards over openings where a lane comes out of a building
+// (data.signs, e.g. "Security Office" over the lane to BT Lawn).
 //
 // Local frame = the interior's frame: x = a (along), z = s (sideways, + = north), y = up.
 
+import * as THREE from 'three';
 import { box, ceiling, cylinder, mergeParts, frameMatrix, frameToWorld, signTexture, signPlane, signMesh } from './shapes.js';
 
 const STYLE = {
   cafe: { wall: 0xf4e7d4, floor: 0xd6b48c, ceiling: 0xfbf6ee, sign: { bg: '#5a2d1a', fg: '#fff6e8', border: '#e8c79a' } },
   computers: { wall: 0xe6eef7, floor: 0xa3acb5, ceiling: 0xf6f8fb, sign: { bg: '#123a5c', fg: '#ffffff', border: '#9cc8ea' } },
 };
+// Boards over lane openings: same look as the gate name boards (navy, white text, gold border).
+const EXIT_SIGN = { bg: '#16325c', fg: '#ffffff', border: '#d9b44a', width: 1400, height: 260 };
 const LINING = 0.04; // m, thickness of the coloured wall / floor / ceiling layer
 const SIGN_TEX = { width: 1024, height: 300 };
 
@@ -196,5 +201,16 @@ export function createInteriors(scene, data) {
     colliders.push(...local.map((poly) => poly.map(toWorld)));
   }
   if (parts.length) scene.add(mergeParts(parts, null, 'rooms'));
+
+  // Boards over lane openings, flat on the outside wall (see overrides.js exitSign).
+  for (const sg of data.signs || []) {
+    const tex = signTexture(sg.name, null, EXIT_SIGN);
+    const h = sg.width * (EXIT_SIGN.height / EXIT_SIGN.width);
+    const plane = signPlane(sg.width, h, 0, sg.bottom + h / 2, 0);
+    const matrix = new THREE.Matrix4()
+      .makeTranslation(sg.x, 0, sg.z)
+      .multiply(new THREE.Matrix4().makeRotationY(Math.atan2(sg.nx, sg.nz)));
+    scene.add(signMesh(tex, [plane], matrix, `${sg.name} board`));
+  }
   return { colliders };
 }

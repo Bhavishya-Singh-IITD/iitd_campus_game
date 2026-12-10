@@ -3,7 +3,8 @@
 // - landmarks from landmarks.json (hand-made, they win over OSM names)
 // - named OSM buildings, grounds and points (shops, cafes, offices, ...)
 // - roundabouts ("... Circle" roads)
-// - rooms inside buildings (CCD, CSC) and the stones (overrides.js)
+// - rooms inside buildings (CCD, CSC), boards over lane openings (Security Office)
+//   and the stones (overrides.js)
 // Plus named roads (for road names on the maps and on the road surface).
 // Only things inside the campus boundary are kept.
 
@@ -283,6 +284,15 @@ export function buildPlaces(data, landmarks = []) {
     places.push({
       name: r.name, x: cx, z: cz, kind: 'building', category: ROOM_CATEGORY[r.type] || 'academic',
       polygons: [r.polygon], height: 0, labelHeight: r.height - 0.8, priority: 2, area: polygonArea(r.polygon),
+    });
+  }
+
+  // Boards over lane openings (e.g. Security Office): name just above the board
+  for (const sg of data.signs || []) {
+    places.push({
+      name: sg.name, x: sg.x, z: sg.z, kind: 'poi', category: 'services',
+      polygons: [], height: 0, labelHeight: sg.bottom + 1.8, priority: 3, area: 0,
+      fixedLabel: true, // 3D label stays above the board, never comes down over it
     });
   }
 

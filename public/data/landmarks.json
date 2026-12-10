@@ -110,6 +110,22 @@
       "note": "Gate number and name from the owner."
     },
     {
+      "id": "gate-jia-sarai",
+      "name": "Jia Sarai Gate",
+      "category": "gate",
+      "osm": [],
+      "position": {
+        "x": -391.9,
+        "z": -176.3
+      },
+      "labelHeight": 9,
+      "info": [
+        "TODO: verify",
+        "TODO: verify"
+      ],
+      "note": "Placed by the owner at the end of Doctors Residence Road. OSM's \"IITD Jia Sarai Gate\" point is 70 m south-east."
+    },
+    {
       "id": "main-building",
       "name": "Main Building",
       "category": "academic",
@@ -604,6 +620,23 @@
       "note": "Named by the owner; OSM has no name for this building."
     },
     {
+      "id": "jwalamukhi-hostel",
+      "name": "Jwalamukhi Hostel",
+      "category": "hostel",
+      "osm": [
+        "way/358870960"
+      ],
+      "position": {
+        "x": -839.4,
+        "z": -514.8
+      },
+      "info": [
+        "TODO: verify",
+        "TODO: verify"
+      ],
+      "note": "Building ID from the owner; OSM has no name for this building."
+    },
+    {
       "id": "nalanda",
       "name": "Nalanda",
       "category": "hostel",
@@ -658,11 +691,6 @@
   "unmatched": [],
   "quickTravel": [
     {
-      "name": "Gate 1 (Main Gate)",
-      "landmark": "gate-1",
-      "spawn": true
-    },
-    {
       "name": "Aravali",
       "landmark": "aravali-hostel",
       "group": "Hostels",
@@ -696,6 +724,15 @@
       "stand": {
         "x": 468.5,
         "z": 35.6
+      }
+    },
+    {
+      "name": "Jwalamukhi",
+      "landmark": "jwalamukhi-hostel",
+      "group": "Hostels",
+      "stand": {
+        "x": -881.9,
+        "z": -480.5
       }
     },
     {
@@ -857,6 +894,15 @@
       "stand": {
         "x": -753.2,
         "z": -526.7
+      },
+      "group": "Gates"
+    },
+    {
+      "name": "Jia Sarai Gate",
+      "landmark": "gate-jia-sarai",
+      "stand": {
+        "x": -404.1,
+        "z": -180.8
       },
       "group": "Gates"
     },
@@ -1106,9 +1152,10 @@
       "name": "Main Building",
       "landmark": "main-building",
       "stand": {
-        "x": -64.3,
-        "z": -26.7
-      }
+        "x": 63.3,
+        "z": -23.2
+      },
+      "note": "Owner's spot on BT Lawn, facing the building."
     },
     {
       "name": "Wind Tunnel",
