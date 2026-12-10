@@ -1,7 +1,7 @@
 # PROGRESS: IIT Delhi 3D Campus Game
 
 Updated in the sixth session, about 02:00 on 11 Dec 2026. HANDOFF.md has been deleted; this file is the only handoff.
-**Start here:** the sixth session built the Lecture Hall Complex (outside, lobby, courtyard, one lecture hall; `src/world/lhc.js`, see "Sixth session" in section 1). **Not committed yet** when this was written: check `git status`; the owner approves commits. Expect feedback on LHC, Dogra Hall or Main Building, or a new batch of campus changes. After that, follow section 7 (Phase 4 menus and missions, the rest of Phase 5, then publish and README). Time is very short: about 10 hours to the deadline, so ask the owner what matters most before starting phase work.
+**Start here:** the sixth session built the Lecture Hall Complex (outside, lobby, courtyard, one lecture hall; `src/world/lhc.js`, see "Sixth session" in section 1). Committed and pushed as `1642177` (this line was updated after it). Expect feedback on LHC, Dogra Hall or Main Building, or a new batch of campus changes. After that, follow section 7 (Phase 4 menus and missions, the rest of Phase 5, then publish and README). Time is very short: about 10 hours to the deadline, so ask the owner what matters most before starting phase work.
 Deadline: **Friday 11 Dec 2026, 12:00 noon IST**.
 Repo: https://github.com/Bhavishya-Singh-IITD/iitd_campus_game (branch `main`, everything pushed; latest commit `3009052`; this file's update after it is not committed yet).
 
