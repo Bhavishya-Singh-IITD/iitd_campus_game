@@ -1,11 +1,45 @@
 # PROGRESS: IIT Delhi 3D Campus Game
 
-Updated in the seventh session, about 03:30 on 11 Dec 2026. HANDOFF.md has been deleted; this file is the only handoff.
-**Start here:** the seventh session built the way up to Dogra Hall (library stairs, library roof, open bridge, landing with a "DOGRA HALL" door, spiral stairs) and the hall inside, removed HPMC, and made collision work on several levels (see "Seventh session" in section 1). Committed and pushed with the owner's message "library version 1". The owner said next they want some changes to these library parts: start with those. After that, follow section 7 (Phase 4 menus and missions, the rest of Phase 5, then publish and README). Time is very short: about 10 hours to the deadline, so ask the owner what matters most before starting phase work.
+Updated in the eighth session (overnight hostels), 11 Dec 2026. HANDOFF.md has been deleted; this file is the only handoff.
+**Start here:** read "Hostels (overnight build)" just below first: it says which hostel is next. Before that, the seventh session built the way up to Dogra Hall (library stairs, library roof, open bridge, landing with a "DOGRA HALL" door, spiral stairs) and the hall inside, removed HPMC, and made collision work on several levels (see "Seventh session" in section 1). Committed and pushed with the owner's message "library version 1". The owner said next they want some changes to these library parts: start with those. After that, follow section 7 (Phase 4 menus and missions, the rest of Phase 5, then publish and README). Time is very short: about 10 hours to the deadline, so ask the owner what matters most before starting phase work.
 Deadline: **Friday 11 Dec 2026, 12:00 noon IST**.
-Repo: https://github.com/Bhavishya-Singh-IITD/iitd_campus_game (branch `main`, everything pushed; latest commit "library version 1", seventh session).
+Repo: https://github.com/Bhavishya-Singh-IITD/iitd_campus_game (branch `main`, everything pushed; latest hostel commit "Jwalamukhi", eighth session).
 
 The owner does not write code. Claude writes all of it and explains changes in short, plain Hinglish (see CLAUDE.md).
+
+## Hostels (overnight build)
+
+**The owner's request (11 Dec, about 04:15, then asleep):** build four hostels, in this order: **Jwalamukhi, Aravali, Karakoram, Nilgiri**. Reference photo: `/Users/bhavishya0309gmail.com/Documents/Screenshots/50459772907_8b8d152b1c_b.jpg` (Jwalamukhi's entrance front). Aravali, Karakoram and Nilgiri look exactly like Jwalamukhi; only the name on the board changes. Build every side (back, sides) in the same style; keep the front like the photo. Rules the owner set for tonight:
+- Ask nothing; every yes/no is yes; any file may change; stay in this one session.
+- Finish one hostel before starting the next.
+- When a hostel is done: commit and push, with only the hostel's name as the commit message. Then update this file and commit and push it too. Then the next hostel.
+- If tokens or the usage limit run out, continue after the reset from where it stopped (this list says where).
+- When all four are done: final status here, everything pushed, and a short summary for the morning.
+- (An earlier message the same night also listed Kumaon, Shivalik, Himadri, Sahyadri, Kailash, Girnar, Udaigiri, Vindhyachal and Satpura with photos; the owner then cut the job down to these four. Those photos are `images (11)`–`(15).jpeg`, `50459772987_776b9e686f_h.jpg`, `50459604371_c04e428227_z.jpg` and `Screenshot 2026-12-11 at 3.41.41 AM.png` in the same folder. Not started.)
+
+**Status:**
+
+| # | Hostel | OSM id | Status |
+|---|---|---|---|
+| 1 | Jwalamukhi | way/358870960 | **Done**, commit "Jwalamukhi" (pushed) |
+| 2 | Aravali | way/358870961 | Next |
+| 3 | Karakoram | way/358870962 | Waiting |
+| 4 | Nilgiri | way/358870963 | Waiting |
+
+**How a hostel is built** (files `src/world/hostelLayout.js` and `src/world/hostels.js`):
+- One entry per hostel in `HOSTELS` (hostelLayout.js): `key`, English and Hindi names, `front` (a point on the front face where the entrance canopy is centred), `board` (where the name board is centred, same face), `low` (metres in from the front face that stay two storeys), optional `shopSign`.
+- `applyOverrides` (overrides.js) marks those buildings: `b.hostel`, `kind: 'hostel'` (brick colour on the maps; Jwalamukhi was grey before), height 15.45 m, and adds a paved drive (`custom/hostel-drive-<key>`, a 5 m road strip 3.3–8.3 m out from the front face, so it is on the maps too).
+- campus.js skips them in its plain building meshes and calls `buildHostelShells` (walls and roofs, 6 meshes for all hostels together, Option+click still works); buildings inside a hostel outline are hidden like those inside facade buildings.
+- main.js calls `createHostels` after the LHC: sunshades, canopy, board, planter, pots, doors, roof tanks; its colliders join `blockers`, `avoid` keeps trees off the front, `floors` holds the canopy's floor (0.12 m).
+- Design (from the photo): red brick with cream bands at each upper floor and a cream parapet; window pairs (two 0.95 m windows, a 0.5 m cream pier, a cream frame) under a 3D cream sunshade with vent windows above, every 4.7 m (stretched a little to fill each wall evenly; walls under 3.2 m are plain brick); grey drainpipes; a plinth. The front part (up to `low` m from the front face) has 2 floors (parapet at 8.45 m), the wings 4 floors (15.45 m); a step wall with windows where they meet. Flat roofs 0.85 m below the parapet top, with cream inner parapet faces and black water tanks on the 4-floor roofs.
+- Front (photo): cream canopy 7.5 m x 4 m at 3.0–3.55 m on two square columns, granite floor, wooden glass doors; blue board 7.6 m x 0.95 m with the Hindi and English name on the parapet, a floodlight on top; a brick planter with shrubs from the canopy towards the board, green pots with palms, terracotta pots with flowers at the column; a notice board; at Jwalamukhi also the white "K.P. PHOTO SHOP / STATIONERY" sign seen in the photo.
+- Side doors: wing-end walls 8–16 m long with outward corners at both ends get a door between two window pairs, a small sunshade and a step (up to 8 per hostel).
+- Jump list: each hostel's entry gets `position` = the board (what to face) and `stand` = 18 m out in front of it.
+- Test views and walk tests: see section 2 (eighth session).
+
+**Jwalamukhi (done):** front = the long south face (edge from (-788.2, -487.4) to (-825.0, -474.5), 39 m) facing the road, entrance canopy 4.5 m from its west end (next to the small block that sticks out south), board 17 m from that end, `low` 31 (the whole south bar and the east block are 2 floors, the wings 4). Checked: photo-like view, front, air, back, west wing, step walls and courtyard, canopy close up, the jump (lands at (-803.0, -463.2) facing the board), walking in under the canopy to the doors, column blocking, canopy floor 0.12 m, minimap colour and drive. `npm run build` passes; about 45 draw calls and 81k triangles in the jump view.
+
+**Guesses (TODO owner):** that the front block is 2 floors and the wings 4 (the photo shows only the 2-floor front; OSM says 4 levels for Aravali, Karakoram and Nilgiri); where each entrance is (the face towards the nearest road); sizes read off the photo; the Hindi spellings of Aravali (अरावली), Karakoram (काराकोरम) and Nilgiri (नीलगिरि), which are not in a photo.
 
 ---
 
@@ -161,6 +195,11 @@ Fourth session additions (same setup as the third, below):
 - Good Main Building views (camera → target): front (52, 1.7, -21) → (15, 6, -4); sign close (32.7, 1.7, -15) → (16.2, 5, -7.8); stairs from the NE (17.2, 1.7, -30.8) → (12.5, 2.4, -20.1); BT Lawn (75, 1.7, -30) → (-28, 18, -40); Red Square (-125, 1.7, -5) → (-30, 16, -40); Wind Tunnel west (-58.7, 1.7, -14.4) → (-24, 4, -27.6); inside it (-17.5, 1.7, -33.8) → (-36.6, 2, -26.6); roof (60, 70, -60) → (-25, 38, -45).
 - Photos: PIL is not installed. Crop and resize with `sips`; average colours with a small script that converts to BMP with `sips -s format bmp` and reads the pixels (`tools/avg.py`).
 
+Eighth session (hostels), same setup recreated in `/private/tmp/claude-501/s/676398076756/scratchpad/`:
+- `tools/sync.sh` (rsync + the `window.__g` hook, now with `goTo`), `tools/run.mjs` (headless Chrome over CDP: `load`, `eval`, `wait`, `shot`), `tools/view.js` (the `__view` free camera, hides the UI). Test copy served by `npx vite --port 5182 --strictPort --host 127.0.0.1`.
+- `tools/mapsvg.mjs <out.html> <cx> <cz> <half> <buildingId>` draws a top-down SVG of an area with the building's edge numbers (screenshot it with `Google Chrome --headless=new --screenshot`); `tools/hview.mjs <buildingId>` prints a hostel's front frame, drive, jump stand and ready-made `__view(...)` calls (photo, front, canopy, air, back, side).
+- Jump test: `__g.goTo(__g.landmarks.jumps.find((x) => x.name === 'Jwalamukhi'))`, then a screenshot with the UI on. Walk test: `__g.collision.move({x, z}, dx, dz, 0)`, `isBlocked`, `floorAt`.
+
 Fifth session additions:
 - `tools/run.mjs` was rewritten from scratch (about 60 lines): it starts `/Applications/Google Chrome.app` headless itself (`--remote-debugging-port=9333`, swiftshader, 1400x900, its own `--user-data-dir`), talks CDP with Node 24's built-in WebSocket, runs the same steps (`load`, `eval`, `wait`, `shot`) and prints the page console at the end. Test copy served by `npx vite --port 5182 --strictPort --host 127.0.0.1`. The same `__view` helper as above, kept in `tools/view.js` and sent with one `eval`.
 - Colour sampling: `tools/avg.mjs file.bmp name x y r ...` (BMP from `sips -s format bmp`).
@@ -225,6 +264,8 @@ Second session setup (more hooks):
 - `dograRoute.js`: library stairs, library roof parapet and cooling towers, bridge with V supports, landing with columns, door frame, leaves and "DOGRA HALL" boards, spiral stairs. Returns `{ ranged, floors, avoid }`.
 - `dograInside.js`: the hall inside Dogra Hall (rows, seats as one InstancedMesh, aisles, stage, canopy, screen, projector, walls, ceiling). Returns `{ colliders, ranged, floors }`.
 - `dograHall.js`: Dogra Hall's raised shell roof (hyperbolic paraboloid, one corner high) on the front block, with ribs, column, piers, upper walls and balcony. Corners found from the OSM outline by its extreme points; heights in constants at the top (`H_BOW`, `H_LOW`, `H_BACK`). Returns `{ colliders: [] }`.
+- `hostelLayout.js`: pure geometry for the hostels in the Jwalamukhi design (eighth session): `HOSTELS` list, floor and window sizes, `hostelPlan` (front frame, walls split into the 2-floor front and the 4-floor wings, step walls, `clip`), `moduleLayout` (where window pairs go on a wall), `drivePoints`. Used by overrides.js and hostels.js.
+- `hostels.js`: the hostels' walls and roofs (`buildHostelShells`, from campus.js) and details (`createHostels`, from main.js). See "Hostels (overnight build)" at the top.
 - `overrides.js`: every manual change to the OSM data. See section 4.
 - `boundary.js`:
   - `insideCampus(data)`: only what is inside the boundary is built in 3D and drawn on the maps (`campus.shown` from campus.js).
