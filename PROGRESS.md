@@ -1,9 +1,9 @@
 # PROGRESS: IIT Delhi 3D Campus Game
 
-Updated at the end of the fourth session on the night of 10 Dec 2026, after commit `1da86d3`. HANDOFF.md has been deleted; this file is the only handoff.
-**Start here:** nothing is open from earlier sessions. The fourth session finished and pushed BT Lawn without trees and the realistic Main Building (`1da86d3`, see "Fourth session" in section 1). The owner had not yet given feedback on the Main Building; expect changes to it, or a new batch of campus changes. After that, follow section 7 (Phase 4 menus and missions, the rest of Phase 5, then publish and README). Time is short: about 12 hours to the deadline.
+Updated at the end of the fifth session, about 00:20 on 11 Dec 2026, after commit `3009052`. HANDOFF.md has been deleted; this file is the only handoff.
+**Start here:** nothing is open. The fifth session added Dogra Hall's raised shell roof (`src/world/dograHall.js`, commit `3009052`, pushed; see "Fifth session" in section 1). The owner has not given feedback on it or on the Main Building yet; expect changes to either, or a new batch of campus changes. After that, follow section 7 (Phase 4 menus and missions, the rest of Phase 5, then publish and README). Time is very short: about 11.5 hours to the deadline, so ask the owner what matters most before starting phase work.
 Deadline: **Friday 11 Dec 2026, 12:00 noon IST**.
-Repo: https://github.com/Bhavishya-Singh-IITD/iitd_campus_game (branch `main`, everything pushed; latest commit `1da86d3`, plus this file's update if committed).
+Repo: https://github.com/Bhavishya-Singh-IITD/iitd_campus_game (branch `main`, everything pushed; latest commit `3009052`; this file's update after it is not committed yet).
 
 The owner does not write code. Claude writes all of it and explains changes in short, plain Hinglish (see CLAUDE.md).
 
@@ -30,7 +30,7 @@ The phase prompts are in `Phase/Phase0.txt` to `Phase/Phase7.txt`. CLAUDE.md doe
 - There is no start menu, pause menu or mission HUD.
 - `src/ui/menu.js` currently holds the "Jump to" list, not the start menu.
 
-**Commits from the four sessions on 10 Dec** (all owner requests; the third session started Phase 5):
+**Commits from the sessions on 10–11 Dec** (all owner requests; the third session started Phase 5):
 - `ffcc89e`, `e0b10fe`: coordinates box, boundary wall, Himadri move, Mac Lawn, stones, Blocks passage, 6 gates, CCD and CSC rooms.
 - `29ec581`: this file.
 - `eba5029`: click a name on the full map to go there, Space jump, Kalyana Mandapam as a ground, bigger see-through jump list, BT Lawn lane moved, Delhi 16, Staff Canteen/Naivedyam.
@@ -40,6 +40,7 @@ The phase prompts are in `Phase/Phase0.txt` to `Phase/Phase7.txt`. CLAUDE.md doe
 - `9cfb0d7` (third session): Main Road as one wide marked road, asphalt and paving textures, trees, bushes, flower beds, soft tree shadows.
 - `e7461b0`: this file updated.
 - `1da86d3` (fourth session): realistic Main Building (textured walls, fins, roof structures, name, staircase, flags) and no trees on BT Lawn.
+- `3009052` (fifth session, 11 Dec): Dogra Hall's raised shell roof, plus this file.
 
 **Extra features built at the owner's request (not part of any phase):**
 - Option+click building inspector: shows name, OSM ID (with a Copy button), height, OSM tag and position in the info card. The owner uses it to send building IDs.
@@ -93,12 +94,13 @@ The phase prompts are in `Phase/Phase0.txt` to `Phase/Phase7.txt`. CLAUDE.md doe
   - Checked in the test copy from the front, the sign up close, both sides of the staircase, the NE corner, BT Lawn, Red Square, both slab ends, the Wind Tunnel (outside and inside), the roof and from the air. No console errors; `npm run build` passes. About 55–70 draw calls and 210k–335k triangles in those views.
 - The owner asked to run the dev server (`npm run dev`, http://localhost:5173/), then to commit and push. No feedback on the look yet.
 
-**Fifth session (11 Dec, just after midnight), committed and pushed together with this file's update (owner said yes):**
+**Fifth session (11 Dec, just after midnight), commit `3009052` (pushed):**
 - Owner's request: make the "triangular" roof on top look right, change nothing else. Photos: `/Users/bhavishya0309gmail.com/Documents/Screenshots/iitd_dogra_hall.jpg` (from the road to the south) and `.../50459856472_c961b60d1e_k.jpg` (from the south-west, raised). IIT Delhi's campus page calls it a "hyperbolic paraboloid" / "ship-like" roof over Dogra Hall.
 - New `src/world/dograHall.js`, called once from main.js after `createMainBuilding`. Nothing else changed (maps already show Dogra Hall; no colliders; Option+click still shows Admin Building there).
 - Shell over Dogra Hall's OSM outline (way/1097568674): south-west corner raised to 25.5 m and 2.5 m past the corner, north-west and south-east corners 12.4 m, north-east 13.2 m, low corners 1 m inside the block. Tapered ribs from both raised edges to a beam on the diagonal, edge rims, one tall column under the diagonal, piers under the low corners, the hall's upper walls (panels, a band of windows) rising to the shell, a balcony with posts on the west and south. All heights guessed from the photos (TODO owner).
 - Checked in the test copy from the south-west, west, the Dogra Hall jump spot, the air and the normal game camera. No console errors, `npm run build` passes, about 72 draw calls in those views.
-- Commit message: `Add Dogra Hall's raised shell roof from the owner's photos`. The owner then asked for the dev server (`npm run dev`, http://localhost:5173/).
+- The owner asked for the dev server (`npm run dev`, http://localhost:5173/, started in the background by Claude; it stops when the session ends), then to commit and push (`3009052`). No feedback on the look yet.
+- Before this session there was no triangular roof at all: Dogra Hall was hidden inside the front block (`hiddenInside`), which had a flat top. The owner's message spoke as if one existed ("jo triangular jaisi cheezein hain, unko sahi kar de").
 
 ---
 
@@ -123,12 +125,17 @@ npm run fetch-osm  # re-downloads OSM data into public/data/campus.json
 - M: full map (Esc, M or × closes it). Click a name on the full map to go there.
 - Option+click a building: building info.
 
-**How testing was done:** the real project has no test hooks. Testing used a copy of the project in the session scratchpad (fourth session: `/private/tmp/claude-501/s/926053907444/scratchpad/`; third: `/private/tmp/claude-501/s/450695621127/scratchpad/`; earlier: `/private/tmp/claude-501/s/823905851862/scratchpad/`). The scratchpad is temporary, so expect to recreate all of this.
+**How testing was done:** the real project has no test hooks. Testing used a copy of the project in the session scratchpad (fifth session: `/private/tmp/claude-501/s/518000851376/scratchpad/`; fourth: `/private/tmp/claude-501/s/926053907444/scratchpad/`; third: `/private/tmp/claude-501/s/450695621127/scratchpad/`; earlier: `/private/tmp/claude-501/s/823905851862/scratchpad/`). The scratchpad is temporary, so expect to recreate all of this.
 
 Fourth session additions (same setup as the third, below):
 - A free camera for building views: one eval defines `window.__view = (cx, cy, cz, tx, ty, tz, fov) => { __g.followCam.update = () => {}; __g.player.place(cx, cz, 0); __g.player.object.visible = false; __g.camera.fov = fov; __g.camera.updateProjectionMatrix(); __g.camera.position.set(cx, cy, cz); __g.camera.lookAt(tx, ty, tz); }` and hides the UI with `document.querySelectorAll('body > *:not(canvas)').forEach((e) => (e.style.display = 'none'))`. Reload the page to get the normal camera back.
 - Good Main Building views (camera → target): front (52, 1.7, -21) → (15, 6, -4); sign close (32.7, 1.7, -15) → (16.2, 5, -7.8); stairs from the NE (17.2, 1.7, -30.8) → (12.5, 2.4, -20.1); BT Lawn (75, 1.7, -30) → (-28, 18, -40); Red Square (-125, 1.7, -5) → (-30, 16, -40); Wind Tunnel west (-58.7, 1.7, -14.4) → (-24, 4, -27.6); inside it (-17.5, 1.7, -33.8) → (-36.6, 2, -26.6); roof (60, 70, -60) → (-25, 38, -45).
 - Photos: PIL is not installed. Crop and resize with `sips`; average colours with a small script that converts to BMP with `sips -s format bmp` and reads the pixels (`tools/avg.py`).
+
+Fifth session additions:
+- `tools/run.mjs` was rewritten from scratch (about 60 lines): it starts `/Applications/Google Chrome.app` headless itself (`--remote-debugging-port=9333`, swiftshader, 1400x900, its own `--user-data-dir`), talks CDP with Node 24's built-in WebSocket, runs the same steps (`load`, `eval`, `wait`, `shot`) and prints the page console at the end. Test copy served by `npx vite --port 5182 --strictPort --host 127.0.0.1`. The same `__view` helper as above, kept in `tools/view.js` and sent with one `eval`.
+- Colour sampling: `tools/avg.mjs file.bmp name x y r ...` (BMP from `sips -s format bmp`).
+- Good Dogra Hall views (camera → target, fov): south-west, like the owner's screenshot (-66, 4, 85) → (-40, 14, 20), 60; west, raised, like the second photo (-90, 13, 80) → (-45, 19, 15), 68; from the air (-140, 90, 140) → (-45, 10, 20), 50. A camera at (-20, 1.7, 150) is inside Central Workshop.
 
 Third session, simpler setup:
 - `rsync -a --exclude node_modules --exclude dist --exclude .git <project>/ <scratch>/game/`, then symlink `node_modules`.
@@ -176,7 +183,7 @@ Second session setup (more hooks):
 ### src/
 - `main.js`:
   - Builds the scene, renderer, lights and base ground.
-  - Loads everything in order: campus, boundary wall, gates, rooms, Main Building details (`createMainBuilding`, its colliders join `blockers`, `update(t)` in the loop waves its flags), props, ground text, road markings, landmarks (before the trees, so `jumpViews(landmarks.jumps)` can keep the jump-list views free of trees), vegetation, collision (with tree trunks), player, maps (`campus.shown`), coordinates box, then map names and the jump list.
+  - Loads everything in order: campus, boundary wall, gates, rooms, Main Building details (`createMainBuilding`, its colliders join `blockers`, `update(t)` in the loop waves its flags), Dogra Hall's roof (`createDograHall`, no colliders), props, ground text, road markings, landmarks (before the trees, so `jumpViews(landmarks.jumps)` can keep the jump-list views free of trees), vegetation, collision (with tree trunks), player, maps (`campus.shown`), coordinates box, then map names and the jump list.
   - `goTo(jump)` (returns true or false) and `goToMapName(label)` for full-map clicks: a road name puts the player on the road facing along it; a place goes to its jump-list entry (same landmark id, or same name within 80 m), otherwise to `findFreeSpot`.
   - Also holds the Option+click inspector (uses `createInfoCard`), the M key, resize handling and the game loop (pauses while the full map is open).
 
@@ -401,6 +408,8 @@ Missions should be a small array in `src/game/missions.js` built on trigger circ
 - **Himadri:** it was moved per the owner and now sits over a road junction; roads run under it (`overrides.js MOVED_BUILDINGS`).
 - **Admin Building:** OSM's outline is one big block around Main Building's south part (from about 80 m of its 114 m length), now 11.5 m tall with sandstone walls. Only the lanes are cut through it. Dogra Hall, Maths and a toilet block inside it are hidden in 3D, so Option+click there shows Admin Building.
 - **Main Building guesses (TODO owner):** both heights, the places of the roof structures, the solar panel rows, the second flag (plain orange-red), the round seal (not the real logo), the stone colour and the window band heights. All read off photos.
+- **Dogra Hall roof guesses (TODO owner):** the corner heights (25.5 m raised corner, 12.4 m and 13.2 m low ones), which corner is raised (south-west, from the two photos), the balcony and its posts, the hall's upper walls. A student case study says the roof stands on only four columns (one source); the model has one tall column under the diagonal and piers under the three low corners. The real shell may be shaped a little differently (a bilinear hyperbolic paraboloid was used).
+- **Dogra Hall roof, small gaps:** it has no colliders (nobody can reach the block's roof); Option+click on it shows Admin Building (the click passes through to the block); the follow camera can pass through the shell at steep angles near the block. The Dogra Hall jump spot (-79.9, 37.0) is right against the block's west wall, so the roof is hard to see from there; walking south-west a little shows it whole.
 - **Missing buildings in the west strip:** the fetch box's west edge (x ≈ -1134 m) is inside the boundary, which reaches x ≈ -1370 m. Buildings fully in that strip are not fetched (`scripts/fetch-osm.mjs`). Not checked.
 - **Guesses the owner should confirm:**
   - "Mac Lawn" spelling (the sketch said "Mach Lawn").
@@ -454,6 +463,7 @@ Plan (agreed with nobody yet; show the owner screenshots as it goes):
 5. Keep 60 fps: merge everything, few draw calls. Put a TODO for the owner on anything guessed (which face has the sign, heights, positions).
 
 **Waiting on the owner:**
+- Feedback on Dogra Hall's new roof (fifth session) and its guessed heights.
 - Feedback on the new Main Building, and its guesses: both heights (36.6 m and 11.5 m), roof structure places, solar panel rows, the window band heights and the stone colour.
 - An image of the real IIT Delhi seal if they want it on the front block (now a plain round seal), and the second flag's design (now plain orange-red).
 - Whether the small lawn way/1232285509 (next to the front block, 4 trees) should also lose its trees.
@@ -479,7 +489,7 @@ Plan (agreed with nobody yet; show the owner screenshots as it goes):
 
 The deadline is tomorrow (11 Dec) noon IST, so time is short. The owner usually starts a session with a batch of small campus changes (screenshots and IDs); do those first, then ask which phase work to do. The owner decided **not to deploy until everything is built**. Suggested order (confirm with the owner):
 
-1. ~~The two open requests in section 6~~ done (`1da86d3`). Next: the owner's feedback on the Main Building, then any new campus changes, done the same way as before: overrides.js plus the jump list, and always on the maps.
+1. ~~The two open requests in section 6~~ done (`1da86d3`); Dogra Hall's roof done (`3009052`). Next: the owner's feedback on the Main Building and Dogra Hall, then any new campus changes, done the same way as before: overrides.js plus the jump list, and always on the maps.
 2. **Phase 4, menus and missions:**
    - `src/ui/style.css`: one font, dark translucent style. Move the repeated inline styles there where it is easy.
    - Start menu (title "IIT Delhi Campus Explorer"): Free Roam button, mission list, controls help, credits.
@@ -508,7 +518,7 @@ The deadline is tomorrow (11 Dec) noon IST, so time is short. The owner usually 
 
 ## 8. Deploy and submission status
 
-- **GitHub:** https://github.com/Bhavishya-Singh-IITD/iitd_campus_game. Branch `main` matches origin; the latest pushed commit is `1da86d3` (this file's update comes after it, if committed).
+- **GitHub:** https://github.com/Bhavishya-Singh-IITD/iitd_campus_game. Branch `main` matches origin; the latest pushed commit is `3009052` (this file's update comes after it, if committed).
 - **Vercel:** not set up. There is no Vercel project, no link and no config in the repo. It is a plain static Vite build, so no config file should be needed. **The owner said on 10 Dec: don't put it on Vercel until everything is built.**
 - **Claude artifact instead of Vercel:** the owner asked whether the submission form could take a Claude artifact link, since the submission is a Claude one. Claude said it is possible later, but must be checked first:
   - Pointer lock (mouse look) may be blocked inside the artifact frame. The game would need a drag-to-look fallback.
