@@ -1151,6 +1151,18 @@
       }
     },
     {
+      "name": "Dogra Hall (inside)",
+      "position": {
+        "x": -34.22,
+        "z": 18.57
+      },
+      "stand": {
+        "x": -66.26,
+        "z": 18.51
+      },
+      "note": "Inside Dogra Hall, on the top landing a few steps in from the upper door, facing the stage (dograInside.js)."
+    },
+    {
       "name": "Kalyana Mandapam",
       "position": {
         "x": 550.2,

@@ -2,6 +2,8 @@
 // Kept separate so re-running `npm run fetch-osm` never wipes them.
 // Keys are building IDs, as shown by the click-to-inspect card.
 
+import { LEVEL, LIBRARY_ID, WALL, GATE, HALL, routeLayout, walkwayShapes } from './dograLayout.js';
+
 // Building heights in meters.
 // TODO (owner to verify): both are read off the owner's photos, not measured.
 export const HEIGHT_OVERRIDES = {
@@ -60,7 +62,18 @@ export const REMOVED_BUILDINGS = [
   'way/1097564988', // OSM "Cafe Coffee Day" box inside Main Building: CCD is now a room off the Wind Tunnel (INTERIORS)
   'way/1097550742', // "Baqsa" near Kumaon / Vindhyachal (owner: remove it completely)
   'way/352448510', // house "2A/05" off West Avenue (owner: remove it everywhere)
+  'way/1097564985', // "HPMC" box on Central Library's east face (owner, 11 Dec: remove it everywhere)
+  'way/1097564977', // unnamed block between Central Library and Dogra Hall: the spiral stairs and the
+  // landing in front of Dogra Hall's upper door stand there now (dograLayout.js, dograRoute.js)
 ];
+
+// Buildings left out of the player's collision but still drawn and named. Dogra Hall and the
+// Mathematics Department lie inside the front block in OSM (hidden in 3D); the hall inside
+// (INTERIORS "Dogra Hall inside") is walkable now, so they must not block it.
+export const NO_COLLIDE = ['way/1097568674', 'way/272259458'];
+// Buildings the player can walk on top of: their walls block only below the roof.
+// Central Library: stairs up its north face onto the roof (dograRoute.js).
+export const WALK_ON_ROOF = [LIBRARY_ID];
 
 // Named points (shops etc.) taken off the maps and the 3D labels.
 export const REMOVED_POIS = [
@@ -295,6 +308,21 @@ export const INTERIORS = [
       [[-12, 0], [-6.2, 0], [33.9, 0]], // up the steps, through the lobby, into the courtyard
     ],
   },
+  {
+    // Dogra Hall (owner, 11 Dec, with photos of the hall): the big hall inside, reached only
+    // through the upper door on the west wall, from the landing that the library bridge and
+    // the spiral stairs lead to (dograLayout.js has the sizes). a = t along the wall from the
+    // hall's north-west corner, s = out of the wall (+ = west). dograInside.js builds the
+    // seats, stage and screen. bottom = the opening starts that high (the wall stays below).
+    name: 'Dogra Hall inside',
+    buildings: ['way/358757485'],
+    from: WALL.from,
+    to: WALL.to,
+    voids: [
+      { a: [HALL.t0, HALL.t1], s: [-HALL.d1, -HALL.d0], height: HALL.top, room: { id: 'custom/dogra-hall-inside', name: null, type: 'auditorium' } },
+      { a: [GATE.t - GATE.half, GATE.t + GATE.half], s: [-0.7, 0.3], bottom: LEVEL, height: GATE.top },
+    ],
+  },
 ];
 
 // Passages through buildings: open at ground level, the building continues above.
@@ -331,18 +359,9 @@ export const CORRIDORS = [
 // Sky bridges between two buildings. By default the bridge runs between the
 // closest points of the two buildings; fromPoint / toPoint ([x, z] in meters)
 // pin the exact ends instead. floor = height of the bridge floor above ground (m).
-export const BRIDGES = [
-  // Central Library (edge behind HPMC) <-> unnamed building to its east
-  {
-    from: 'way/272259457',
-    to: 'way/1097564977',
-    fromPoint: [-96.88, 30.0],
-    toPoint: [-79.5, 23.66],
-    floor: 3.5,
-    height: 3,
-    width: 3.5,
-  },
-];
+// The old covered bridge from Central Library to the block east of it (3.5 m up) was
+// replaced on 11 Dec by the open bridge from the library roof to Dogra Hall (dograRoute.js).
+export const BRIDGES = [];
 
 // Main Road (owner's request, 10 Dec): one wide dark road with white lane markings.
 // OSM has it as two one-way halves (one each way) on both sides of Himadri Circle;
@@ -490,17 +509,25 @@ function carve(b, fr, voids, name) {
     const flush = () => {
       if (!run) return;
       const poly = clipRect(b.polygon, fr, ca, [run.s0, run.s1]);
-      if (poly) pieces.push(run.h ? { ...b, polygon: poly, minHeight: run.h } : { ...b, polygon: poly });
+      if (poly) {
+        if (!run.h) pieces.push({ ...b, polygon: poly });
+        else {
+          // Wall left under an opening that starts above the ground (walkable on top of it)
+          if (run.lo > 0) pieces.push({ ...b, polygon: poly, height: run.lo, ranged: true });
+          if (run.h < b.height) pieces.push({ ...b, polygon: poly, minHeight: run.h });
+        }
+      }
       run = null;
     };
     for (const cs of bands('s')) {
       const sm = mid(cs);
       const over = hits.filter((v) => v.a[0] < am && am < v.a[1] && v.s[0] < sm && sm < v.s[1]);
       const h = over.length ? Math.max(...over.map((v) => v.height)) : 0;
-      if (run && run.h === h) run.s1 = cs[1];
+      const lo = over.length ? Math.min(...over.map((v) => v.bottom || 0)) : 0;
+      if (run && run.h === h && run.lo === lo) run.s1 = cs[1];
       else {
         flush();
-        run = { s0: cs[0], s1: cs[1], h };
+        run = { s0: cs[0], s1: cs[1], h, lo };
       }
     }
     flush();
@@ -727,6 +754,11 @@ export function applyOverrides(data) {
 
   data.pois = (data.pois || []).filter((p) => !REMOVED_POIS.includes(p.id));
 
+  for (const b of data.buildings) {
+    if (NO_COLLIDE.includes(b.id)) b.noCollide = true;
+    if (WALK_ON_ROOF.includes(b.id)) b.ranged = true;
+  }
+
   // Removed buildings: keep their outlines so places inside them can be hidden too.
   data.removed = data.buildings.filter((b) => REMOVED_BUILDINGS.includes(b.id)).map((b) => b.polygon);
   data.buildings = data.buildings.filter((b) => !REMOVED_BUILDINGS.includes(b.id));
@@ -833,6 +865,17 @@ export function applyOverrides(data) {
       data.roads.push({ id: `custom/inside-path-${i + 1}`, name: null, type: 'footway', points: pts.map(fr.toWorld) })
     );
     data.interiors.push({ ...it, theta: Math.atan2(-fr.uz, fr.ux) });
+  }
+
+  // The way up to Dogra Hall (dograLayout.js): shapes and names for the maps, and the OSM
+  // footpath from the library now ends at the spiral stairs' entrance, not in the wall.
+  const library = data.buildings.find((b) => b.id === LIBRARY_ID);
+  data.walkways = [];
+  if (library) {
+    const lay = routeLayout(library);
+    data.walkways = walkwayShapes(lay);
+    const fp = data.roads.find((r) => r.id === 'way/1097564978');
+    if (fp) fp.points = [lay.entrance, fp.points[fp.points.length - 1]];
   }
 
   // Gates on the boundary wall

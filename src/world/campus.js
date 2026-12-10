@@ -316,7 +316,13 @@ export async function loadCampus(scene, url = `${import.meta.env.BASE_URL}data/c
   let skipped = 0;
   // Main Building and its front block: own walls from the owner's photos (facades.js)
   const facadePieces = shown.buildings.filter((b) => b.facade);
-  const hosts = [...new Map(facadePieces.map((b) => [b.id, { ring: b.outline, height: b.height }])).values()];
+  // One host per building, as tall as its tallest piece (a piece under an upper door is lower)
+  const hostMap = new Map();
+  for (const b of facadePieces) {
+    const h = hostMap.get(b.id);
+    if (!h || b.height > h.height) hostMap.set(b.id, { ring: b.outline, height: b.height });
+  }
+  const hosts = [...hostMap.values()];
   let hidden = 0;
   for (const b of shown.buildings) {
     if (b.facade) continue;

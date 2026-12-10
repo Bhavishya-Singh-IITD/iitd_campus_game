@@ -156,7 +156,7 @@ export async function createPlayer(scene) {
     // Move with collision (slides along walls).
     const before = { x: root.position.x, z: root.position.z };
     const after = collision
-      ? collision.move(before, velocity.x * dt, velocity.y * dt)
+      ? collision.move(before, velocity.x * dt, velocity.y * dt, root.position.y)
       : { x: before.x + velocity.x * dt, z: before.z + velocity.y * dt };
     root.position.x = after.x;
     root.position.z = after.z;
@@ -173,9 +173,10 @@ export async function createPlayer(scene) {
         play('jump', JUMP_FADE);
       }
     }
-    // Height of the floor here: 0 outside; steps, raised floors and the lecture hall's
-    // rows of seats are higher (collision.floorAt, from lhc.js).
-    const floor = collision?.floorAt ? collision.floorAt(root.position.x, root.position.z) : 0;
+    // Height of the floor here: 0 outside; steps, raised floors, rows of seats, the library
+    // roof, the bridge and the spiral stairs are higher (collision.floorAt). The current
+    // height matters: under the bridge the floor is the ground, on it the bridge.
+    const floor = collision?.floorAt ? collision.floorAt(root.position.x, root.position.z, root.position.y) : 0;
     let landed = false;
     if (airborne) {
       verticalSpeed -= GRAVITY * dt;
@@ -210,8 +211,8 @@ export async function createPlayer(scene) {
     if (mixer) mixer.update(dt);
   }
 
-  function place(x, z, yaw) {
-    root.position.set(x, 0, z);
+  function place(x, z, yaw, y = 0) {
+    root.position.set(x, y, z);
     facing = yaw;
     root.rotation.y = yaw;
     velocity.set(0, 0);

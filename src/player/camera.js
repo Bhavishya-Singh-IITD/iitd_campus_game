@@ -50,11 +50,24 @@ export function createFollowCamera(camera, dom) {
     if (collision) {
       const hit = collision.raycastWalls(px, py, pz, dx, dy, dz, distance + WALL_GAP);
       allowed = Math.max(0.5, Math.min(distance, hit - WALL_GAP));
+      // Floor rising behind the player (walking down long stairs): pull in before the
+      // line to the camera dips under the steps.
+      for (let d = 0.5; d < allowed; d += 0.5) {
+        if (py + dy * d < collision.floorAt(px + dx * d, pz + dz * d, target.y) + 0.4) {
+          allowed = Math.max(0.5, d - 0.5);
+          break;
+        }
+      }
     }
     if (allowed < current) current = allowed;
     else current += (allowed - current) * (1 - Math.exp(-4 * dt));
 
-    camera.position.set(px + dx * current, Math.max(0.3, py + dy * current), pz + dz * current);
+    const cx = px + dx * current, cz = pz + dz * current;
+    let cy = Math.max(0.3, py + dy * current);
+    // Stay above the floor under the camera (long stairs: walking down, the camera behind
+    // would otherwise sink into the steps).
+    if (collision) cy = Math.max(cy, collision.floorAt(cx, cz, target.y) + 0.5);
+    camera.position.set(cx, cy, cz);
     camera.lookAt(px, py, pz);
   }
 

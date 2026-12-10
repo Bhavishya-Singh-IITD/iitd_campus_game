@@ -12,7 +12,9 @@ export const MAP_COLORS = {
   road: '#5a5a5a',
   footway: '#c9c9c9',
   cycleStand: '#7d8a96',
-  rooms: { cafe: '#f4e2c6', computers: '#dbe7f3', lecture: '#e8c9c4' },
+  rooms: { cafe: '#f4e2c6', computers: '#dbe7f3', lecture: '#e8c9c4', auditorium: '#e6c7a3' },
+  // The way up to Dogra Hall (dograLayout.js): library stairs, bridge, landing, spiral stairs
+  walkways: { stairs: '#dba596', bridge: '#e3b1a3', landing: '#d6c3ad', spiral: '#cdb48f' },
   stone: '#8b8378',
   tree: 'rgba(47,102,40,0.82)',
   flameTree: 'rgba(196,92,40,0.82)',
@@ -128,6 +130,17 @@ export function drawCampus(g, data, pxPerMetre) {
     path(r.polygon, true);
     g.fillStyle = MAP_COLORS.rooms[r.type] || MAP_COLORS.rooms.cafe;
     g.fill();
+  }
+
+  // Stairs, bridge and landing on the way up to Dogra Hall, drawn over the ground and
+  // buildings (the bridge crosses open ground; the stairs stand against the library)
+  g.strokeStyle = 'rgba(90,60,50,0.45)';
+  g.lineWidth = 1 / pxPerMetre;
+  for (const w of data.walkways || []) {
+    path(w.polygon, true);
+    g.fillStyle = MAP_COLORS.walkways[w.kind] || MAP_COLORS.walkways.landing;
+    g.fill();
+    g.stroke();
   }
 
   // Stones: small ovals

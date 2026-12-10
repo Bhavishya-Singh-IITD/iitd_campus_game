@@ -1,9 +1,9 @@
 # PROGRESS: IIT Delhi 3D Campus Game
 
-Updated in the sixth session, about 02:00 on 11 Dec 2026. HANDOFF.md has been deleted; this file is the only handoff.
-**Start here:** the sixth session built the Lecture Hall Complex (outside, lobby, courtyard, one lecture hall; `src/world/lhc.js`, see "Sixth session" in section 1). Committed and pushed as `1642177` (this line was updated after it). Expect feedback on LHC, Dogra Hall or Main Building, or a new batch of campus changes. After that, follow section 7 (Phase 4 menus and missions, the rest of Phase 5, then publish and README). Time is very short: about 10 hours to the deadline, so ask the owner what matters most before starting phase work.
+Updated in the seventh session, about 03:30 on 11 Dec 2026. HANDOFF.md has been deleted; this file is the only handoff.
+**Start here:** the seventh session built the way up to Dogra Hall (library stairs, library roof, open bridge, landing with a "DOGRA HALL" door, spiral stairs) and the hall inside, removed HPMC, and made collision work on several levels (see "Seventh session" in section 1). Committed and pushed with the owner's message "library version 1". The owner said next they want some changes to these library parts: start with those. After that, follow section 7 (Phase 4 menus and missions, the rest of Phase 5, then publish and README). Time is very short: about 10 hours to the deadline, so ask the owner what matters most before starting phase work.
 Deadline: **Friday 11 Dec 2026, 12:00 noon IST**.
-Repo: https://github.com/Bhavishya-Singh-IITD/iitd_campus_game (branch `main`, everything pushed; latest commit `3009052`; this file's update after it is not committed yet).
+Repo: https://github.com/Bhavishya-Singh-IITD/iitd_campus_game (branch `main`, everything pushed; latest commit "library version 1", seventh session).
 
 The owner does not write code. Claude writes all of it and explains changes in short, plain Hinglish (see CLAUDE.md).
 
@@ -46,7 +46,7 @@ The phase prompts are in `Phase/Phase0.txt` to `Phase/Phase7.txt`. CLAUDE.md doe
 - Option+click building inspector: shows name, OSM ID (with a Copy button), height, OSM tag and position in the info card. The owner uses it to send building IDs.
 - Speed slider (bottom right): minimum 1x, no maximum; double-click to type a value; `[` and `]` keys change it.
 - Wind Tunnel: two walk-through openings across Main Building.
-- Sky bridge at Central Library.
+- Sky bridge at Central Library (removed in the seventh session: replaced by the open bridge at roof level from the library to Dogra Hall).
 - Rajdhani building, SCOOPS (3 shops merged into one), cycle stand at Cycle Repair Shop.
 - 40 m waving Tiranga at Himadri Circle.
 - Text painted on the ground: "MAIN ROAD", ground names and road names.
@@ -111,6 +111,25 @@ The phase prompts are in `Phase/Phase0.txt` to `Phase/Phase7.txt`. CLAUDE.md doe
 - Jump list: "LHC" now stands in front of the steps (44.67, 166.85), facing the entrance; new "Lecture Hall (LHC)" right after it, on the hall's top landing (64.36, 254.88) facing the screen. 56 entries.
 - Checked in the test copy: front, west front, entrance, aerial, back, lobby, courtyard (both boards), hall from the front corner and the back, the jump into the hall, a walk test along the route (steps → doors → lobby → courtyard → hall door → side aisle up to the landing at 5.4 m → back) with `collision.move`. No console errors; `npm run build` passes; 40–51 draw calls near LHC, 131 inside the hall view with the UI.
 - A web search found no reliable plan of IIT Delhi's LHC, so the layout is a guess (TODO owner).
+
+**Seventh session (11 Dec, about 02:30–03:30): the way up to Dogra Hall, and the hall inside.** Owner's photos (library entrance, reading room, book stacks, straight library stairs with pink balustrades, concrete spiral stairs with the pink bridge on V supports, Dogra Hall outside, three of the hall inside) in `/Users/bhavishya0309gmail.com/Documents/Screenshots/` (`images (3).jpeg`, `(4)`, `(7)`, `(10)`, `IIT-de.webp`, `central-library-iitd-...avif`, `Reading_room_of_Central_library_iitd.jpg`, `dogra-hall-hauz-khas-...webp`, `session-with-acharya-prashant-...webp`) and a WhatsApp sketch `/Users/bhavishya0309gmail.com/Downloads/WhatsApp Image 2026-12-11 at 02.27.11.jpeg` (taken near (-74, 48) looking north-west). Owner's words, in short:
+  - The big hall with many seats and a projector is inside Dogra Hall. Up at Dogra Hall there is a gate with "Dogra Hall" written over it; going in, you are straight inside the hall.
+  - Two ways reach that same gate: the rotating (spiral) stairs, and the passage from the top of Central Library. The library has its own, different stairs (on its back side as seen in the sketch, i.e. the north face near AMUL).
+  - Remove HPMC everywhere. Attach the spiral stairs and Dogra to the main building (the stone front block) with no gap.
+- What was built:
+  - **Removed:** HPMC (way/1097564985) and the grey OSM block between the library and Dogra (way/1097564977, where the sketch draws the spiral stairs). The old 3.5 m covered sky bridge (`BRIDGES`) is gone.
+  - **Library stairs** (`dograRoute.js`): two straight flights of 20 steps (0.175 m rise, 0.3 m tread, 3 m wide) along the library's north face from 1.2 m west of its NE corner, rising west to a mid landing at 3.5 m and a top landing at 7 m, pink side wall with a steel rail, grey treads. Map name "Library Stairs".
+  - **Library roof** walkable at 7 m (`WALK_ON_ROOF`): sandstone parapet 1 m high round the edge (gaps at the stairs and the bridge), two cooling towers near the stairs (from the entrance photo; no solar panels yet).
+  - **Bridge:** open deck at 7 m, 3.6 m wide, about 22.6 m long, from the library's east edge to a landing on the front block's west wall, pink parapets with a steel rail, two pink V supports. Players walk under it.
+  - **Landing** ("Dogra Hall Entrance" on the maps) on the front block's west wall, t 14.4–22.65 along the wall, 4.6 m deep, on three columns, parapets, and the door at t = 18.5: granite frame, two open wooden leaves, navy "DOGRA HALL" board above it outside and a smaller one inside. The door is a hole cut in the block from 7 m to 10.2 m (`bottom` on an `INTERIORS` void).
+  - **Spiral stairs** ("Spiral Stairs" on the maps): concrete helix, r 3.2 m, 1.75 turns from the ground to the landing's south end, round wall (solid on the first turn, a band above), centre column. It touches the block's wall (0.05 m) and the landing. The OSM footpath way/1097564978 now ends at its foot.
+  - **Hall inside** (`dograInside.js`): carved inside the front block over Dogra Hall's outline (`INTERIORS` "Dogra Hall inside": t 1.2–59.8 along the wall, 0.5–35.2 m in, ceiling 10.8 m; the shell roof outside is unchanged). Round stage (r 7 m, 1 m high) on the far (east) side at t 30.5, rows round it: 11 lower rows (orange, last 3 lime) with 0.18 m rise, a cross aisle, 8 upper rows (mustard) with 0.6 m rise up to the top landing at 7 m at the door. About 1817 seats (one InstancedMesh), aisles, wooden slat walls to 7.5 m, dark grid ceiling with spotlights, wooden canopy over the stage, screen ("DOGRA HALL / IIT Delhi"), desk, podium, speakers, a projector with a faint beam, exit doors. Seat blocks, stage edge and furniture block the player; aisles and rows are walkable.
+  - Jump list: new "Dogra Hall (inside)" after "Dogra Hall": on the top landing a few steps in from the door (-66.26, 18.51, at 7 m), facing the stage. `goTo` now places the player on the floor height at the stand. 57 entries.
+- **Collision on several levels** (`collision.js`, used only by the new parts, so everything else behaves as before): `ranged` blockers (walls that block only between `minH` and `h`: a body on a floor above walks over them, someone under a bridge walks under them), `upper` floors (bridge, roof, landing: ignored when the player is more than 2 m below them), `floorAt(x, z, y)`, `move(pos, dx, dz, y)`, buildings with `noCollide` (Dogra Hall and Maths outlines, which lie inside the front block and would block the hall) or `ranged` (the block's 0–7 m piece under the door). `player.js` passes its height; `player.place(x, z, yaw, y)`.
+- **Camera** (`camera.js`): stays 0.5 m above the floor under it, and pulls in when the floor rises behind the player (walking down the library stairs it was going into the steps). Checked that LHC still looks the same.
+- Maps: the stairs, bridge, landing and spiral are drawn on both maps (`data.walkways`, colours `MAP_COLORS.walkways`) with names in 3D and on the maps; the hall is a room with no name (its name is the landmark's). `campus.js`: the facade "host" of a building id is its tallest piece (else the 7 m piece under the door un-hid Dogra/Maths).
+- Checked in the test copy: views from the owner's sketch spot, the air, the library stairs, the spiral, the door and board, inside from the door and from the stage, the jump into the hall, the full map, the normal game camera on the stairs, bridge and spiral. Walk tests with `collision.move`/`floorAt`: ground → library stairs → roof → bridge → door → hall → down an aisle to the front (y 7 → 0.05); spiral up from the ground to the landing (y 0 → 7) and back down; library roof edges, landing ends and the spiral wall block; ground walks pass under the bridge and under the landing up to the wall. No console errors; `npm run build` passes; 85–92 draw calls in the test views (up to about 735k triangles from the air with the hall's seats in view).
+- Guesses (TODO owner): which face of the library the stairs are on and where along it, the number of flights and the 7 m roof height; the door's place on the wall (t = 18.5) and that the hall fills Dogra's outline; the spiral's size and turns; the hall layout (stage side, row counts, rises, colours from the photos, balcony shown as a dark wooden front between lower and upper rows rather than a real overhang); the cooling towers' places. The library itself still has no inside (reading room and book stacks photos not used yet).
 
 ---
 
@@ -202,6 +221,9 @@ Second session setup (more hooks):
 - `facades.js`: walls and roofs of the buildings in `FACADES`, from the owner's photos. Canvas textures laid in world metres (`TILES` gives metres per copy): `slab` (window bands with AC units between columns every 4 bays of 1.05 m, a glass ground floor, parapet), `end` (one copy centred on each short end: paired windows, glass door), `stone` (sandstone blocks in warm peach-tan tones, a low window band at 2.3–3.05 m, the upper ribbon at 7.5–9.1 m with AC units), `roof`, `inner` (plain concrete for walls cut inside: Wind Tunnel, lanes), `ceiling`, `penthouse`. Walls on the original outline get the facade, other walls `inner`. Materials glow a little (`emissiveMap` = the texture, about 0.32) because the scene has no bounce light. Exports helpers used by mainBuilding.js (`prism`, `addGeometry`, `bucketGeometry`, `slabFrame`, `ringOf`, `edgesOf`, `insideRing`, `texMaterial`, `makeCanvas`, `toTexture`, `random`, `LAYOUT`).
 - `mainBuilding.js`: 3D details. Fins (0.14 m × 0.7 m) on every bay line of both long faces, half a bay off the texture's columns, from 5 m (11.5 m over the front block) to a sloped point 0.6 m above the roof. Roof (t = m from the north end, n = across): two-floor penthouse t 80–106 with a stair block t 97–104, lower penthouse t 53–73 with 3 masts and a dish, water tower t 76.5, blue tanks t 88/91, machine room t 8–20, square open-topped tower t 36–43. On the front block's east face (frame u = m from its north end, w = out): black glass u 16.3–29.8 (2.75 m tall), the name (Hindi over English, centred on the glass) and a plain round seal, pink staircase u 5–16 (mid landing at 1.8 m, top landing at 3.6 m, round opening, open under the top landing, first-floor and ground-floor doors), hedges (flowering along the glass, a gap at the Security Office lane), a pink bench north of the stairs, solar panel rows on the roof (u 44–57), two flags on 4.5 m poles. Returns `{ colliders, update }`.
 - `lhc.js`: Lecture Hall Complex details in the "LHC inside" frame (x = a, z = s). Outside: see-through curved glass on the lobby's front edges, granite entrance frame (opening s ±2.4) with "LECTURE HALL COMPLEX", curved canopy 8.5–9.4 m (coffered underside, railing) on 6 round columns, porch 0.9 m high and 4.2 m deep with steel railings, 5 front steps (a -6.2..-4.2, s ±6.5) with a planter in the middle; on the roof a taller middle block (a 4..20, s ±13, to 24.5 m) with a glass strip and a white space frame, two light pavilions. Lobby: granite floor with rings (one texture over the lobby), steel columns at s ±6.5, a = 5/11/17, a gallery round three sides at 5.1 m, wooden doors, ceiling with lights and two skylights. Courtyard: paving, two lawns either side of a path, two trees, four benches, "LECTURE HALL" boards over the hall doors. Hall: 14 curved rows (arcs round a = 23.5, radius 30 + 1.05 m per row, 0.3 m rise, 3 blocks of seats, aisles at s ±3.5..4.7 and along the walls), landing at 5.4 m, wood walls to 7 m and maroon fabric above, tiled ceiling, screen and green boards, lecturer's desk and podium, projection room (back, 7.7–10 m), speakers, light rail, TVs. Vertex-coloured parts use a material that glows a little in its own colour (`glowingParts`). Returns colliders (109), floors (hall tiers, steps, landing, porch, the whole outline at 0.9 m) and avoid (porch, steps, courtyard: no trees).
+- `dograLayout.js`: pure geometry for the way up to Dogra Hall, shared by overrides.js, dograRoute.js and dograInside.js: `LEVEL` 7, `LIBRARY_ID`, the wall frame (`WALL`, `U` along, `N` outward west, `wallPoint(t, w)`), `GATE`, `LANDING`, `BRIDGE`, `SPIRAL`, `HALL`, `STAIRS`, `stairHeight`, `spiralHeight`, `routeLayout(library)` (stairs frame from the library's NE corner, bridge length, spiral centre and entrance) and `walkwayShapes` (the four map shapes with names).
+- `dograRoute.js`: library stairs, library roof parapet and cooling towers, bridge with V supports, landing with columns, door frame, leaves and "DOGRA HALL" boards, spiral stairs. Returns `{ ranged, floors, avoid }`.
+- `dograInside.js`: the hall inside Dogra Hall (rows, seats as one InstancedMesh, aisles, stage, canopy, screen, projector, walls, ceiling). Returns `{ colliders, ranged, floors }`.
 - `dograHall.js`: Dogra Hall's raised shell roof (hyperbolic paraboloid, one corner high) on the front block, with ribs, column, piers, upper walls and balcony. Corners found from the OSM outline by its extreme points; heights in constants at the top (`H_BOW`, `H_LOW`, `H_BACK`). Returns `{ colliders: [] }`.
 - `overrides.js`: every manual change to the OSM data. See section 4.
 - `boundary.js`:
@@ -224,12 +246,13 @@ Second session setup (more hooks):
 
 **player/**
 - `player.js`: loads the character (falls back to a capsule if the model is missing). Handles WASD movement relative to the camera, run, smooth turning, animation cross-fades and the Space jump (`JUMP_HEIGHT` 0.7 m, `GRAVITY` 20; a press counts if it is under 250 ms old; the Jump clip plays once, timed to the air time). `spawnAtGate` puts the player inside OSM gate ref 1, the Main Gate.
-- `camera.js`: third-person follow camera with pointer lock and scroll zoom. Pulls in when a wall is in the way. Has `setBehind`, `setPitch` and `lookUp`.
+- `camera.js`: third-person follow camera with pointer lock and scroll zoom. Pulls in when a wall is in the way or the floor rises behind the player (long stairs), and stays 0.5 m above the floor under it. Has `setBehind`, `setPitch` and `lookUp`.
 - `collision.js`: grid collision (16 m cells, 0.4 m player radius, 0.2 m sub-steps). `trunks` option: tree trunks block the player but not the camera (h = 0).
   - Building footprints block; the player slides along walls.
   - Roof pieces over passages and lanes don't block walking but do block the camera, and their undersides act as ceilings.
   - The boundary blocks everywhere, gates included.
   - Wall pieces only stop the camera.
+  - Several levels (seventh session): `ranged` blockers block only between `minH` and `h`; `upper` floors count only when the player is within 2 m below them; `floorAt(x, z, y)` and `move(pos, dx, dz, y)` take the player's height; buildings with `noCollide` are skipped, `ranged` buildings block only up to their height.
   - Also provides `raycastWalls` and `findFreeSpot`.
 
 **game/**
@@ -310,12 +333,14 @@ Building type comes from `classifyBuilding` in campus.js, which reads the **OSM 
   - solid ground pieces, which block, and
   - roof pieces with `minHeight`, which the player walks under.
 - Extra colliders (flag plinth, stones, gate pillars, gate leaves, cabins, tables, desks) are 2 m tall polygons.
+- Upper levels (Dogra route): stairs, roof, bridge and landing are floors; their railings and the spiral's walls are `ranged` blockers at their own heights, so the ground below stays walkable.
 
 ### Overrides format
 There is no `building-overrides.json`. All manual changes are in **`src/world/overrides.js`**, as exported constants applied by `applyOverrides(data)`:
 - `HEIGHT_OVERRIDES` `{id: metres}`. `NAME_OVERRIDES` `{id: name}` (includes Jwalamukhi way/358870960, Staff Canteen/Naivedyam way/1088204566). `RENAMES` `{oldName: newName}` (includes "Rakesh Cafeteria" → "Delhi 16").
 - `ROAD_NAME_ALIASES`: "IIT Delhi Main Road" → "Main Road", "S.S. Bhattnagar Circle" → "Jwala Circle", "North Ave" → "North Avenue".
-- `REMOVED_BUILDINGS`: the Nescafe kiosk, the old OSM "Cafe Coffee Day" box inside Main Building, "Baqsa" (way/1097550742) and house "2A/05" (way/352448510).
+- `REMOVED_BUILDINGS`: the Nescafe kiosk, the old OSM "Cafe Coffee Day" box inside Main Building, "Baqsa" (way/1097550742), house "2A/05" (way/352448510), HPMC (way/1097564985) and the grey block between the library and Dogra (way/1097564977).
+- `NO_COLLIDE` (Dogra Hall, Maths) and `WALK_ON_ROOF` (Central Library) mark buildings for collision; `data.walkways` (the Dogra route shapes) is set at the end of `applyOverrides`.
 - `REMOVED_POIS`: named points taken off the maps and labels: "Fabindia" (node/8252699196).
 - `MERGED_BUILDINGS`: SCOOPS.
 - `MERGED_GROUNDS`: `{ id, name, type, from: [OSM ids], polygon }`. The OSM grounds in `from` are removed and one ground with the hand-made polygon is added.
@@ -342,7 +367,7 @@ There is no `building-overrides.json`. All manual changes are in **`src/world/ov
   - A `sign` makes `exitSign()` find the outside wall where the lane comes out and put an entry in `data.signs` (name, x, z, wall normal, width, bottom). interiors.js draws it and places.js names it.
 - `PASSAGES`: Wind Tunnel, openings at ±3.5 m, 5 m wide, 5 m high.
 - `CORRIDORS`: Blocks passage, 4 m wide, 4 m high.
-- `BRIDGES`: Central Library sky bridge with hand-set end points.
+- `BRIDGES`: empty now (the Central Library sky bridge was replaced by the open bridge in dograRoute.js). `INTERIORS` voids may have `bottom` (a hole starting above the ground, e.g. Dogra Hall's door from 7 m).
 
 Rules followed:
 - Only `name` changes, never OSM tags, so colours stay the same.
@@ -438,6 +463,7 @@ Missions should be a small array in `src/game/missions.js` built on trigger circ
 - **Vegetation is made up:** tree kinds, bush colours and flower beds are placed by rules, not from real records. fps with vegetation was never measured on a real M4 (test views: 85k–245k triangles, 34–48 draw calls; vegetation builds in about 200 ms).
 - **Busier maps:** every tree, bush and flower bed is drawn as a dot, so the minimap is fuller than before.
 - **Long OSM names** get cut with "…" on the maps; some have typos in OSM itself.
+- **Dogra route rough edges:** labels of buildings outside show through the hall's walls (CSS2D, as elsewhere); the hall's seats add about 180k triangles when in view (one InstancedMesh, not measured on a real M4); the Option+click inspector inside the hall shows Admin Building; there is no lift or ramp (only stairs).
 
 ---
 

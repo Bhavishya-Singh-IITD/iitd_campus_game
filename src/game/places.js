@@ -280,6 +280,7 @@ export function buildPlaces(data, landmarks = []) {
   // Rooms inside buildings (overrides.js INTERIORS): label low, inside the room
   const ROOM_CATEGORY = { cafe: 'food', computers: 'services' };
   for (const r of data.rooms || []) {
+    if (!r.name) continue; // e.g. the hall inside Dogra Hall: its name is the landmark's
     const [cx, cz] = centreOf([r.polygon]);
     places.push({
       name: r.name, x: cx, z: cz, kind: 'building', category: ROOM_CATEGORY[r.type] || 'academic',
@@ -293,6 +294,16 @@ export function buildPlaces(data, landmarks = []) {
       name: sg.name, x: sg.x, z: sg.z, kind: 'poi', category: 'services',
       polygons: [], height: 0, labelHeight: sg.bottom + 1.8, priority: 3, area: 0,
       fixedLabel: true, // 3D label stays above the board, never comes down over it
+    });
+  }
+
+  // The way up to Dogra Hall (overrides.js data.walkways): Library Stairs, Spiral Stairs,
+  // Dogra Hall Entrance. Their 3D names stay above them.
+  for (const w of data.walkways || []) {
+    if (!w.name) continue;
+    places.push({
+      name: w.name, x: w.label[0], z: w.label[1], kind: 'poi', category: 'services',
+      polygons: [], height: 0, labelHeight: w.labelHeight, priority: 3, area: 0, fixedLabel: true,
     });
   }
 
