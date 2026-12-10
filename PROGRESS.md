@@ -1,9 +1,9 @@
 # PROGRESS: IIT Delhi 3D Campus Game
 
-Updated late on the night of 10 Dec 2026, after commit `9cfb0d7`, at the end of the third session that day. HANDOFF.md has been deleted; this file is the only handoff.
-**Start here:** the owner's two newest requests (BT Lawn without trees, and a realistic Main Building from their photos) were analysed but **no code was written yet**. Everything needed to do them is in section 6, "Open requests from the 10 Dec night session". Do them first.
+Updated late on the night of 10 Dec 2026, in the fourth session that day. HANDOFF.md has been deleted; this file is the only handoff.
+**Start here:** the owner's two requests from the third session are **done but not committed** (the owner has not yet said to commit): BT Lawn without trees, and a realistic Main Building from their photos. See "Fourth session" in section 1 and `facades.js` / `mainBuilding.js` in section 3. First ask the owner if they want changes; then commit when they say so.
 Deadline: **Friday 11 Dec 2026, 12:00 noon IST**.
-Repo: https://github.com/Bhavishya-Singh-IITD/iitd_campus_game (branch `main`, everything pushed, no uncommitted changes).
+Repo: https://github.com/Bhavishya-Singh-IITD/iitd_campus_game (branch `main`; last pushed commit `e7461b0`; the Main Building work is uncommitted).
 
 The owner does not write code. Claude writes all of it and explains changes in short, plain Hinglish (see CLAUDE.md).
 
@@ -81,6 +81,16 @@ The phase prompts are in `Phase/Phase0.txt` to `Phase/Phase7.txt`. CLAUDE.md doe
   - All 3D roads have a dark asphalt texture; footpaths a light concrete tile texture.
   - Trees (about 1350), bushes (about 2600, plain / hedge / flowering) and flower beds (about 140) by rules, with soft round shadows. Trunks block the player, not the camera. Jump-list views kept free of trees. Shown on both maps as small dots. See `environment.js` in section 3.
 
+**Fourth session on 10 Dec (night), not committed yet:**
+- No trees on BT Lawn (way/358701096) and on the lawn between its footpath and the front block (way/1232285508): `NO_TREE_GROUNDS` in overrides.js, checked in `environment.js` `tryTree`. Bushes and flower beds stay. The small lawn way/1232285509 (4 trees) was left as is. About 1334 trees now.
+- Realistic Main Building from the owner's 5 photos (paths in section 6):
+  - Heights: slab 36.6 m (5 m ground floor + 9 floors of 3.4 m + 1 m parapet), front block ("Admin Building") 11.5 m. Both guessed from photos (TODO owner).
+  - `FACADES` in overrides.js marks the two buildings; `b.facade` and `b.outline` are set before the passage/room cuts, so every piece keeps them.
+  - `facades.js` draws their walls and roofs with canvas textures; `mainBuilding.js` adds the 3D details (fins, roof structures, name, staircase, hedges, bench, solar panels, two flags).
+  - Dogra Hall, Mathematics Department and a toilet block lie inside the front block's outline in OSM: they are no longer drawn in 3D (they flickered against its walls) but stay on the maps, in names and in collision (`hiddenInside` in campus.js).
+  - Checked in the test copy from the front, the sign up close, both sides of the staircase, the NE corner, BT Lawn, Red Square, both slab ends, the Wind Tunnel (outside and inside), the roof and from the air. No console errors; `npm run build` passes. About 55–70 draw calls and 210k–335k triangles in those views.
+- Suggested commit message: `Realistic Main Building: textured walls, fins, roof structures, name, staircase, flags; clear trees from BT Lawn`.
+
 ---
 
 ## 2. How to run
@@ -152,12 +162,14 @@ Second session setup (more hooks):
 ### src/
 - `main.js`:
   - Builds the scene, renderer, lights and base ground.
-  - Loads everything in order: campus, boundary wall, gates, rooms, props, ground text, road markings, landmarks (before the trees, so `jumpViews(landmarks.jumps)` can keep the jump-list views free of trees), vegetation, collision (with tree trunks), player, maps (`campus.shown`), coordinates box, then map names and the jump list.
+  - Loads everything in order: campus, boundary wall, gates, rooms, Main Building details (`createMainBuilding`, its colliders join `blockers`, `update(t)` in the loop waves its flags), props, ground text, road markings, landmarks (before the trees, so `jumpViews(landmarks.jumps)` can keep the jump-list views free of trees), vegetation, collision (with tree trunks), player, maps (`campus.shown`), coordinates box, then map names and the jump list.
   - `goTo(jump)` (returns true or false) and `goToMapName(label)` for full-map clicks: a road name puts the player on the road facing along it; a place goes to its jump-list entry (same landmark id, or same name within 80 m), otherwise to `findFreeSpot`.
   - Also holds the Option+click inspector (uses `createInfoCard`), the M key, resize handling and the game loop (pauses while the full map is open).
 
 **world/**
-- `campus.js`: loads campus.json and applies overrides. It builds merged meshes, one per material (buildings by type, ground types, roads, footpaths, bridges). Also: `classifyBuilding`, `buildingGeometry` (supports `minHeight` for roof pieces) and building pick/highlight.
+- `campus.js`: loads campus.json and applies overrides. It builds merged meshes, one per material (buildings by type, ground types, roads, footpaths, bridges). Also: `classifyBuilding`, `buildingGeometry` (supports `minHeight` for roof pieces) and building pick/highlight. Buildings with `facade` go to `buildFacades` (facades.js) instead; buildings wholly inside a facade building and not taller are skipped in 3D (`hiddenInside`). The console line ends with "N facade pieces, M hidden inside them".
+- `facades.js`: walls and roofs of the buildings in `FACADES`, from the owner's photos. Canvas textures laid in world metres (`TILES` gives metres per copy): `slab` (window bands with AC units between columns every 4 bays of 1.05 m, a glass ground floor, parapet), `end` (one copy centred on each short end: paired windows, glass door), `stone` (sandstone blocks in warm peach-tan tones, a low window band at 2.3–3.05 m, the upper ribbon at 7.5–9.1 m with AC units), `roof`, `inner` (plain concrete for walls cut inside: Wind Tunnel, lanes), `ceiling`, `penthouse`. Walls on the original outline get the facade, other walls `inner`. Materials glow a little (`emissiveMap` = the texture, about 0.32) because the scene has no bounce light. Exports helpers used by mainBuilding.js (`prism`, `addGeometry`, `bucketGeometry`, `slabFrame`, `ringOf`, `edgesOf`, `insideRing`, `texMaterial`, `makeCanvas`, `toTexture`, `random`, `LAYOUT`).
+- `mainBuilding.js`: 3D details. Fins (0.14 m × 0.7 m) on every bay line of both long faces, half a bay off the texture's columns, from 5 m (11.5 m over the front block) to a sloped point 0.6 m above the roof. Roof (t = m from the north end, n = across): two-floor penthouse t 80–106 with a stair block t 97–104, lower penthouse t 53–73 with 3 masts and a dish, water tower t 76.5, blue tanks t 88/91, machine room t 8–20, square open-topped tower t 36–43. On the front block's east face (frame u = m from its north end, w = out): black glass u 16.3–29.8 (2.75 m tall), the name (Hindi over English, centred on the glass) and a plain round seal, pink staircase u 5–16 (mid landing at 1.8 m, top landing at 3.6 m, round opening, open under the top landing, first-floor and ground-floor doors), hedges (flowering along the glass, a gap at the Security Office lane), a pink bench north of the stairs, solar panel rows on the roof (u 44–57), two flags on 4.5 m poles. Returns `{ colliders, update }`.
 - `overrides.js`: every manual change to the OSM data. See section 4.
 - `boundary.js`:
   - `insideCampus(data)`: only what is inside the boundary is built in 3D and drawn on the maps (`campus.shown` from campus.js).
@@ -371,7 +383,8 @@ Missions should be a small array in `src/game/missions.js` built on trigger circ
 - **Camera in tight spaces:** it pulls in very close in narrow lanes and rooms (`src/player/camera.js`, `src/player/collision.js`). The Udaigiri jump spot has only 2.6 m of camera room behind the player.
 - **Grey hostels:** Jwalamukhi and Sahyadri are drawn grey (academic), because colours come from OSM tags (see Colours).
 - **Himadri:** it was moved per the owner and now sits over a road junction; roads run under it (`overrides.js MOVED_BUILDINGS`).
-- **Admin Building:** a solid 10 m box around Main Building's south half (OSM data). Only the lanes are cut through it.
+- **Admin Building:** OSM's outline is one big block around Main Building's south part (from about 80 m of its 114 m length), now 11.5 m tall with sandstone walls. Only the lanes are cut through it. Dogra Hall, Maths and a toilet block inside it are hidden in 3D, so Option+click there shows Admin Building.
+- **Main Building guesses (TODO owner):** both heights, the places of the roof structures, the solar panel rows, the second flag (plain orange-red), the round seal (not the real logo), the stone colour and the window band heights. All read off photos.
 - **Missing buildings in the west strip:** the fetch box's west edge (x ≈ -1134 m) is inside the boundary, which reaches x ≈ -1370 m. Buildings fully in that strip are not fetched (`scripts/fetch-osm.mjs`). Not checked.
 - **Guesses the owner should confirm:**
   - "Mac Lawn" spelling (the sketch said "Mach Lawn").
@@ -394,9 +407,9 @@ Missions should be a small array in `src/game/missions.js` built on trigger circ
 
 ## 6. Asked for but not built yet, and parked ideas
 
-### Open requests from the 10 Dec night session (analysed, no code written)
+### Requests from the 10 Dec night session: DONE in the fourth session (not committed)
 
-The owner closed the session before any code was written for these. `git status` was clean at `9cfb0d7`.
+Kept for the photo paths and the data. What was built is in section 1 ("Fourth session") and section 3 (`facades.js`, `mainBuilding.js`). Possible next touches if the owner asks: Dogra Hall's sloping roof (seen in the overall photo, not sure which building it is), a deeper canopy over the Wind Tunnel's west entrance (Red Square photo), the real IIT Delhi seal (needs an image from the owner).
 
 **A. "Is ground mein se saare ped hata do" (remove every tree from this ground).**
 - Their screenshot (a temp file, now gone) was taken at (50.1, -15.4), on the footpath at BT Lawn's west edge, looking west towards Main Building (labels Wind Tunnel, CSC, CCD in view). Ahead: lawns with roadside, edge and scattered trees.
@@ -447,7 +460,7 @@ Plan (agreed with nobody yet; show the owner screenshots as it goes):
 
 The deadline is tomorrow (11 Dec) noon IST, so time is short. The owner usually starts a session with a batch of small campus changes (screenshots and IDs); do those first, then ask which phase work to do. The owner decided **not to deploy until everything is built**. Suggested order (confirm with the owner):
 
-1. **The two open requests in section 6** (BT Lawn without trees, then the realistic Main Building), then any new campus changes from the owner, done the same way as before: overrides.js plus the jump list, and always on the maps.
+1. ~~The two open requests in section 6~~ done (commit when the owner says). Then any new campus changes from the owner, done the same way as before: overrides.js plus the jump list, and always on the maps.
 2. **Phase 4, menus and missions:**
    - `src/ui/style.css`: one font, dark translucent style. Move the repeated inline styles there where it is easy.
    - Start menu (title "IIT Delhi Campus Explorer"): Free Roam button, mission list, controls help, credits.
@@ -476,7 +489,7 @@ The deadline is tomorrow (11 Dec) noon IST, so time is short. The owner usually 
 
 ## 8. Deploy and submission status
 
-- **GitHub:** https://github.com/Bhavishya-Singh-IITD/iitd_campus_game. Branch `main` is up to date; the latest pushed commit is `9cfb0d7` (this file's update comes after it, if committed).
+- **GitHub:** https://github.com/Bhavishya-Singh-IITD/iitd_campus_game. Branch `main` matches origin; the latest pushed commit is `e7461b0`. The fourth session's Main Building work and this file's update are not committed yet.
 - **Vercel:** not set up. There is no Vercel project, no link and no config in the repo. It is a plain static Vite build, so no config file should be needed. **The owner said on 10 Dec: don't put it on Vercel until everything is built.**
 - **Claude artifact instead of Vercel:** the owner asked whether the submission form could take a Claude artifact link, since the submission is a Claude one. Claude said it is possible later, but must be checked first:
   - Pointer lock (mouse look) may be blocked inside the artifact frame. The game would need a drag-to-look fallback.

@@ -14,7 +14,7 @@ const FLAG_WIDTH = 12; // m (3:2 like the real flag)
 const FLAG_HEIGHT = 8;
 const BASE_SIZE = 4; // m, square plinth the player can't walk through
 
-function tirangaTexture() {
+export function tirangaTexture() {
   const w = 600, h = 400;
   const c = document.createElement('canvas');
   c.width = w;

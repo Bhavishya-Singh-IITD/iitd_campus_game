@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { applyOverrides, BRIDGES } from './overrides.js';
 import { insideCampus } from './boundary.js';
+import { buildFacades, insideRing, segDistance } from './facades.js';
 
 // ---------- Colours ----------
 const BUILDING_COLORS = {
@@ -286,6 +287,15 @@ function bridgeGeometry(data, { from, to, fromPoint, toPoint, floor = 3.5, heigh
   return geo.toNonIndexed();
 }
 
+// Buildings standing wholly inside a building with a facade and not taller than it (OSM's
+// Dogra Hall, Mathematics Department and a toilet block inside the "Admin Building"
+// outline): not drawn in 3D, where their walls would flicker against its walls. They
+// stay on the maps, in the names and in collision.
+function hiddenInside(b, hosts) {
+  const covered = (h, [x, z]) => insideRing(h.ring, x, z) || h.ring.some((p, i) => segDistance([x, z], p, h.ring[(i + 1) % h.ring.length]) < 0.2);
+  return hosts.some((h) => h.height >= b.height && b.polygon.every((p) => covered(h, p)));
+}
+
 // ---------- Main ----------
 export async function loadCampus(scene, url = `${import.meta.env.BASE_URL}data/campus.json`) {
   const res = await fetch(url);
@@ -304,7 +314,16 @@ export async function loadCampus(scene, url = `${import.meta.env.BASE_URL}data/c
   const buildingGeos = { academic: [], hostel: [], housing: [], sports: [], food: [] };
   const buildingLists = { academic: [], hostel: [], housing: [], sports: [], food: [] };
   let skipped = 0;
+  // Main Building and its front block: own walls from the owner's photos (facades.js)
+  const facadePieces = shown.buildings.filter((b) => b.facade);
+  const hosts = [...new Map(facadePieces.map((b) => [b.id, { ring: b.outline, height: b.height }])).values()];
+  let hidden = 0;
   for (const b of shown.buildings) {
+    if (b.facade) continue;
+    if (hiddenInside(b, hosts)) {
+      hidden++;
+      continue;
+    }
     try {
       const geo = buildingGeometry(b);
       if (geo) {
@@ -334,6 +353,12 @@ export async function loadCampus(scene, url = `${import.meta.env.BASE_URL}data/c
     group.add(mesh);
     buildingMeshes.push(mesh);
     geos.forEach((g) => g.dispose());
+  }
+  if (facadePieces.length) {
+    for (const mesh of buildFacades(facadePieces).meshes) {
+      group.add(mesh);
+      buildingMeshes.push(mesh);
+    }
   }
 
   // Grounds (grass, sports, wood, water)
@@ -392,6 +417,7 @@ export async function loadCampus(scene, url = `${import.meta.env.BASE_URL}data/c
     `Campus (inside boundary): ${shown.buildings.length} buildings`, counts,
     `| ${shown.roads.length} road pieces | ${shown.grounds.length} grounds`,
     `| ${group.children.length} meshes (draw calls)`,
+    `| ${facadePieces.length} facade pieces, ${hidden} hidden inside them`,
     skipped ? `| skipped ${skipped} bad shapes` : ''
   );
 

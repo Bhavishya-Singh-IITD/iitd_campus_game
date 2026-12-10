@@ -8,7 +8,8 @@
 //   flowering bushes), with small flower beds in many colours in between.
 // Jump-list spots, the camera's place behind them and the view ahead stay free of trees.
 // Never on roads, footpaths, buildings, sports grounds or water, never outside the
-// boundary, and kept clear of the gates, the flag, the stones and the rooms.
+// boundary, and kept clear of the gates, the flag, the stones and the rooms. No trees at
+// all on the lawns in overrides.js NO_TREE_GROUNDS (BT Lawn and the lawn in front of Main Building).
 //
 // Everything is merged into one mesh per 200 m tile (one draw call per tile; tiles
 // off screen are skipped). A soft round shadow lies under every tree and bush.
@@ -22,6 +23,7 @@ import * as THREE from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { pointInPolygon } from '../game/places.js';
 import { roadWidth } from './campus.js';
+import { NO_TREE_GROUNDS } from './overrides.js';
 
 const TILE = 200; // m
 const SUN = { x: 600, y: 1000, z: 400 }; // same as the sun in main.js: shadows fall away from it
@@ -383,6 +385,8 @@ export function createVegetation(scene, data, { avoid = [], keepClear = [] } = {
     }
   }
   const gates = (data.gateways || []).map((g) => [g.x, g.z]);
+  // Lawns with no trees at all (overrides.js NO_TREE_GROUNDS)
+  const treeless = (data.grounds || []).filter((g) => NO_TREE_GROUNDS.includes(g.id) && g.polygon?.length > 2).map((g) => g.polygon);
 
   // m of room needed from each kind of thing (road = from the road's edge).
   function clear(x, z, room) {
@@ -436,6 +440,7 @@ export function createVegetation(scene, data, { avoid = [], keepClear = [] } = {
     const room = { ...TREE_ROOM, building: Math.max(2, v.r * s * 0.55), road: TREE_ROOM.road + v.trunk, ...more };
     const gap = kind === 'column' ? 4 : Math.max(5, v.r * s * 0.9);
     if (treeGrid.some(x, z, 8, (t) => Math.hypot(t.x - x, t.z - z) < Math.max(gap, t.gap))) return false;
+    if (treeless.some((poly) => pointInPolygon(poly, x, z))) return false;
     if (!clear(x, z, room)) return false;
     const rot = r() * Math.PI * 2;
     placed.push({ t: v.t, x, z, rot, s, tint: tintOf(r) });

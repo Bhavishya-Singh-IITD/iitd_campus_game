@@ -17,6 +17,7 @@ import { createCoords } from './ui/coords.js';
 import { createBoundaryWall, WALL_HEIGHT } from './world/boundary.js';
 import { createGates } from './world/gates.js';
 import { createInteriors } from './world/interiors.js';
+import { createMainBuilding } from './world/mainBuilding.js';
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x87ceeb);
@@ -53,6 +54,7 @@ let collision = null;
 let player = null;
 let landmarks = null;
 let props = null;
+let mainBuilding = null;
 let minimap = null;
 let coords = null;
 let fullMap = null;
@@ -133,6 +135,8 @@ async function start() {
   const wall = createBoundaryWall(scene, campus.data);
   const gates = createGates(scene, campus.data);
   const rooms = createInteriors(scene, campus.data);
+  // Main Building's fins, roof structures, name, staircase and flags (owner's photos)
+  mainBuilding = createMainBuilding(scene, campus.data);
   props = createProps(scene, campus.data);
   const groundText = createGroundText(scene, campus.data);
   createRoadMarkings(scene, campus.shown, { avoid: groundText.textSpots });
@@ -144,7 +148,7 @@ async function start() {
   } catch (err) {
     console.warn('Landmarks not loaded:', err.message);
   }
-  const blockers = [...props.colliders, ...gates.colliders, ...rooms.colliders];
+  const blockers = [...props.colliders, ...gates.colliders, ...rooms.colliders, ...mainBuilding.colliders];
   // Trees, bushes, flower beds (also sets campus.shown.vegetation for the maps)
   const plants = createVegetation(scene, campus.shown, { avoid: blockers, keepClear: jumpViews(landmarks?.jumps) });
   collision = createCollision(campus.data, {
@@ -257,6 +261,7 @@ function animate() {
     fullMap?.setPlayer(player.object.position, followCam.yaw);
   }
   props?.update(timer.getElapsed());
+  mainBuilding?.update(timer.getElapsed());
   renderer.render(scene, camera);
   if (landmarks && player) {
     landmarks.update(player.object.position);

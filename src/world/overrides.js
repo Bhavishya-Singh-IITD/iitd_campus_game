@@ -3,8 +3,19 @@
 // Keys are building IDs, as shown by the click-to-inspect card.
 
 // Building heights in meters.
+// TODO (owner to verify): both are read off the owner's photos, not measured.
 export const HEIGHT_OVERRIDES = {
-  'way/44408525': 20, // Main Building
+  'way/44408525': 36.6, // Main Building: 5 m ground floor + 9 floors of 3.4 m + 1 m parapet (facades.js)
+  'way/358757485': 11.5, // Admin Building = the low sandstone front block of Main Building
+};
+
+// Buildings drawn with realistic walls from the owner's photos (facades.js, mainBuilding.js).
+// 'slab': the tall Main Building with rows of windows between concrete fins.
+// 'stone': the low pink-beige sandstone block around its south half (OSM "Admin Building"),
+// with the institute's name on the face towards BT Lawn.
+export const FACADES = {
+  'way/44408525': 'slab',
+  'way/358757485': 'stone',
 };
 
 // Names shown in the game instead of the OSM name (buildings and grounds), by ID.
@@ -117,6 +128,14 @@ export const NEW_GROUNDS = [
       [544.2, 506.4], [548.3, 505.6], [581.4, 496.0], [563.3, 456.0],
     ],
   },
+];
+
+// Grounds kept free of trees (owner, 10 Dec: "is ground mein se saare ped hata do"),
+// so the Main Building is seen across open grass, like in the owner's photos.
+// Only trees: bushes and flower beds along the roads stay.
+export const NO_TREE_GROUNDS = [
+  'way/358701096', // BT Lawn
+  'way/1232285508', // lawn between BT Lawn's footpath and the Main Building's front block
 ];
 
 // New footpaths that OSM doesn't have. Same fields as campus.json roads.
@@ -687,6 +706,14 @@ export function applyOverrides(data) {
   data.roads = [...data.roads, ...NEW_ROADS.map((r) => ({ ...r, points: r.points.map((p) => [...p]) }))];
   applyMainRoad(data);
   data.stones = STONES;
+
+  // Facades: marked before the cuts below, so every piece keeps the facade kind and the
+  // building's whole outline (walls on it get the facade, walls cut inside it don't).
+  for (const b of data.buildings) {
+    if (!FACADES[b.id]) continue;
+    b.facade = FACADES[b.id];
+    b.outline = b.polygon.map((p) => [...p]);
+  }
 
   for (const p of PASSAGES) {
     const i = data.buildings.findIndex((b) => b.id === p.building);
