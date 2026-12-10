@@ -8,6 +8,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { applyOverrides, BRIDGES } from './overrides.js';
 import { insideCampus } from './boundary.js';
 import { buildFacades, insideRing, segDistance } from './facades.js';
+import { buildHostelShells } from './hostels.js';
 
 // ---------- Colours ----------
 const BUILDING_COLORS = {
@@ -322,10 +323,12 @@ export async function loadCampus(scene, url = `${import.meta.env.BASE_URL}data/c
     const h = hostMap.get(b.id);
     if (!h || b.height > h.height) hostMap.set(b.id, { ring: b.outline, height: b.height });
   }
-  const hosts = [...hostMap.values()];
+  // Hostels in the Jwalamukhi design (hostels.js): own walls and roofs
+  const hostelPieces = shown.buildings.filter((b) => b.hostel && !b.facade);
+  const hosts = [...hostMap.values(), ...hostelPieces.map((b) => ({ ring: b.polygon, height: b.height }))];
   let hidden = 0;
   for (const b of shown.buildings) {
-    if (b.facade) continue;
+    if (b.facade || b.hostel) continue;
     if (hiddenInside(b, hosts)) {
       hidden++;
       continue;
@@ -362,6 +365,12 @@ export async function loadCampus(scene, url = `${import.meta.env.BASE_URL}data/c
   }
   if (facadePieces.length) {
     for (const mesh of buildFacades(facadePieces).meshes) {
+      group.add(mesh);
+      buildingMeshes.push(mesh);
+    }
+  }
+  if (hostelPieces.length) {
+    for (const mesh of buildHostelShells(hostelPieces).meshes) {
       group.add(mesh);
       buildingMeshes.push(mesh);
     }

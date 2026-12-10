@@ -730,10 +730,15 @@
       "name": "Jwalamukhi",
       "landmark": "jwalamukhi-hostel",
       "group": "Hostels",
+      "position": {
+        "x": -808.95,
+        "z": -480.14
+      },
       "stand": {
-        "x": -881.9,
-        "z": -480.5
-      }
+        "x": -802.97,
+        "z": -463.17
+      },
+      "note": "In front of the entrance face (owner's photo), facing the name board."
     },
     {
       "name": "Kailash",

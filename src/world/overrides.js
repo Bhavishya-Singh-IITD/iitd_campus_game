@@ -3,6 +3,7 @@
 // Keys are building IDs, as shown by the click-to-inspect card.
 
 import { LEVEL, LIBRARY_ID, WALL, GATE, HALL, routeLayout, walkwayShapes } from './dograLayout.js';
+import { HOSTELS, HIGH_TOP, DRIVE, hostelPlan, drivePoints } from './hostelLayout.js';
 
 // Building heights in meters.
 // TODO (owner to verify): both are read off the owner's photos, not measured.
@@ -824,6 +825,17 @@ export function applyOverrides(data) {
     b.outline = b.polygon.map((p) => [...p]);
     if (b.holes) b.courts = b.holes.map((h) => h.map((p) => [...p])); // courtyard walls (lhc)
     if (FACADE_GLASS[b.id]) b.glassNear = FACADE_GLASS[b.id];
+  }
+
+  // Hostels in the design of the owner's Jwalamukhi photo (hostelLayout.js, hostels.js):
+  // their own walls and roofs, the hostel colour on the maps, a paved drive along the front.
+  for (const b of data.buildings) {
+    const h = HOSTELS[b.id];
+    if (!h) continue;
+    b.hostel = h;
+    b.kind = 'hostel';
+    b.height = HIGH_TOP;
+    data.roads.push({ id: `custom/hostel-drive-${h.key}`, name: null, type: 'service', width: DRIVE.width, points: drivePoints(hostelPlan(b.polygon, h)) });
   }
 
   for (const p of PASSAGES) {
