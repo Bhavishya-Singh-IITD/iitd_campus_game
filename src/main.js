@@ -60,8 +60,9 @@ const horizontalFov = () =>
   (2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect) * 180) / Math.PI;
 
 // Jump to a place from the list: nearest open spot, facing the place.
+// Returns true if the player was moved.
 function goTo(place) {
-  if (!player || !collision) return;
+  if (!player || !collision) return false;
   let spot;
   if (place.spawn) spot = spawnAtGate(campus.data, collision);
   else {
@@ -74,12 +75,35 @@ function goTo(place) {
   }
   if (!spot) {
     console.warn(`No open spot found near ${place.name}`);
-    return;
+    return false;
   }
   player.place(spot.x, spot.z, spot.yaw);
   followCam.setBehind(spot.yaw);
   if (place.lookUp) followCam.lookUp(); // e.g. the tall flag at Himadri Circle
   else followCam.setPitch(0.2); // a bit flatter than normal, so the building and its name fit
+  return true;
+}
+
+// A name clicked on the full map (see mapDraw.js drawLabels).
+// Places in the jump list go to the same spot as the list; other places to the nearest
+// open spot; a road name puts the player on that road, facing along it.
+function goToMapName(label) {
+  if (!player || !collision) return false;
+  const p = label.place;
+  if (!p) {
+    const spot = collision.findFreeSpot(label.x, label.z);
+    if (!spot) return false;
+    player.place(spot.x, spot.z, label.yaw);
+    followCam.setBehind(label.yaw);
+    followCam.setPitch(0.2);
+    return true;
+  }
+  const jump = (landmarks?.jumps || []).find(
+    (j) =>
+      !j.spawn &&
+      ((p.landmark && j.landmark === p.landmark.id) || (j.name === p.name && Math.hypot(j.x - p.x, j.z - p.z) < 80))
+  );
+  return goTo(jump || { name: p.name, x: p.x, z: p.z });
 }
 
 async function start() {
@@ -107,7 +131,7 @@ async function start() {
   }
   followCam.setBehind(player.object.rotation.y);
 
-  fullMap = createFullMap(campus.data, { horizontalFov: horizontalFov() });
+  fullMap = createFullMap(campus.data, { horizontalFov: horizontalFov(), onPick: goToMapName });
   minimap = createMinimap(campus.data, { horizontalFov: horizontalFov(), onClick: () => fullMap.open() });
   coords = createCoords(minimap.element);
   if (props.flag) {

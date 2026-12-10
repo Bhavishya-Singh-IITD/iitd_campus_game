@@ -37,7 +37,7 @@ The phase prompts are in `Phase/Phase0.txt` to `Phase/Phase7.txt`. CLAUDE.md doe
 - Rajdhani building, SCOOPS (3 shops merged into one), cycle stand at Cycle Repair Shop.
 - 40 m waving Tiranga at Himadri Circle.
 - Text painted on the ground: "MAIN ROAD", ground names and road names.
-- Jump list (top left) with "Hostels (15)" and "Gates (6)" groups.
+- Jump list (top left), see-through, with "Hostels (16)", "Gates (6)" and "Blocks (6)" groups first, then 31 single places (owner's list of main places plus the other landmarks, BT Lawn and Delhi 16).
 - Every name appears in 3D, on the minimap and on the full map.
 - Player coordinates shown under the minimap.
 - Full map shows the mouse position (top left).
@@ -47,8 +47,12 @@ The phase prompts are in `Phase/Phase0.txt` to `Phase/Phase7.txt`. CLAUDE.md doe
 - Walk-through passage from Block 2 to Block 6.
 - 6 gates with openings in the wall.
 - CCD room off the Wind Tunnel's left passage.
-- Lane from the right passage through Main Building (and the Admin Building outline) to the south, with a side lane towards BT Lawn and a CSC computer room.
-- Kalyana Mandapam building.
+- Lane from the right passage through Main Building (and the Admin Building outline) to the south, with a side lane towards BT Lawn and a CSC computer room. The BT Lawn lane comes out 15% along the outside wall from its left (south) end as seen from BT Lawn (owner's choice, 10 Dec).
+- Kalyana Mandapam: first a building, now an open grass ground filling the road triangle (owner's request).
+- Full map: click any name (place or road) to go there; the name under the mouse gets an orange box.
+- Space: a small jump (0.7 m, plays the model's Jump pose).
+- Landmark info card switched off for now (`SHOW_INFO_CARD = false` in `landmarks.js`); the owner will turn it back on at the end.
+- Renamed: "Rakesh Cafeteria" → "Delhi 16"; way/1088204566 → "Staff Canteen/Naivedyam".
 
 ---
 
@@ -67,7 +71,7 @@ npm run fetch-osm  # re-downloads OSM data into public/data/campus.json
 
 **Controls:**
 - Click: look around with the mouse (pointer lock). Esc: free the mouse.
-- WASD: move. Shift: run.
+- WASD: move. Shift: run. Space: jump.
 - Scroll: camera zoom. `[` and `]`: speed.
 - M: full map (Esc, M or × closes it).
 - Option+click a building: building info.
@@ -134,15 +138,15 @@ That copy ran on port 5182, and headless Chrome (`--remote-debugging-port=9333`)
 
 **game/**
 - `places.js`: one list of every named thing, used by the 3D labels, the minimap and the full map. It covers landmarks, named buildings (pieces of one building merge into one place), grounds, roundabouts, rooms, stones and pois. It also groups named roads and exports geometry helpers (`pointInPolygon`, `centreOf`).
-- `landmarks.js`: CSS2D floating labels. Landmarks show within 150 m, others within 100 m, fading with distance; labels come down in front of a building when you are close, except gate labels. Shows the info card within 15 m of a landmark (hides at 18 m). Also builds the jump list from `quickTravel`.
+- `landmarks.js`: CSS2D floating labels. Landmarks show within 150 m, others within 100 m, fading with distance; labels come down in front of a building when you are close, except gate labels. The info card (within 15 m of a landmark, hides at 18 m) is switched off by `SHOW_INFO_CARD`. Also builds the jump list from `quickTravel`.
 - `missions.js`: **empty** (Phase 4).
 
 **ui/**
 - `mapDraw.js`: shared map drawing (campus picture, rooms, stones, gates, boundary, labels with overlap skipping, tiranga marker, player cone, north arrow). Holds the map colours.
 - `minimap.js`: 200 px map in the top right, north always up, 260 m across; click to open the full map.
-- `fullmap.js`: full campus map with scroll zoom, drag, "Show me" and the mouse coordinates.
+- `fullmap.js`: full campus map with scroll zoom, drag, "Show me" and the mouse coordinates. Clicking a name calls `onPick` (main.js `goToMapName`): places in the jump list go to the list's stand, other places to the nearest open spot, roads onto the road facing along it.
 - `coords.js`: "(x, y, z)" box under the minimap, plus `formatPosition`.
-- `menu.js`: the "Jump to" list (top left) with collapsible groups (open state saved in localStorage).
+- `menu.js`: the "Jump to" list (top left) with collapsible groups (open state saved in localStorage). Order follows `quickTravel`; a group sits where its first member is.
 - `hud.js`: controls hint bar (bottom) and the speed slider (bottom right, saved in localStorage).
 - `style.css`: **empty** (Phase 4).
 
@@ -156,7 +160,7 @@ That copy ran on port 5182, and headless Chrome (`--remote-debugging-port=9333`)
 - Centre (origin): lat 28.5450, lon 77.1926. x = east metres, z = south metres.
 - Campus boundary: the OSM area `amenity=university` named "Indian Institute of Technology Delhi".
 - Height rule: the `height` tag, else `building:levels × 3.5 m`, else 10 m.
-- Overrides: Main Building = 20 m, Kalyana Mandapam = 9 m, Rajdhani = 5 m.
+- Overrides: Main Building = 20 m, Rajdhani = 5 m.
 - Attribution: "Map data © OpenStreetMap contributors" (ODbL).
 
 ### Colours
@@ -213,10 +217,10 @@ There is no `building-overrides.json`. All manual changes are in **`src/world/ov
 - `REMOVED_BUILDINGS`: the Nescafe kiosk and the old OSM "Cafe Coffee Day" box inside Main Building.
 - `MERGED_BUILDINGS`: SCOOPS.
 - `MOVED_BUILDINGS`: the 5 Himadri pieces, offset (19.12, 27.12), coloured as hostel.
-- `NEW_GROUNDS`: Mac Lawn. `NEW_ROADS`: Blocks passage footpath, JNU gate road extension.
+- `NEW_GROUNDS`: Mac Lawn, Kalyana Mandapam. `NEW_ROADS`: Blocks passage footpath, JNU gate road extension.
 - `STONES`: 4 rocks, each with centre, size, angle and seed.
 - `CYCLE_STANDS`: way/1097553100.
-- `NEW_BUILDINGS`: centre, size, angle, height. Currently Rajdhani and Kalyana Mandapam.
+- `NEW_BUILDINGS`: centre, size, angle, height. Currently Rajdhani only.
 - `GATES`: owner's numbers and names, centre on the boundary, opening width.
 - `INTERIORS`:
   - Voids (rectangles in the Wind Tunnel's frame) cut out of Main Building and the Admin Building.
@@ -246,7 +250,7 @@ These are the owner's numbering, which differs from OSM's `ref` numbers.
 - The player still cannot leave the campus through a gate.
 
 ### Landmarks
-`landmarks.json` holds 38 landmarks. Every `info` is "TODO: verify"; the owner fills in real facts.
+`landmarks.json` holds 39 landmarks (Sahyadri Hostel added 10 Dec). Every `info` is "TODO: verify"; the owner fills in real facts.
 
 **Matched from OSM** (Phase 3 list plus hostels):
 - Main Building, Academic Complex East and West, Lecture Hall Complex (LHC), Dogra Hall, Central Library, Student Activity Centre (SAC).
@@ -265,7 +269,7 @@ These are the owner's numbering, which differs from OSM's `ref` numbers.
 - SBI.
 - Kailash Hostel (OSM point only; its building has no name; it is relation/5251101 per the owner).
 
-**Rooms and places that are not landmarks** but appear on the maps and in 3D: CCD (`custom/ccd`), CSC (`custom/csc`), Stones, Mac Lawn, Kalyana Mandapam, Sahyadri Hostel.
+**Rooms and places that are not landmarks** but appear on the maps and in 3D: CCD (`custom/ccd`), CSC (`custom/csc`), Stones, Mac Lawn, Kalyana Mandapam (ground), Blocks 1–6, SCOOPS, BT Lawn, Delhi 16. Several are in the jump list by position.
 
 ### Missions
 Planned in Phase 4, **not built**:
@@ -295,7 +299,6 @@ Missions should be a small array in `src/game/missions.js` built on trigger circ
 - **Admin Building:** a solid 10 m box around Main Building's south half (OSM data). Only the lanes are cut through it.
 - **Missing buildings in the west strip:** the fetch box's west edge (x ≈ -1134 m) is inside the boundary, which reaches x ≈ -1370 m. Buildings fully in that strip are not fetched (`scripts/fetch-osm.mjs`). Not checked.
 - **Guesses the owner should confirm:**
-  - Kalyana Mandapam size and height (30 × 20 m, 9 m).
   - "Mac Lawn" spelling (the sketch said "Mach Lawn").
   - Gate sizes and looks are a game choice, not measured.
 - **Gate leaves on narrow roads:** they block the road edges, but the road centre stays open (`src/world/gates.js`).
@@ -311,11 +314,9 @@ Missions should be a small array in `src/game/missions.js` built on trigger circ
 **Waiting on the owner:**
 - LSC: no OSM feature has that name. The owner needs to Option+click it and send the ID.
 - Jwalamukhi hostel: its building has no name in OSM. Closest unnamed building is way/358870960; not assumed.
-- Names in `Phase/rough.txt` that are **not in the code yet**:
-  - way/1088204566 = "Staff Canteen/Naivedyam"
-  - way/1097550738 = "Delhi 16"
 - Feedback on the flag camera (camera looks up on the "Himadri Circle (Flag)" jump).
-- Mac Lawn spelling and Kalyana Mandapam size.
+- Mac Lawn spelling.
+- "Library" in the owner's jump list request was taken as Central Library (already in the list).
 - Real facts for every landmark's info lines.
 
 **Not built** (phase work): everything in Phase 4 except the maps, and all of Phases 5, 6 and 7 (see section 7).

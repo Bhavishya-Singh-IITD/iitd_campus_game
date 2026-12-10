@@ -1,6 +1,8 @@
 // Jump list (top left): click a place name to go there straight away.
 // Places with a `group` (e.g. Hostels) sit in a sub-list that opens and closes;
 // its open/closed state is remembered. A long list scrolls.
+// Order is the order in landmarks.json; a group sits where its first place is.
+// The box is see-through so the game shows behind it.
 
 const STORAGE_KEY = 'iitd-campus-game.open-groups';
 
@@ -17,8 +19,8 @@ export function createQuickTravel(places, onGo) {
   const box = document.createElement('div');
   box.style.cssText =
     'position:fixed;top:12px;left:12px;width:190px;padding:10px;border-radius:10px;' +
-    'background:rgba(20,24,32,0.88);backdrop-filter:blur(6px);color:#fff;font:13px/1.4 system-ui,sans-serif;' +
-    'box-shadow:0 4px 16px rgba(0,0,0,0.3);user-select:none;z-index:10;' +
+    'background:rgba(20,24,32,0.4);color:#fff;font:13px/1.4 system-ui,sans-serif;' +
+    'text-shadow:0 1px 2px rgba(0,0,0,0.7);user-select:none;z-index:10;' +
     'max-height:calc(100vh - 260px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,0.3) transparent;';
 
   const title = document.createElement('div');
@@ -42,11 +44,8 @@ export function createQuickTravel(places, onGo) {
     return btn;
   };
 
-  // Places without a group first, then each group as a sub-list.
-  for (const place of places.filter((p) => !p.group)) box.append(button(place));
-
-  const groups = [...new Set(places.filter((p) => p.group).map((p) => p.group))];
-  for (const name of groups) {
+  // Each group as a sub-list, placed where its first member is in the list.
+  const addGroup = (name) => {
     const members = places.filter((p) => p.group === name);
     const head = document.createElement('button');
     head.type = 'button';
@@ -76,6 +75,15 @@ export function createQuickTravel(places, onGo) {
     });
     render();
     box.append(head, list);
+  };
+
+  const groupsDone = new Set();
+  for (const place of places) {
+    if (!place.group) box.append(button(place));
+    else if (!groupsDone.has(place.group)) {
+      groupsDone.add(place.group);
+      addGroup(place.group);
+    }
   }
 
   document.body.appendChild(box);

@@ -16,12 +16,14 @@ export const NAME_OVERRIDES = {
   'way/358705664': 'Cricket Ground', // OSM pitch, sport=cricket, no name
   'way/358705665': 'Football Ground', // OSM pitch, sport=soccer, no name
   'way/351814372': 'Sahyadri Hostel', // owner: "yeh Sahyadri Hostel hai" (OSM: no name)
+  'way/1088204566': 'Staff Canteen/Naivedyam', // owner's note (Phase/rough.txt); OSM: no name
 };
 
 // Names replaced wherever they appear (buildings, grounds, places).
 export const RENAMES = {
   'State Bank of India': 'SBI',
   'Cafe Coffee Day': 'CCD', // owner: call it CCD everywhere
+  'Rakesh Cafeteria': 'Delhi 16', // owner: way/1097550738 (and its OSM point) is Delhi 16
 };
 
 // Road names shown on the maps / painted on roads instead of the OSM name.
@@ -71,6 +73,17 @@ export const NEW_GROUNDS = [
     name: 'Mac Lawn', // TODO: owner to confirm spelling (sketch said "Mach Lawn")
     type: 'grass',
     polygon: [[21.97, -56.98], [31.2, -60.8], [23.6, -79.1], [14.37, -75.25]],
+  },
+  {
+    // Owner: an open ground here instead of a building. Fills the triangle between
+    // East Avenue, West Avenue and the road joining them, 4 m in from each road's centre line.
+    id: 'custom/kalyana-mandapam',
+    name: 'Kalyana Mandapam',
+    type: 'grass',
+    polygon: [
+      [549.3, 426.6], [532.0, 470.7], [519.7, 497.9], [537.1, 505.2], [540.4, 506.2],
+      [544.2, 506.4], [548.3, 505.6], [581.4, 496.0], [563.3, 456.0],
+    ],
   },
 ];
 
@@ -126,17 +139,7 @@ export const NEW_BUILDINGS = [
     angle: 26.7,
     height: 5,
   },
-  {
-    // Owner's pick (full-map point 550.3, 482.1): the open triangle between East Avenue,
-    // West Avenue and the road joining them. Size and height are a game choice.
-    id: 'custom/kalyana-mandapam',
-    name: 'Kalyana Mandapam',
-    tags: { building: 'yes' },
-    center: [550.3, 482.1],
-    size: [30, 20],
-    angle: 0,
-    height: 9,
-  },
+  // Kalyana Mandapam used to be a building here; it is now a ground (NEW_GROUNDS).
 ];
 
 // Campus gates, with the owner's numbers and names. center [x, z] = where the road
@@ -172,8 +175,10 @@ export const INTERIORS = [
       { a: [16.5, 19], s: [5.9, 6.9], height: 2.8, door: true },
       // Narrow lane from the right passage, straight on through the south end (towards LHC)
       { a: [13.5, 16.5], s: [-75, -5.9], height: 4 },
-      // Lane on its left, out through the east side, opening towards BT Lawn
-      { a: [-30, 13.6], s: [-14.5, -11.5], height: 4 },
+      // Lane on its left, out through the east side, opening towards BT Lawn. Owner: it
+      // comes out 15% along the outside wall (Admin Building's east face, s -69.5 .. -9.6)
+      // from its left end as seen from BT Lawn (the south end): centre s = -60.5.
+      { a: [-30, 13.6], s: [-62, -59], height: 4 },
       // CSC: computer room a little further on, on the right of the lane
       { a: [17.3, 23.4], s: [-34, -18], height: 3.6, room: { id: 'custom/csc', name: 'CSC', type: 'computers' } },
       { a: [16.4, 17.4], s: [-23.5, -21], height: 2.8, door: true },
@@ -181,7 +186,7 @@ export const INTERIORS = [
     // Footpaths along the lanes ([a, s] points), so the maps show them too
     paths: [
       [[15, -3.5], [15, -66]], // meets the OSM footpath that goes on south (way/1097564980)
-      [[15, -13], [-24, -13]],
+      [[15, -60.5], [-24, -60.5]],
     ],
   },
 ];

@@ -1,6 +1,6 @@
 // Third-person player: loads public/models/character.glb (Idle / Walk / Run
 // animations), falls back to a capsule if the model is missing, and moves with
-// WASD relative to the camera. Shift = run.
+// WASD relative to the camera. Shift = run. Space = a small jump.
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -11,13 +11,23 @@ const ACCELERATION = 12; // how quickly speed changes (higher = snappier)
 const TURN_RATE = 10; // how quickly the character turns to face movement
 const MODEL_HEIGHT = 1.75; // m, model is scaled to this height
 const FADE_TIME = 0.25; // s, animation cross-fade
+const JUMP_HEIGHT = 0.7; // m, a small hop
+const GRAVITY = 20; // m/s², a bit more than real so the hop feels snappy
+const JUMP_SPEED = Math.sqrt(2 * GRAVITY * JUMP_HEIGHT); // m/s upwards at take-off
+const AIR_TIME = (2 * JUMP_SPEED) / GRAVITY; // s, take-off to landing (~0.5 s)
+const JUMP_FADE = 0.08; // s, quicker cross-fade in and out of the jump pose
 
 // ---------- Keyboard ----------
 function createKeyboard() {
   const down = new Set();
+  let jumpPressedAt = -Infinity; // time Space last went down (ms)
   window.addEventListener('keydown', (e) => {
     if (e.target instanceof HTMLInputElement) return; // typing in a HUD box, not moving
     down.add(e.code);
+    if (e.code === 'Space') {
+      e.preventDefault(); // don't "click" a focused button or scroll the page
+      if (!e.repeat) jumpPressedAt = performance.now();
+    }
   });
   window.addEventListener('keyup', (e) => down.delete(e.code));
   window.addEventListener('blur', () => down.clear());
@@ -28,6 +38,12 @@ function createKeyboard() {
     left: () => any('KeyA', 'ArrowLeft'),
     right: () => any('KeyD', 'ArrowRight'),
     run: () => any('ShiftLeft', 'ShiftRight'),
+    // True once per Space press (a press older than 0.25 s, e.g. made while the map was open, is dropped).
+    takeJump: () => {
+      const fresh = performance.now() - jumpPressedAt < 250;
+      jumpPressedAt = -Infinity;
+      return fresh;
+    },
   };
 }
 
@@ -75,9 +91,14 @@ async function loadCharacter(root) {
     idle: findClip(clips, [/^idle$/i, /idle/i]),
     walk: findClip(clips, [/^walk(ing)?$/i, /^(?!.*jump).*walk/i]),
     run: findClip(clips, [/^run(ning)?$/i, /^(?!.*jump).*run/i]),
+    jump: findClip(clips, [/^jump$/i, /jump/i]),
   };
   const actions = {};
   for (const [name, clip] of Object.entries(pick)) if (clip) actions[name] = mixer.clipAction(clip);
+  if (actions.jump) {
+    actions.jump.setLoop(THREE.LoopOnce, 1); // play once and hold the last pose until landing
+    actions.jump.clampWhenFinished = true;
+  }
   console.log('Character loaded. Animations:', clips.map((c) => c.name).join(', '));
   return { mixer, actions };
 }
@@ -98,11 +119,11 @@ export async function createPlayer(scene) {
   }
 
   let current = null;
-  function play(name) {
+  function play(name, fade = FADE_TIME) {
     const next = actions[name] || (name === 'run' ? actions.walk : null) || actions.idle;
     if (!next || next === current) return;
-    next.reset().setEffectiveWeight(1).fadeIn(FADE_TIME).play();
-    if (current) current.fadeOut(FADE_TIME);
+    next.reset().setEffectiveWeight(1).fadeIn(fade).play();
+    if (current) current.fadeOut(fade);
     current = next;
   }
   play('idle');
@@ -111,6 +132,8 @@ export async function createPlayer(scene) {
   const velocity = new THREE.Vector2(); // x, z in m/s
   let facing = 0; // yaw; 0 = facing +z
   let speedMultiplier = 1; // set from the HUD speed slider (1 = normal)
+  let verticalSpeed = 0; // m/s, + = up
+  let airborne = false;
 
   function update(dt, cameraYaw, collision) {
     // Direction from keys, relative to where the camera looks.
@@ -139,6 +162,29 @@ export async function createPlayer(scene) {
     root.position.z = after.z;
     const actualSpeed = dt > 0 ? Math.hypot(after.x - before.x, after.z - before.z) / dt : 0;
 
+    // Jump: straight up and back down (moving keeps working in the air).
+    const jumped = keys.takeJump();
+    if (jumped && !airborne) {
+      airborne = true;
+      verticalSpeed = JUMP_SPEED;
+      if (actions.jump) {
+        // Stretch the jump pose over the time in the air (mixer.timeScale follows the speed slider).
+        actions.jump.timeScale = actions.jump.getClip().duration / AIR_TIME / (mixer.timeScale || 1);
+        play('jump', JUMP_FADE);
+      }
+    }
+    let landed = false;
+    if (airborne) {
+      verticalSpeed -= GRAVITY * dt;
+      root.position.y += verticalSpeed * dt;
+      if (root.position.y <= 0) {
+        root.position.y = 0;
+        verticalSpeed = 0;
+        airborne = false;
+        landed = true;
+      }
+    }
+
     // Turn smoothly toward the movement direction.
     if (moving) {
       const target = Math.atan2(dx, dz);
@@ -149,8 +195,11 @@ export async function createPlayer(scene) {
     }
 
     // Animation
-    if (!moving || actualSpeed < 0.3) play('idle');
-    else play(running ? 'run' : 'walk');
+    const fade = landed ? JUMP_FADE : FADE_TIME;
+    if (airborne && actions.jump) {
+      // keep the jump pose
+    } else if (!moving || actualSpeed < 0.3) play('idle', fade);
+    else play(running ? 'run' : 'walk', fade);
     if (mixer) mixer.update(dt);
   }
 
@@ -159,6 +208,8 @@ export async function createPlayer(scene) {
     facing = yaw;
     root.rotation.y = yaw;
     velocity.set(0, 0);
+    verticalSpeed = 0;
+    airborne = false;
   }
 
   // Faster player = faster legs too (capped so the animation doesn't blur).

@@ -4,7 +4,8 @@
 //   their names are painted on the grass (world/groundText.js).
 //   Landmark labels show within 150 m, other labels within 100 m, fading with distance.
 // - an info card (bottom left) when the player is within 15 m of a landmark
-//   (measured to the building's walls, so big buildings work too)
+//   (measured to the building's walls, so big buildings work too).
+//   Switched off for now (SHOW_INFO_CARD); the code stays, set it to true to bring it back.
 // Also reads the jump list from landmarks.json.
 
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
@@ -17,6 +18,7 @@ const OTHER_FULL = 40;
 const CARD_RANGE = 15; // m, card shows within this
 const CARD_KEEP = 18; // m, card stays until you're this far (stops flicker at the edge)
 const LABEL_LIFT = 4; // m above the roof (or the ground for points)
+const SHOW_INFO_CARD = false; // owner: info card off for now, to be switched back on later
 
 export const CATEGORY_COLORS = {
   gate: '#f5b942',
@@ -158,7 +160,7 @@ export async function createLandmarks(scene, campusData) {
         if (it.lower) it.obj.position.y = Math.min(it.top, Math.max(3, 4 + 0.17 * d));
       }
       // Card: only landmarks that could be close (cheap skip for far ones).
-      if (it.card && d < LANDMARK_RANGE + 300) {
+      if (SHOW_INFO_CARD && it.card && d < LANDMARK_RANGE + 300) {
         const wd = distanceTo(it, x, z);
         if (wd < nearestDist) {
           nearestDist = wd;
@@ -196,6 +198,7 @@ export async function createLandmarks(scene, campusData) {
       }
       return {
         name: q.name,
+        landmark: q.landmark || null,
         x: position.x,
         z: position.z,
         stand: q.stand || null,

@@ -587,6 +587,23 @@
       "note": "OSM point node/3637466928 (tourism=hostel); its building has no name in OSM."
     },
     {
+      "id": "sahyadri-hostel",
+      "name": "Sahyadri Hostel",
+      "category": "hostel",
+      "osm": [
+        "way/351814372"
+      ],
+      "position": {
+        "x": 520.4,
+        "z": 3.1
+      },
+      "info": [
+        "TODO: verify",
+        "TODO: verify"
+      ],
+      "note": "Named by the owner; OSM has no name for this building."
+    },
+    {
       "id": "nalanda",
       "name": "Nalanda",
       "category": "hostel",
@@ -644,99 +661,6 @@
       "name": "Gate 1 (Main Gate)",
       "landmark": "gate-1",
       "spawn": true
-    },
-    {
-      "name": "LHC",
-      "landmark": "lecture-hall-complex",
-      "stand": {
-        "x": 151.6,
-        "z": 209.7
-      }
-    },
-    {
-      "name": "SAC Circle",
-      "position": {
-        "x": -730.8,
-        "z": -195.7
-      },
-      "stand": {
-        "x": -730.8,
-        "z": -173.7
-      },
-      "note": "Centre of OSM roundabout \"SAC Circle\"; stand south of it, facing north (Zanskar on the right)."
-    },
-    {
-      "name": "Central Library",
-      "landmark": "central-library",
-      "stand": {
-        "x": -93.3,
-        "z": 85
-      }
-    },
-    {
-      "name": "Jwala Circle",
-      "position": {
-        "x": -788.9,
-        "z": -451.6
-      },
-      "stand": {
-        "x": -803.9,
-        "z": -456.6
-      },
-      "note": "OSM roundabout \"S.S. Bhattnagar Circle\", next to Kumaon and Jwalamukhi."
-    },
-    {
-      "name": "Himadri Circle (Flag)",
-      "position": {
-        "x": 180.6,
-        "z": 18.2
-      },
-      "stand": {
-        "x": 130.6,
-        "z": 18.2
-      },
-      "note": "Centre of OSM \"Himadri Circle\"; stand 50 m away so the 40 m flag fits in view (look up with the mouse).",
-      "lookUp": true
-    },
-    {
-      "name": "Rajdhani",
-      "landmark": "rajdhani",
-      "stand": {
-        "x": -564.2,
-        "z": -147.4
-      }
-    },
-    {
-      "name": "Cycle Repair Shop",
-      "landmark": "cycle-repair-shop",
-      "stand": {
-        "x": -551.5,
-        "z": -176.8
-      }
-    },
-    {
-      "name": "IITD Hospital",
-      "landmark": "iitd-hospital",
-      "stand": {
-        "x": -437.8,
-        "z": -64
-      }
-    },
-    {
-      "name": "Bharti",
-      "landmark": "bharti-school",
-      "stand": {
-        "x": -205,
-        "z": -46.6
-      }
-    },
-    {
-      "name": "SBI",
-      "landmark": "sbi",
-      "stand": {
-        "x": 49.8,
-        "z": 126.1
-      }
     },
     {
       "name": "Aravali",
@@ -817,6 +741,15 @@
       "stand": {
         "x": -942.2,
         "z": -202.5
+      }
+    },
+    {
+      "name": "Sahyadri",
+      "landmark": "sahyadri-hostel",
+      "group": "Hostels",
+      "stand": {
+        "x": 513.7,
+        "z": 28.2
       }
     },
     {
@@ -926,6 +859,319 @@
         "z": -526.7
       },
       "group": "Gates"
+    },
+    {
+      "name": "Block 1",
+      "position": {
+        "x": 108.7,
+        "z": -90.4
+      },
+      "stand": {
+        "x": 123.0,
+        "z": -54.5
+      },
+      "group": "Blocks"
+    },
+    {
+      "name": "Block 2",
+      "position": {
+        "x": -105.9,
+        "z": -52.0
+      },
+      "stand": {
+        "x": -96.4,
+        "z": -29.5
+      },
+      "group": "Blocks",
+      "note": "OSM has two buildings named Block 2, one on each side of Main Building (one row). This is the west one, where the Blocks passage starts."
+    },
+    {
+      "name": "Block 3",
+      "position": {
+        "x": -38.7,
+        "z": -123.2
+      },
+      "stand": {
+        "x": -48.0,
+        "z": -147.5
+      },
+      "group": "Blocks"
+    },
+    {
+      "name": "Block 4",
+      "position": {
+        "x": -98.8,
+        "z": -153.0
+      },
+      "stand": {
+        "x": -91.1,
+        "z": -132.7
+      },
+      "group": "Blocks"
+    },
+    {
+      "name": "Block 5",
+      "position": {
+        "x": -134.5,
+        "z": -187.3
+      },
+      "stand": {
+        "x": -126.2,
+        "z": -165.9
+      },
+      "group": "Blocks"
+    },
+    {
+      "name": "Block 6",
+      "position": {
+        "x": -172.0,
+        "z": -219.4
+      },
+      "stand": {
+        "x": -163.4,
+        "z": -198.2
+      },
+      "group": "Blocks"
+    },
+    {
+      "name": "LHC",
+      "landmark": "lecture-hall-complex",
+      "stand": {
+        "x": 151.6,
+        "z": 209.7
+      }
+    },
+    {
+      "name": "SAC Circle",
+      "position": {
+        "x": -730.8,
+        "z": -195.7
+      },
+      "stand": {
+        "x": -730.8,
+        "z": -173.7
+      },
+      "note": "Centre of OSM roundabout \"SAC Circle\"; stand south of it, facing north (Zanskar on the right)."
+    },
+    {
+      "name": "Jwala Circle",
+      "position": {
+        "x": -788.9,
+        "z": -451.6
+      },
+      "stand": {
+        "x": -803.9,
+        "z": -456.6
+      },
+      "note": "OSM roundabout \"S.S. Bhattnagar Circle\", next to Kumaon and Jwalamukhi."
+    },
+    {
+      "name": "Central Library",
+      "landmark": "central-library",
+      "stand": {
+        "x": -93.3,
+        "z": 85
+      }
+    },
+    {
+      "name": "Himadri Circle (Flag)",
+      "position": {
+        "x": 180.6,
+        "z": 18.2
+      },
+      "stand": {
+        "x": 130.6,
+        "z": 18.2
+      },
+      "note": "Centre of OSM \"Himadri Circle\"; stand 50 m away so the 40 m flag fits in view (look up with the mouse).",
+      "lookUp": true
+    },
+    {
+      "name": "Rajdhani",
+      "landmark": "rajdhani",
+      "stand": {
+        "x": -564.2,
+        "z": -147.4
+      }
+    },
+    {
+      "name": "Cycle Repair Shop",
+      "landmark": "cycle-repair-shop",
+      "stand": {
+        "x": -551.5,
+        "z": -176.8
+      }
+    },
+    {
+      "name": "IITD Hospital",
+      "landmark": "iitd-hospital",
+      "stand": {
+        "x": -437.8,
+        "z": -64
+      }
+    },
+    {
+      "name": "Bharti",
+      "landmark": "bharti-school",
+      "stand": {
+        "x": -205,
+        "z": -46.6
+      }
+    },
+    {
+      "name": "SBI",
+      "landmark": "sbi",
+      "stand": {
+        "x": 49.8,
+        "z": 126.1
+      }
+    },
+    {
+      "name": "Stones",
+      "position": {
+        "x": 13.4,
+        "z": -51.4
+      },
+      "stand": {
+        "x": 13.4,
+        "z": -41.4
+      }
+    },
+    {
+      "name": "Mac Lawn",
+      "position": {
+        "x": 22.8,
+        "z": -68.0
+      },
+      "stand": {
+        "x": 13.6,
+        "z": -64.2
+      }
+    },
+    {
+      "name": "CSC",
+      "position": {
+        "x": -22.3,
+        "z": -0.5
+      },
+      "stand": {
+        "x": -21.81,
+        "z": -4.65
+      },
+      "note": "Inside the room, just in from its door."
+    },
+    {
+      "name": "CCD",
+      "position": {
+        "x": -33.6,
+        "z": -35.0
+      },
+      "stand": {
+        "x": -32.01,
+        "z": -33.35
+      },
+      "note": "Inside the room, just in from its door."
+    },
+    {
+      "name": "SCOOPS",
+      "position": {
+        "x": -80.0,
+        "z": -47.5
+      },
+      "stand": {
+        "x": -75.3,
+        "z": -33.7
+      }
+    },
+    {
+      "name": "Dogra Hall",
+      "landmark": "dogra-hall",
+      "stand": {
+        "x": -79.9,
+        "z": 37.0
+      }
+    },
+    {
+      "name": "Kalyana Mandapam",
+      "position": {
+        "x": 550.2,
+        "z": 476.9
+      },
+      "stand": {
+        "x": 535.1,
+        "z": 446.5
+      }
+    },
+    {
+      "name": "Main Building",
+      "landmark": "main-building",
+      "stand": {
+        "x": -64.3,
+        "z": -26.7
+      }
+    },
+    {
+      "name": "Wind Tunnel",
+      "landmark": "wind-tunnel",
+      "stand": {
+        "x": -49.91,
+        "z": -17.78
+      },
+      "note": "West side, in line with the tunnel, between its two openings."
+    },
+    {
+      "name": "Academic Complex East",
+      "landmark": "academic-complex-east",
+      "stand": {
+        "x": 270.5,
+        "z": 97.6
+      }
+    },
+    {
+      "name": "Academic Complex West",
+      "landmark": "academic-complex-west",
+      "stand": {
+        "x": -71.9,
+        "z": 324.2
+      }
+    },
+    {
+      "name": "Athletic Ground",
+      "landmark": "athletic-ground",
+      "stand": {
+        "x": -223.7,
+        "z": 62.0
+      }
+    },
+    {
+      "name": "Mittal Sports Complex",
+      "landmark": "mittal-sports-complex",
+      "stand": {
+        "x": -327.1,
+        "z": 110.0
+      }
+    },
+    {
+      "name": "BT Lawn",
+      "position": {
+        "x": 96.3,
+        "z": -18.5
+      },
+      "stand": {
+        "x": 113.2,
+        "z": 24.9
+      }
+    },
+    {
+      "name": "Delhi 16",
+      "position": {
+        "x": -810.0,
+        "z": -360.2
+      },
+      "stand": {
+        "x": -821.2,
+        "z": -376.8
+      }
     }
   ]
 }

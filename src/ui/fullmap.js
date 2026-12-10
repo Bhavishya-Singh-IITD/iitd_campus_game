@@ -1,6 +1,7 @@
 // Full campus map: opens over the game (click the minimap or press M).
 // Scroll = zoom, drag = move around. Esc, M or the × button closes it.
 // Shows every place and road name, the tiranga and where you are.
+// Click a name to go there: onPick(target) moves the player and returns true, then the map closes.
 
 import { MAP_COLORS, drawCampus, drawLabels, drawFlag, drawPlayer, drawNorth } from './mapDraw.js';
 import { formatPosition } from './coords.js';
@@ -8,7 +9,7 @@ import { formatPosition } from './coords.js';
 const PAD = 40; // px around the campus when the map first opens
 const MAX_SCALE = 8; // px per metre, most zoomed in
 
-export function createFullMap(data, { horizontalFov = 75 } = {}) {
+export function createFullMap(data, { horizontalFov = 75, onPick = null } = {}) {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   let places = [];
   let roads = [];
@@ -16,6 +17,8 @@ export function createFullMap(data, { horizontalFov = 75 } = {}) {
   let player = { x: 0, z: 0, yaw: 0 };
   let coneHalf = ((horizontalFov / 2) * Math.PI) / 180;
   let isOpen = false;
+  let labels = []; // names drawn last time (screen rects), for clicking
+  let hoverName = null;
 
   // View: (cx, cz) = world point at the canvas centre, scale = px per metre.
   const view = { cx: 0, cz: 0, scale: 1, fit: 1, ready: false };
@@ -42,7 +45,7 @@ export function createFullMap(data, { horizontalFov = 75 } = {}) {
     'position:absolute;top:48px;left:14px;padding:4px 9px;border-radius:8px;background:rgba(20,24,32,0.8);' +
     'color:#fff;font:13px/1.4 ui-monospace,Menlo,monospace;pointer-events:none;display:none;';
   const hint = document.createElement('div');
-  hint.textContent = 'Scroll: zoom · Drag: move · M / Esc: close';
+  hint.textContent = 'Click a name: go there · Scroll: zoom · Drag: move · M / Esc: close';
   hint.style.cssText =
     'position:absolute;bottom:12px;left:14px;padding:4px 9px;border-radius:8px;background:rgba(20,24,32,0.8);' +
     'color:#ddd;font:12px system-ui,sans-serif;pointer-events:none;';
@@ -59,7 +62,19 @@ export function createFullMap(data, { horizontalFov = 75 } = {}) {
   meBtn.style.cssText =
     'position:absolute;top:10px;right:54px;height:34px;padding:0 12px;border:none;border-radius:17px;cursor:pointer;' +
     'background:rgba(20,24,32,0.85);color:#fff;font:600 13px system-ui,sans-serif;';
-  panel.append(canvas, title, cursorPos, hint, close, meBtn);
+  // Short message, e.g. when there is no open spot near a clicked name.
+  const notice = document.createElement('div');
+  notice.style.cssText =
+    'position:absolute;bottom:12px;left:50%;transform:translateX(-50%);padding:6px 12px;border-radius:8px;' +
+    'background:rgba(20,24,32,0.9);color:#fff;font:600 13px system-ui,sans-serif;pointer-events:none;display:none;';
+  let noticeTimer = 0;
+  function showNotice(text) {
+    notice.textContent = text;
+    notice.style.display = 'block';
+    clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(() => (notice.style.display = 'none'), 2500);
+  }
+  panel.append(canvas, title, cursorPos, hint, notice, close, meBtn);
   backdrop.append(panel);
   document.body.appendChild(backdrop);
   const g = canvas.getContext('2d');
@@ -122,8 +137,31 @@ export function createFullMap(data, { horizontalFov = 75 } = {}) {
       const [fx, fy] = project(flag.x, flag.z);
       reserved.push(drawFlag(g, fx, fy, 1.1));
     }
-    drawLabels(g, { places, roads, project, width: w, height: h, reserved });
+    labels = drawLabels(g, { places, roads, project, width: w, height: h, reserved });
+    const hovered = hoverName && labels.find((l) => l.name === hoverName);
+    if (hovered) {
+      // Box around the name under the mouse: it can be clicked.
+      const r = hovered.rect;
+      g.beginPath();
+      g.roundRect(r.x - 4, r.y - 2, r.w + 8, r.h + 4, 5);
+      g.lineWidth = 2;
+      g.strokeStyle = '#ff7a1a';
+      g.stroke();
+    }
     drawNorth(g, w / 2, 10);
+  }
+
+  // Name under the canvas point (mx, my), or null. A little slack around each name.
+  const labelAt = (mx, my) =>
+    onPick
+      ? labels.find(({ rect: r }) => mx >= r.x - 4 && mx <= r.x + r.w + 4 && my >= r.y - 3 && my <= r.y + r.h + 3) || null
+      : null;
+  function setHover(label) {
+    const name = label ? label.name : null;
+    if (!drag) canvas.style.cursor = label ? 'pointer' : 'grab';
+    if (name === hoverName) return;
+    hoverName = name;
+    redraw();
   }
 
   // ----- Zoom and pan -----
@@ -147,8 +185,10 @@ export function createFullMap(data, { horizontalFov = 75 } = {}) {
     { passive: false }
   );
   let drag = null;
+  let press = null; // where the button went down: a press that hardly moves is a click
   canvas.addEventListener('pointerdown', (e) => {
     drag = { x: e.clientX, y: e.clientY };
+    press = { x: e.clientX, y: e.clientY, moved: 0 };
     canvas.setPointerCapture(e.pointerId);
     canvas.style.cursor = 'grabbing';
   });
@@ -165,12 +205,17 @@ export function createFullMap(data, { horizontalFov = 75 } = {}) {
   canvas.addEventListener('pointerleave', () => {
     mouse = null;
     cursorPos.style.display = 'none';
+    setHover(null);
   });
   canvas.addEventListener('pointermove', (e) => {
     const r = canvas.getBoundingClientRect();
     mouse = { x: e.clientX - r.left, y: e.clientY - r.top };
     showCursorPos();
-    if (!drag) return;
+    if (!drag) {
+      setHover(labelAt(mouse.x, mouse.y));
+      return;
+    }
+    if (press) press.moved = Math.max(press.moved, Math.hypot(e.clientX - press.x, e.clientY - press.y));
     view.cx -= (e.clientX - drag.x) / view.scale;
     view.cz -= (e.clientY - drag.y) / view.scale;
     drag = { x: e.clientX, y: e.clientY };
@@ -178,9 +223,19 @@ export function createFullMap(data, { horizontalFov = 75 } = {}) {
   });
   const endDrag = () => {
     drag = null;
+    press = null;
     canvas.style.cursor = 'grab';
   };
-  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointerup', (e) => {
+    const click = press && press.moved < 5;
+    endDrag();
+    if (!click) return;
+    const r = canvas.getBoundingClientRect();
+    const label = labelAt(e.clientX - r.left, e.clientY - r.top);
+    if (!label) return;
+    if (onPick(label)) closeMap();
+    else showNotice(`Can't go to ${label.name}: no open spot nearby`);
+  });
   canvas.addEventListener('pointercancel', endDrag);
 
   // ----- Open / close -----
@@ -196,6 +251,7 @@ export function createFullMap(data, { horizontalFov = 75 } = {}) {
   function closeMap() {
     if (!isOpen) return;
     isOpen = false;
+    hoverName = null;
     backdrop.style.display = 'none';
   }
   close.addEventListener('click', closeMap);

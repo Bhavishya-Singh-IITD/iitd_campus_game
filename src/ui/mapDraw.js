@@ -155,8 +155,11 @@ function haloText(g, text, x, y) {
 // places: from places.js. roads: from places.js (roadGroups).
 // project(x, z) -> [px, py] in canvas pixels. reserved: rects to keep clear.
 // small = minimap sizes.
+// Returns the names drawn, for clicking: [{ rect, name, place }] for places and
+// [{ rect, name, x, z, yaw }] for roads (x, z = point on the road, yaw = along it).
 export function drawLabels(g, { places, roads, project, width, height, reserved = [], small = false }) {
   const taken = [...reserved];
+  const drawn = [];
   const free = (r) => !taken.some((o) => overlaps(r, o));
   const size = small ? 10 : 12;
   const maxWidth = small ? 88 : 130;
@@ -181,6 +184,7 @@ export function drawLabels(g, { places, roads, project, width, height, reserved 
     const rect = { x: sx - w / 2, y: sy - h / 2, w, h };
     if (!free(rect)) return;
     taken.push(rect);
+    drawn.push({ rect, name: p.name, place: p });
     g.font = font;
     g.fillStyle = TEXT_COLORS[p.category] || TEXT_COLORS.academic;
     lines.forEach((l, i) => haloText(g, l, sx, sy - h / 2 + lh * (i + 0.5) + 1));
@@ -195,7 +199,7 @@ export function drawLabels(g, { places, roads, project, width, height, reserved 
         const [ax, ay] = project(points[i][0], points[i][1]);
         const [bx, by] = project(points[i + 1][0], points[i + 1][1]);
         const len = Math.hypot(bx - ax, by - ay);
-        if (len >= tw + 12) segs.push({ ax, ay, bx, by, len });
+        if (len >= tw + 12) segs.push({ ax, ay, bx, by, len, a: points[i], b: points[i + 1] });
       }
     }
     segs.sort((a, b) => b.len - a.len);
@@ -213,6 +217,11 @@ export function drawLabels(g, { places, roads, project, width, height, reserved 
       if (!free(rect)) continue;
       taken.push(rect);
       done.push([mx, my]);
+      drawn.push({
+        rect, name: road.name,
+        x: (s.a[0] + s.b[0]) / 2, z: (s.a[1] + s.b[1]) / 2,
+        yaw: Math.atan2(s.b[0] - s.a[0], s.b[1] - s.a[1]),
+      });
       g.save();
       g.translate(mx, my);
       g.rotate(ang);
@@ -229,6 +238,7 @@ export function drawLabels(g, { places, roads, project, width, height, reserved 
   sorted.filter((p) => p.priority <= 1).forEach(drawPlace);
   (roads || []).forEach(drawRoad);
   sorted.filter((p) => p.priority > 1).forEach(drawPlace);
+  return drawn;
 }
 
 // ---------- Markers ----------
