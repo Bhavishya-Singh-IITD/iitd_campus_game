@@ -218,6 +218,7 @@ export function createGroundText(scene, data) {
   const ring = data.boundary?.polygon;
   const inCampus = (x, z) => !ring || pointInPolygon(ring, x, z);
 
+  const textSpots = []; // where "MAIN ROAD" is painted: lane markings leave a gap there
   if (route) {
     const geos = [];
     samplesAlong(route, LABEL_EVERY, 25, 20).forEach((s, i) => {
@@ -225,6 +226,7 @@ export function createGroundText(scene, data) {
       // Alternate direction so people coming from either end can read some.
       const sign = i % 2 === 0 ? 1 : -1;
       geos.push(flatPlane(3.2, 9, s.x, s.z, s.dx * sign, s.dz * sign));
+      textSpots.push({ x: s.x, z: s.z, dx: s.dx, dz: s.dz, halfLength: 4.5, halfWidth: 1.6 });
     });
     if (geos.length) {
       const mesh = new THREE.Mesh(mergeGeometries(geos, false), decalMaterial(roadMarkingTexture()));
@@ -300,5 +302,5 @@ export function createGroundText(scene, data) {
   }
 
   console.log(`Ground text: ${markings} "MAIN ROAD" markings; ${roadNames} road names; grounds: ${placed.join(', ')}`);
-  return { route };
+  return { route, textSpots };
 }

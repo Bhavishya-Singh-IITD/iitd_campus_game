@@ -154,7 +154,7 @@ export function roadGroups(data) {
   const inCampus = campusTest(data);
   const byName = new Map();
   for (const r of data.roads) {
-    if (!r.name || isCircleName(r.name) || isCircleName(roadDisplayName(r.name))) continue;
+    if (r.hidden || !r.name || isCircleName(r.name) || isCircleName(roadDisplayName(r.name))) continue;
     if (!r.points.some(([x, z]) => inCampus(x, z))) continue;
     const name = roadDisplayName(r.name);
     if (!byName.has(name)) byName.set(name, { name, lines: [] });

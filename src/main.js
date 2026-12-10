@@ -8,6 +8,8 @@ import { createLandmarks, CATEGORY_COLORS } from './game/landmarks.js';
 import { createInfoCard } from './ui/card.js';
 import { createProps } from './world/props.js';
 import { createGroundText } from './world/groundText.js';
+import { createRoadMarkings } from './world/roadMarkings.js';
+import { createVegetation } from './world/environment.js';
 import { createQuickTravel } from './ui/menu.js';
 import { createMinimap } from './ui/minimap.js';
 import { createFullMap } from './ui/fullmap.js';
@@ -107,15 +109,47 @@ function goToMapName(label) {
   return goTo(jump || { name: p.name, x: p.x, z: p.z });
 }
 
+// Strips to keep free of trees for each jump-list spot with a stand: from the stand
+// back to where the camera ends up (goTo puts it behind the player, facing the place),
+// and a narrower one towards the place, so it stays in view.
+function jumpViews(jumps = []) {
+  return jumps
+    .filter((j) => j.stand)
+    .flatMap((j) => {
+      const { x, z } = j.stand;
+      const dx = j.x - x, dz = j.z - z;
+      const l = Math.hypot(dx, dz) || 1;
+      const ux = dx / l, uz = dz / l;
+      const ahead = Math.min(l, 30);
+      return [
+        { ax: x, az: z, bx: x - ux * 9, bz: z - uz * 9, r: 4.5 },
+        { ax: x, az: z, bx: x + ux * ahead, bz: z + uz * ahead, r: 3 },
+      ];
+    });
+}
+
 async function start() {
   campus = await loadCampus(scene);
   const wall = createBoundaryWall(scene, campus.data);
   const gates = createGates(scene, campus.data);
   const rooms = createInteriors(scene, campus.data);
   props = createProps(scene, campus.data);
-  createGroundText(scene, campus.data);
+  const groundText = createGroundText(scene, campus.data);
+  createRoadMarkings(scene, campus.shown, { avoid: groundText.textSpots });
+  // Landmarks are extra: if they fail to load, the game still runs. They load before
+  // the trees, so the jump-list spots (and the views from them) are kept free of trees.
+  try {
+    landmarks = await createLandmarks(scene, campus.data, campus.shown);
+    console.log(`Landmarks: ${landmarks.count}`);
+  } catch (err) {
+    console.warn('Landmarks not loaded:', err.message);
+  }
+  const blockers = [...props.colliders, ...gates.colliders, ...rooms.colliders];
+  // Trees, bushes, flower beds (also sets campus.shown.vegetation for the maps)
+  const plants = createVegetation(scene, campus.shown, { avoid: blockers, keepClear: jumpViews(landmarks?.jumps) });
   collision = createCollision(campus.data, {
-    extraPolygons: [...props.colliders, ...gates.colliders, ...rooms.colliders],
+    extraPolygons: blockers,
+    trunks: plants.trunks,
     walls: wall?.segments || [],
     wallHeight: WALL_HEIGHT,
   });
@@ -141,15 +175,10 @@ async function start() {
     fullMap.setFlag(props.flag);
   }
 
-  // Landmarks are extra: if they fail to load, the game still runs.
-  try {
-    landmarks = await createLandmarks(scene, campus.data, campus.shown);
-    console.log(`Landmarks: ${landmarks.count}`);
+  if (landmarks) {
     minimap.setPlaces(landmarks.places, landmarks.roads);
     fullMap.setPlaces(landmarks.places, landmarks.roads);
     if (landmarks.jumps.length) createQuickTravel(landmarks.jumps, goTo);
-  } catch (err) {
-    console.warn('Landmarks not loaded:', err.message);
   }
 }
 start().catch((err) => console.error('Game failed to start:', err));

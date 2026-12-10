@@ -23,8 +23,8 @@ const GROUND_STYLES = {
   wood: { color: 0x3f7a3a, layer: 1 },
   sports: { color: 0x4c9a45, layer: 2 }, // pitch, track, sports_centre, stadium
   water: { color: 0x3a7bd5, layer: 3 },
-  road: { color: 0x5a5a5a, layer: 4 }, // tertiary, residential, service
-  footway: { color: 0x9e9e9e, layer: 5 }, // footway, path
+  road: { color: 0xffffff, layer: 4, texture: 'asphalt' }, // tertiary, residential, service (colour in the texture)
+  footway: { color: 0xffffff, layer: 5, texture: 'paving' }, // footway, path
 };
 
 const GROUND_TYPE_TO_STYLE = {
@@ -39,6 +39,8 @@ const GROUND_TYPE_TO_STYLE = {
 };
 
 const ROAD_WIDTHS = { tertiary: 8, residential: 6, service: 4, footway: 2, path: 1.5 };
+// Width of a road in m: per point (merged Main Road, an array), set in overrides.js, or by type.
+export const roadWidth = (r) => r.widths || r.width || ROAD_WIDTHS[r.type] || 4;
 
 // ---------- Building classification ----------
 // TODO (owner to verify): names treated as hostels even when OSM doesn't say "Hostel".
@@ -122,8 +124,8 @@ function groundGeometry(g, y) {
 }
 
 // Appends a flat strip (with mitred joints) for a polyline into pos/idx arrays.
+// width: one number, or one per point.
 function addStrip(points, width, y, pos, idx) {
-  const half = width / 2;
   const n = points.length;
   const base = pos.length / 3;
   for (let i = 0; i < n; i++) {
@@ -144,6 +146,7 @@ function addStrip(points, width, y, pos, idx) {
     const l = Math.hypot(dx, dz) || 1;
     dx /= l; dz /= l;
     const ox = -dz, oz = dx; // perpendicular
+    const half = (Array.isArray(width) ? width[i] : width) / 2;
     let s = half;
     if (i > 0 && i < n - 1) {
       const dot = ox * -inZ + oz * inX; // cos of the miter angle
@@ -157,19 +160,76 @@ function addStrip(points, width, y, pos, idx) {
   }
 }
 
+const TEXTURE_SIZE = 6; // m of ground covered by one copy of a road texture
+
 function stripGeometry(pos, idx) {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   const normals = new Float32Array(pos.length);
   for (let i = 1; i < normals.length; i += 3) normals[i] = 1;
   geo.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+  // Texture laid flat in world metres (x, z), so it never stretches along a road.
+  const uvs = new Float32Array((pos.length / 3) * 2);
+  for (let i = 0, j = 0; i < pos.length; i += 3, j += 2) {
+    uvs[j] = pos[i] / TEXTURE_SIZE;
+    uvs[j + 1] = pos[i + 2] / TEXTURE_SIZE;
+  }
+  geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
   geo.setIndex(idx);
   return geo;
 }
 
-function flatMaterial({ color, layer }) {
+// ---------- Road textures (drawn on a canvas, no image files) ----------
+// asphalt: dark grey with fine grit and faint patches; paving: light grey concrete tiles.
+function roadTexture(kind) {
+  const N = 512;
+  const c = document.createElement('canvas');
+  c.width = c.height = N;
+  const g = c.getContext('2d');
+  let seed = kind === 'asphalt' ? 7 : 11;
+  const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  g.fillStyle = kind === 'asphalt' ? '#34363a' : '#b9b6ae';
+  g.fillRect(0, 0, N, N);
+  // Big soft patches (worn / repaired areas), drawn 3x3 so the texture tiles without seams
+  for (let i = 0; i < 26; i++) {
+    const x = rand() * N, y = rand() * N, r = 30 + rand() * 90;
+    const light = rand() < 0.5;
+    for (const ox of [-N, 0, N]) for (const oy of [-N, 0, N]) {
+      const grad = g.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, r);
+      grad.addColorStop(0, light ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.08)');
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = grad;
+      g.fillRect(x + ox - r, y + oy - r, r * 2, r * 2);
+    }
+  }
+  // Grit: many tiny light and dark specks
+  for (let i = 0; i < (kind === 'asphalt' ? 26000 : 12000); i++) {
+    const v = rand();
+    g.fillStyle = v < 0.5 ? `rgba(0,0,0,${0.12 + rand() * 0.2})` : `rgba(255,255,255,${0.04 + rand() * 0.12})`;
+    const s = rand() < 0.9 ? 1 : 2;
+    g.fillRect(Math.floor(rand() * N), Math.floor(rand() * N), s, s);
+  }
+  if (kind === 'paving') {
+    // Tile joints every 0.75 m (texture = 6 m)
+    g.strokeStyle = 'rgba(70,65,60,0.35)';
+    g.lineWidth = 2;
+    const step = N / 8;
+    for (let k = 0; k <= 8; k++) {
+      g.beginPath(); g.moveTo(k * step, 0); g.lineTo(k * step, N); g.stroke();
+      g.beginPath(); g.moveTo(0, k * step); g.lineTo(N, k * step); g.stroke();
+    }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  return tex;
+}
+
+function flatMaterial({ color, layer, texture }) {
   return new THREE.MeshLambertMaterial({
     color,
+    map: texture ? roadTexture(texture) : null,
     polygonOffset: true,
     polygonOffsetFactor: -layer,
     polygonOffsetUnits: -layer * 2,
@@ -298,9 +358,9 @@ export async function loadCampus(scene, url = `${import.meta.env.BASE_URL}data/c
   // Roads: two strip meshes (roads, footpaths)
   const strips = { road: { pos: [], idx: [] }, footway: { pos: [], idx: [] } };
   for (const r of shown.roads) {
+    if (r.hidden) continue; // OSM halves of Main Road (see overrides.js MAIN_ROAD)
     const style = r.type === 'footway' || r.type === 'path' ? 'footway' : 'road';
-    const width = ROAD_WIDTHS[r.type] ?? 4;
-    addStrip(r.points, width, layerY(GROUND_STYLES[style].layer), strips[style].pos, strips[style].idx);
+    addStrip(r.points, roadWidth(r), layerY(GROUND_STYLES[style].layer), strips[style].pos, strips[style].idx);
   }
   for (const [style, { pos, idx }] of Object.entries(strips)) {
     if (!pos.length) continue;

@@ -19,7 +19,7 @@ The phase prompts are in `Phase/Phase0.txt` to `Phase/Phase7.txt`. CLAUDE.md doe
 | 2 | Third-person player, camera, collision, boundary, spawn at Main Gate | **Done** (`f7444d0`) |
 | 3 | landmarks.json, floating labels, info card | **Done** (`dca1a94`). The prompt also listed a "Sports Complex"; only "Mittal Sports Complex" exists as a landmark. |
 | 4 | Missions, HUD, minimap, big map, start menu, pause menu, style.css | **In progress: only the minimap and the big map (M) are built.** |
-| 5 | Sky, shadows, fog, trees, window texture, loading screen, stats.js | Not started |
+| 5 | Sky, shadows, fog, trees, window texture, loading screen, stats.js | **Started 10 Dec night:** Main Road as one wide road with lane markings, asphalt and paving textures, trees, bushes, flower beds, soft tree shadows. Sky, real shadows, fog, window texture, loading screen and stats.js not done. |
 | 6 | Build check, Vercel deploy steps, phone message, credits | Not started. The owner said on 10 Dec: **don't deploy yet; build everything first** (see section 8). |
 | 7 | README.md | Not started (README.md is 2 lines) |
 
@@ -148,12 +148,19 @@ npm run fetch-osm  # re-downloads OSM data into public/data/campus.json
 - `shapes.js`: helpers for coloured boxes, cylinders and ceiling panels merged into one mesh; frame matrices; canvas sign textures. Sign text shrinks to fit the board width.
 - `props.js`: Tiranga at Himadri Circle (waving cloth), cycle stand roofs and bikes, stones (seeded rough rock shapes). Returns colliders.
 - `groundText.js`: text painted on the ground: "MAIN ROAD" along the main road route (Main Gate to SAC Circle), ground names, road names.
-- `environment.js`: **empty** (Phase 5: sky, fog, trees).
+- `environment.js`: trees, bushes and flower beds, placed by rules from the data (seeded, same every load).
+  - Trees along both sides of drivable roads (Main Road every ~13 m, residential ~17 m, service ~24 m, with gaps), around grass edges, inside woods, and spread far apart on open ground. Five made-up looks: round (neem-like), column (Ashoka-like), flame (gulmohar-like, orange-red blossom), tall (eucalyptus-like), big (peepal-like).
+  - Bushes in runs along road edges (green, trimmed hedge, flowering), flower beds in the gaps.
+  - Never on roads, buildings, sports grounds, water or outside the boundary; clear of gates (12 m), props, rooms. `keepClear` strips (from `jumpViews` in main.js) keep every jump-list stand, the camera place behind it and the view ahead free of trees.
+  - One merged mesh per 200 m tile (vertex colours, Lambert) plus one mesh of soft round shadows offset away from the sun.
+  - Returns `trunks` (hexagons) for collision and sets `campus.shown.vegetation` (trees, bushes, beds) for the maps.
+  - About 1350 trees, 2600 bushes, 140 flower beds, 550k vertices, built in ~200 ms.
+- `roadMarkings.js`: white lane markings on roads with `markings` (Main Road): dashed centre line (3 m paint, 4.5 m gap, gap under "MAIN ROAD" text via `groundText.textSpots`), solid edge lines broken where another road or footpath joins at an angle.
 
 **player/**
 - `player.js`: loads the character (falls back to a capsule if the model is missing). Handles WASD movement relative to the camera, run, smooth turning, animation cross-fades and the Space jump (`JUMP_HEIGHT` 0.7 m, `GRAVITY` 20; a press counts if it is under 250 ms old; the Jump clip plays once, timed to the air time). `spawnAtGate` puts the player inside OSM gate ref 1, the Main Gate.
 - `camera.js`: third-person follow camera with pointer lock and scroll zoom. Pulls in when a wall is in the way. Has `setBehind`, `setPitch` and `lookUp`.
-- `collision.js`: grid collision (16 m cells, 0.4 m player radius, 0.2 m sub-steps).
+- `collision.js`: grid collision (16 m cells, 0.4 m player radius, 0.2 m sub-steps). `trunks` option: tree trunks block the player but not the camera (h = 0).
   - Building footprints block; the player slides along walls.
   - Roof pieces over passages and lanes don't block walking but do block the camera, and their undersides act as ceilings.
   - The boundary blocks everywhere, gates included.
@@ -203,7 +210,8 @@ Building type comes from `classifyBuilding` in campus.js, which reads the **OSM 
 
 **Grounds and roads:**
 - Grass `#6aa84f`, wood `#3f7a3a`, sports `#4c9a45`, water `#3a7bd5`.
-- Roads `#5a5a5a` (3D) and footpaths `#9e9e9e` (3D) / `#c9c9c9` (maps).
+- 3D roads use a canvas asphalt texture (dark grey `#34363a` with grit and patches); footpaths a light concrete tile texture. Both are laid in world metres (6 m per texture copy, `stripGeometry` UVs). Maps still use roads `#5a5a5a`, footpaths `#c9c9c9`.
+- Main Road: single parts 8 m wide; merged parts as wide as the gap between the OSM halves + 5 m (8–18 m, about 15 m).
 - Base ground `#9aa77a`. Sky background `#87ceeb`.
 - Road widths (m): tertiary 8, residential 6, service 4, footway 2, path 1.5.
 
@@ -255,6 +263,7 @@ There is no `building-overrides.json`. All manual changes are in **`src/world/ov
   - Blocks passage footpath.
   - JNU gate road extension.
   - Jia Sarai gate road: Doctors Residence Road extended from (-422.9, -159.9) to (-391.9, -176.3).
+- `MAIN_ROAD` (applied by `applyMainRoad`): the two OSM one-way halves of Main Road on each side of Himadri Circle (pairs way/511884635 + way/511884636, and way/511884638 + way/578978302 + way/511884639) are merged into one road down the middle (`custom/main-road-west`, `custom/main-road-east`) with a width per point (`widths`). The halves and the small loop near the Main Gate (way/1161667494–97) get `hidden: true`: not drawn in 3D, on the maps or in road names, but still used by the "MAIN ROAD" route. Every other "IIT Delhi Main Road" piece gets `width: 8`. All of Main Road gets `markings: true`. `roadWidth(r)` in campus.js reads `widths`, `width` or the type.
 - `STONES`: 4 rocks, each with centre, size, angle and seed.
 - `CYCLE_STANDS`: way/1097553100.
 - `NEW_BUILDINGS`: centre, size, angle, height. Currently Rajdhani only.
@@ -395,7 +404,7 @@ The deadline is tomorrow (11 Dec) noon IST, so time is short. The owner usually 
 3. **Phase 5, visuals at 60 fps:**
    - Three.js Sky with a late-afternoon sun to match the light; soft shadows only near the player.
    - Light fog.
-   - Instanced low-poly trees on grass and beside roads, never on buildings or roads; put them in `src/world/environment.js`.
+   - ~~Trees~~ done (environment.js). Possible next: grass texture on the ground, sky, real sun shadows near the player, window texture on buildings.
    - Canvas window texture on walls and a flat roof colour.
    - Loading screen with progress.
    - stats.js behind `?debug`.

@@ -68,7 +68,16 @@ export function insideCampus(data) {
   if (!ring) return data;
   const roads = [];
   for (const r of data.roads) {
-    for (const points of clipPolyline(ring, r.points)) roads.push({ ...r, points });
+    const pieces = clipPolyline(ring, r.points);
+    for (const points of pieces) {
+      const road = { ...r, points };
+      // Width per point (merged Main Road): only kept if the road wasn't cut.
+      if (r.widths && !(pieces.length === 1 && points.length === r.points.length)) {
+        delete road.widths;
+        road.width = Math.max(...r.widths);
+      }
+      roads.push(road);
+    }
   }
   return {
     ...data,

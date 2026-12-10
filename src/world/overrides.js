@@ -284,6 +284,32 @@ export const BRIDGES = [
   },
 ];
 
+// Main Road (owner's request, 10 Dec): one wide dark road with white lane markings.
+// OSM has it as two one-way halves (one each way) on both sides of Himadri Circle;
+// each pair becomes one road down the middle, as wide as both halves together.
+// The OSM halves stay in the data but are hidden (not drawn), so the "MAIN ROAD"
+// route in groundText.js still finds its way. The single parts of Main Road get
+// `width` m and the same markings.
+// a / b: OSM ways in order along the road ('-' = use that way backwards).
+// hide: more OSM pieces to hide. extendTo: the merged road goes on to the start of this way.
+export const MAIN_ROAD = {
+  name: /^IIT Delhi Main Road$/i,
+  width: 8, // m, single parts (game choice)
+  extra: 5, // m added to the gap between the two halves (their outer edges, plus a little)
+  pairs: [
+    // From the west end (where the halves meet) to Himadri Circle
+    { id: 'custom/main-road-west', a: ['way/511884635'], b: ['-way/511884636'] },
+    // From Himadri Circle towards the Main Gate (the small loop at the end is left out)
+    {
+      id: 'custom/main-road-east',
+      a: ['-way/511884638'],
+      b: ['way/578978302', 'way/511884639'],
+      hide: ['way/1161667494', 'way/1161667495', 'way/1161667496', 'way/1161667497'],
+      extendTo: 'way/511884637',
+    },
+  ],
+};
+
 // ---------- Helpers ----------
 function rectangle([cx, cz], [length, width], angleDeg) {
   const a = (angleDeg * Math.PI) / 180;
@@ -466,6 +492,103 @@ function exitSign(pieces, fr, v) {
 }
 
 // ---------- Gates ----------
+// ----- Main Road: two halves -> one road down the middle -----
+function chainWays(data, ids) {
+  let pts = [];
+  for (const s of ids) {
+    const back = s.startsWith('-');
+    const r = data.roads.find((x) => x.id === (back ? s.slice(1) : s));
+    if (!r) return null;
+    const p = back ? r.points.slice().reverse() : r.points.slice();
+    pts = pts.concat(pts.length ? p.slice(1) : p);
+  }
+  return pts;
+}
+
+function nearestOnLine(pts, x, z) {
+  let best = null;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [ax, az] = pts[i], [bx, bz] = pts[i + 1];
+    const dx = bx - ax, dz = bz - az;
+    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
+    const px = ax + dx * t, pz = az + dz * t;
+    const d = Math.hypot(px - x, pz - z);
+    if (!best || d < best.d) best = { d, p: [px, pz] };
+  }
+  return best;
+}
+
+// Points every `step` m along a polyline (both ends included).
+function resample(pts, step) {
+  const out = [pts[0]];
+  let carry = 0;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [ax, az] = pts[i], [bx, bz] = pts[i + 1];
+    const len = Math.hypot(bx - ax, bz - az);
+    let s = step - carry;
+    while (s < len) {
+      out.push([ax + ((bx - ax) * s) / len, az + ((bz - az) * s) / len]);
+      s += step;
+    }
+    carry = len - (s - step);
+  }
+  const last = pts[pts.length - 1];
+  if (Math.hypot(last[0] - out[out.length - 1][0], last[1] - out[out.length - 1][1]) < step * 0.4) out.pop();
+  out.push(last);
+  return out;
+}
+
+function mergeHalves(data, pair) {
+  const a = chainWays(data, pair.a), b = chainWays(data, pair.b);
+  if (!a || !b) return null;
+  let points = [], widths = [];
+  for (const p of resample(a, 5)) {
+    const q = nearestOnLine(b, p[0], p[1]);
+    points.push([(p[0] + q.p[0]) / 2, (p[1] + q.p[1]) / 2]);
+    widths.push(Math.max(MAIN_ROAD.width, Math.min(18, q.d + MAIN_ROAD.extra)));
+  }
+  // Light smoothing: the middle line jumps a little at the bends of the halves.
+  points = points.map((p, i) =>
+    i === 0 || i === points.length - 1
+      ? p
+      : [(points[i - 1][0] + 2 * p[0] + points[i + 1][0]) / 4, (points[i - 1][1] + 2 * p[1] + points[i + 1][1]) / 4]
+  );
+  widths = widths.map((w, i) => (i === 0 || i === widths.length - 1 ? w : (widths[i - 1] + 2 * w + widths[i + 1]) / 4));
+  if (pair.extendTo) {
+    const r = data.roads.find((x) => x.id === pair.extendTo);
+    if (r) {
+      points.push([...r.points[0]]);
+      widths.push(MAIN_ROAD.width);
+    }
+  }
+  const round = (v) => Math.round(v * 100) / 100;
+  return {
+    id: pair.id,
+    name: 'IIT Delhi Main Road',
+    type: 'service',
+    points: points.map(([x, z]) => [round(x), round(z)]),
+    widths: widths.map(round),
+    markings: true,
+  };
+}
+
+function applyMainRoad(data) {
+  const merged = [];
+  for (const pair of MAIN_ROAD.pairs) {
+    const road = mergeHalves(data, pair);
+    if (!road) continue;
+    const hide = [...pair.a, ...pair.b].map((s) => s.replace(/^-/, '')).concat(pair.hide || []);
+    for (const r of data.roads) if (hide.includes(r.id)) r.hidden = true;
+    merged.push(road);
+  }
+  for (const r of data.roads) {
+    if (r.hidden || !MAIN_ROAD.name.test(r.name || '')) continue;
+    r.width = MAIN_ROAD.width;
+    r.markings = true;
+  }
+  data.roads.push(...merged);
+}
+
 function insideRing(ring, x, z) {
   let c = false;
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
@@ -562,6 +685,7 @@ export function applyOverrides(data) {
     data.grounds.push({ id: m.id, name: m.name, type: m.type, polygon: m.polygon.map((p) => [...p]) });
   }
   data.roads = [...data.roads, ...NEW_ROADS.map((r) => ({ ...r, points: r.points.map((p) => [...p]) }))];
+  applyMainRoad(data);
   data.stones = STONES;
 
   for (const p of PASSAGES) {

@@ -18,10 +18,11 @@ function pointInPolygon(p, x, z) {
 }
 
 // extraPolygons: more footprints to block (e.g. the flag's plinth), height 2 m.
+// trunks: tree trunks (environment.js). They stop the player but not the camera.
 // walls: [[a, b], ...] wall pieces along the boundary (gaps at the gates) and
 // wallHeight: their height. They only stop the camera: the boundary line itself
 // stops the player everywhere, gates included.
-export function createCollision(data, { radius = 0.4, extraPolygons = [], walls = [], wallHeight = 0 } = {}) {
+export function createCollision(data, { radius = 0.4, extraPolygons = [], trunks = [], walls = [], wallHeight = 0 } = {}) {
   const grid = new Map(); // key -> { segs: [], polys: [] }
   const cell = (cx, cz) => {
     const k = cellKey(cx, cz);
@@ -66,6 +67,7 @@ export function createCollision(data, { radius = 0.4, extraPolygons = [], walls 
     } else addBlocker(b.polygon, b.height);
   }
   for (const p of extraPolygons) addBlocker(p, 2);
+  for (const p of trunks) addBlocker(p, 0); // h = 0: the camera ray ignores them
 
   const boundary = data.boundary?.polygon || null;
   if (boundary) addRing(boundary, 0); // h = 0: the camera looks out through the gates

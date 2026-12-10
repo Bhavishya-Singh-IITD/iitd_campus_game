@@ -1,5 +1,5 @@
 // Drawing shared by the minimap and the full map: the campus picture (with the
-// rooms inside buildings, the stones and the gates), names of places and roads
+// trees, bushes and flower beds, the rooms inside buildings, the stones and the gates), names of places and roads
 // (overlapping names are skipped, most important first), the tiranga marker, the
 // player with its view cone and the north arrow.
 
@@ -14,6 +14,9 @@ export const MAP_COLORS = {
   cycleStand: '#7d8a96',
   rooms: { cafe: '#f4e2c6', computers: '#dbe7f3' },
   stone: '#8b8378',
+  tree: 'rgba(47,102,40,0.82)',
+  flameTree: 'rgba(196,92,40,0.82)',
+  bush: 'rgba(52,100,40,0.9)',
   gate: '#b4654a',
   buildings: { academic: '#b8c4d6', hostel: '#b5583c', housing: '#e3d3b0', sports: '#f5f5f5', food: '#e8a33d' },
 };
@@ -62,10 +65,20 @@ export function drawCampus(g, data, pxPerMetre) {
   for (const pass of ['road', 'footway']) {
     g.strokeStyle = MAP_COLORS[pass];
     for (const r of data.roads) {
+      if (r.hidden) continue; // OSM halves of Main Road (overrides.js MAIN_ROAD)
       const isFoot = r.type === 'footway' || r.type === 'path';
       if ((pass === 'footway') !== isFoot) continue;
+      if (r.widths) {
+        // Width changes along the road: one piece at a time (round ends join them).
+        for (let i = 0; i < r.points.length - 1; i++) {
+          path([r.points[i], r.points[i + 1]], false);
+          g.lineWidth = (r.widths[i] + r.widths[i + 1]) / 2;
+          g.stroke();
+        }
+        continue;
+      }
       path(r.points, false);
-      g.lineWidth = ROAD_WIDTH[r.type] || 4;
+      g.lineWidth = r.width || ROAD_WIDTH[r.type] || 4;
       g.stroke();
     }
   }
@@ -75,6 +88,31 @@ export function drawCampus(g, data, pxPerMetre) {
     path(s.polygon, true);
     g.fill();
   }
+  // Plants (environment.js): flower beds, bushes, then tree tops, at their real size.
+  const veg = data.vegetation;
+  if (veg) {
+    for (const f of veg.beds) {
+      g.save();
+      g.translate(f.x, f.z);
+      g.rotate(-f.rot);
+      g.fillStyle = f.color;
+      g.fillRect(-1.2, -0.45, 2.4, 0.9);
+      g.restore();
+    }
+    for (const b of veg.bushes) {
+      g.beginPath();
+      g.arc(b.x, b.z, b.r, 0, Math.PI * 2);
+      g.fillStyle = b.color || MAP_COLORS.bush;
+      g.fill();
+    }
+    for (const t of veg.trees) {
+      g.beginPath();
+      g.arc(t.x, t.z, t.r, 0, Math.PI * 2);
+      g.fillStyle = t.kind === 'flame' ? MAP_COLORS.flameTree : MAP_COLORS.tree;
+      g.fill();
+    }
+  }
+
   g.strokeStyle = 'rgba(0,0,0,0.18)';
   g.lineWidth = 1 / pxPerMetre;
   for (const b of data.buildings) {
