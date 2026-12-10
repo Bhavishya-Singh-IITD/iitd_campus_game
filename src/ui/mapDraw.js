@@ -40,6 +40,17 @@ export function drawCampus(g, data, pxPerMetre) {
     if (close) g.closePath();
   };
 
+  g.lineCap = 'round';
+  g.lineJoin = 'round';
+
+  // Nothing outside the campus boundary shows: everything up to the stones is cut
+  // at the boundary line. The boundary line and the gates (which sit on it) are not.
+  g.save();
+  if (data.boundary) {
+    path(data.boundary.polygon, true);
+    g.clip();
+  }
+
   for (const gr of data.grounds || []) {
     const style = GROUND_STYLE[gr.type];
     if (!style) continue;
@@ -48,8 +59,6 @@ export function drawCampus(g, data, pxPerMetre) {
     g.fill();
   }
 
-  g.lineCap = 'round';
-  g.lineJoin = 'round';
   for (const pass of ['road', 'footway']) {
     g.strokeStyle = MAP_COLORS[pass];
     for (const r of data.roads) {
@@ -92,6 +101,7 @@ export function drawCampus(g, data, pxPerMetre) {
       g.fill();
     }
   }
+  g.restore();
 
   if (data.boundary) {
     path(data.boundary.polygon, true);

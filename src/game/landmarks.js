@@ -75,14 +75,15 @@ function cardFor(l) {
   };
 }
 
-export async function createLandmarks(scene, campusData) {
+// shownData: only what's inside the boundary (campus.js), for the road names on the maps.
+export async function createLandmarks(scene, campusData, shownData = campusData) {
   const url = `${import.meta.env.BASE_URL}data/landmarks.json`;
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Could not load ${url} (HTTP ${res.status})`);
   const { landmarks = [], quickTravel = [] } = await res.json();
 
-  const places = buildPlaces(campusData, landmarks);
-  const roads = roadGroups(campusData);
+  // Road names only on the parts of roads inside the boundary.
+  const roads = roadGroups(shownData);
 
   // Labels are HTML elements drawn on top of the 3D view.
   const labelRenderer = new CSS2DRenderer();
@@ -90,12 +91,12 @@ export async function createLandmarks(scene, campusData) {
   labelRenderer.domElement.style.cssText = 'position:fixed;top:0;left:0;pointer-events:none;';
   document.body.appendChild(labelRenderer.domElement);
 
-  // 3D labels only inside the campus boundary (gates sit on it, so they stay).
-  // The maps still get every place.
+  // Names only inside the campus boundary, in 3D and on the maps (gates sit on it, so they stay).
   const ring = campusData.boundary?.polygon;
   const inCampus = (p) => !ring || p.category === 'gate' || pointInPolygon(ring, p.x, p.z);
+  const places = buildPlaces(campusData, landmarks).filter(inCampus);
   const items = places
-    .filter((p) => p.kind !== 'ground' && inCampus(p))
+    .filter((p) => p.kind !== 'ground')
     .map((p) => {
       const isLandmark = p.kind === 'landmark';
       const el = makeLabel(p.name, CATEGORY_COLORS[p.category] || '#ccc', !isLandmark);
@@ -193,7 +194,7 @@ export async function createLandmarks(scene, campusData) {
     render: (scn, camera) => labelRenderer.render(scn, camera),
     setSize: (w, h) => labelRenderer.setSize(w, h),
     count: items.length,
-    places, // every named place (for the maps)
+    places, // every named place inside the boundary (for the maps)
     roads, // named roads (for the maps)
     jumps, // the jump list
   };

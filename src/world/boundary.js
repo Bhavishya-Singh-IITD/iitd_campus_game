@@ -1,7 +1,7 @@
 // Campus boundary in the 3D view:
 // - insideCampus(data): only the buildings, grounds and roads inside the campus
-//   boundary (roads are cut where they cross it). The 3D world is built from this;
-//   the minimap and the full map still get the whole data.
+//   boundary (roads are cut where they cross it). The 3D world and the maps are
+//   built from this.
 // - createBoundaryWall(scene, data): a wall standing along the boundary, just
 //   outside it, so nothing inside the campus is covered by it. It has an opening
 //   at every gate (data.gateways, see overrides.js GATES and world/gates.js).

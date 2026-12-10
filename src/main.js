@@ -132,8 +132,9 @@ async function start() {
   }
   followCam.setBehind(player.object.rotation.y);
 
-  fullMap = createFullMap(campus.data, { horizontalFov: horizontalFov(), onPick: goToMapName });
-  minimap = createMinimap(campus.data, { horizontalFov: horizontalFov(), onClick: () => fullMap.open() });
+  // The maps show only what's inside the campus boundary, like the 3D world.
+  fullMap = createFullMap(campus.shown, { horizontalFov: horizontalFov(), onPick: goToMapName });
+  minimap = createMinimap(campus.shown, { horizontalFov: horizontalFov(), onClick: () => fullMap.open() });
   coords = createCoords(minimap.element);
   if (props.flag) {
     minimap.setFlag(props.flag);
@@ -142,7 +143,7 @@ async function start() {
 
   // Landmarks are extra: if they fail to load, the game still runs.
   try {
-    landmarks = await createLandmarks(scene, campus.data);
+    landmarks = await createLandmarks(scene, campus.data, campus.shown);
     console.log(`Landmarks: ${landmarks.count}`);
     minimap.setPlaces(landmarks.places, landmarks.roads);
     fullMap.setPlaces(landmarks.places, landmarks.roads);

@@ -232,9 +232,9 @@ export async function loadCampus(scene, url = `${import.meta.env.BASE_URL}data/c
   if (!res.ok) throw new Error(`Could not load ${url} (HTTP ${res.status})`);
   const data = await res.json();
   applyOverrides(data);
-  // Type (colour) of every building, also the ones outside: the maps draw those too.
+  // Type (colour) of every building.
   for (const b of data.buildings) b.kind = b.kind || classifyBuilding(b.tags); // overrides.js may set kind directly
-  // Only what's inside the campus boundary is built in 3D (the maps still use all of data).
+  // Only what's inside the campus boundary is built in 3D and drawn on the maps.
   const shown = insideCampus(data);
 
   const group = new THREE.Group();
@@ -335,7 +335,8 @@ export async function loadCampus(scene, url = `${import.meta.env.BASE_URL}data/c
     skipped ? `| skipped ${skipped} bad shapes` : ''
   );
 
-  return { group, data, buildingMeshes, highlight: null };
+  // data = everything from campus.json; shown = only what's inside the boundary.
+  return { group, data, shown, buildingMeshes, highlight: null };
 }
 
 // ---------- Building picking (click a building to see which one it is) ----------

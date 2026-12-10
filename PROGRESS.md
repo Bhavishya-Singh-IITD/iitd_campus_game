@@ -140,7 +140,7 @@ npm run fetch-osm  # re-downloads OSM data into public/data/campus.json
 - `campus.js`: loads campus.json and applies overrides. It builds merged meshes, one per material (buildings by type, ground types, roads, footpaths, bridges). Also: `classifyBuilding`, `buildingGeometry` (supports `minHeight` for roof pieces) and building pick/highlight.
 - `overrides.js`: every manual change to the OSM data. See section 4.
 - `boundary.js`:
-  - `insideCampus(data)`: only what is inside the boundary is built in 3D; the maps still use all the data.
+  - `insideCampus(data)`: only what is inside the boundary is built in 3D and drawn on the maps (`campus.shown` from campus.js).
   - `wallPieces` and `createBoundaryWall`: the wall, with openings at gates.
   - `WALL_HEIGHT = 3.5`.
 - `gates.js`: the 7 gate structures (pillars, beam, name boards on both faces, open iron gate leaves, guard cabin) and their colliders. Board text is `name` plus optional `title`.
@@ -299,7 +299,7 @@ These are the owner's numbering, which differs from OSM's `ref` numbers.
 - Athletic Ground, Mittal Sports Complex.
 - Hostels: Satpura, Vindhyachal, Shivalik, Himadri, Udaigiri, Girnar, Aravali, Karakoram, Nilgiri, Kumaon, Dronagiri, Saptagiri, Zanskar, Nalanda.
 - Himadri, Udaigiri, Girnar, Karakoram and Nilgiri are marked hostels from their name only (verify).
-- "Hostel" and "New hostel" are outside the boundary (ISI campus?); they are labelled but not in the jump list.
+- "Hostel" and "New hostel" are outside the boundary (ISI campus?); they are not shown anywhere and not in the jump list.
 
 **Added or fixed by hand:**
 - Gates 1–6 (owner's names) and Jia Sarai Gate (`gate-jia-sarai`, owner's spot).
@@ -328,7 +328,7 @@ Missions should be a small array in `src/game/missions.js` built on trigger circ
 - **Standing preference:** every new thing added must also appear on the minimap and full map (shape and name), and in 3D, without being asked.
 - **Data oddity:** OSM's "Admin Building" (way/358757485, `layer=-1`) is one big outline around the south half of Main Building and the Mathematics Department. That is why the interior lanes cut through both buildings.
 - **Map labels:** they skip overlapping names, most important first (landmarks, then roads, then bigger buildings). On the small minimap, some names hide; zooming the full map shows them.
-- **Places outside the boundary:** labels inside the boundary only, except gates. The maps still draw everything.
+- **Places outside the boundary:** nothing outside the boundary shows, in 3D or on the maps. Map drawing is clipped at the boundary line (`drawCampus` in mapDraw.js); names (3D and maps) are kept only inside it, except gate names.
 - **Commits:** the owner approves every commit, push, install and config change with an AskUserQuestion Yes/No. Commit only when the owner asks. They sometimes answer "No" and give new tasks first; then wait until they ask again. File edits inside this repo need no confirmation (Claude memory rule).
 - **After each working change:** run `npm run build`, check in the test copy with screenshots, reply in short Hinglish, and suggest a commit message.
 
@@ -375,7 +375,6 @@ Missions should be a small array in `src/game/missions.js` built on trigger circ
 
 **Parked or cancelled:**
 - Making the 3D model in Blender: cancelled by the owner.
-- Hiding the outside-the-boundary parts on the maps: offered, not asked for.
 - Letting the player walk out through the gates: not asked for; outside is empty.
 - Deploying to Vercel now: the owner said to wait until everything is built.
 
