@@ -47,6 +47,9 @@ export const HOSTELS = {
   // Aravali: same design. Front = the south face of its wide south block (47.8 m), towards
   // the road; the wings and the middle spine behind it have four floors.
   'way/358870961': { key: 'aravali', en: 'ARAVALI', hi: 'अरावली', front: [-881.56, -364.61], board: [-868.64, -370.0], low: 29 },
+  // Karakoram: same design. Front = the south face of its south block (46.9 m), towards the
+  // road from JC Bose Marg.
+  'way/358870962': { key: 'karakoram', en: 'KARAKORAM', hi: 'काराकोरम', front: [-930.55, -249.1], board: [-917.35, -253.76], low: 26 },
 };
 
 // ---------- Geometry ----------

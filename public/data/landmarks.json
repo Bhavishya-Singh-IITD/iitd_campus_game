@@ -758,10 +758,15 @@
       "name": "Karakoram",
       "landmark": "karakoram",
       "group": "Hostels",
+      "position": {
+        "x": -917.34,
+        "z": -253.74
+      },
       "stand": {
-        "x": -884,
-        "z": -324.9
-      }
+        "x": -911.36,
+        "z": -236.76
+      },
+      "note": "In front of the entrance face (same design as Jwalamukhi), facing the name board."
     },
     {
       "name": "Kumaon",

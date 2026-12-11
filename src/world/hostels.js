@@ -667,8 +667,8 @@ export function createHostels(scene, data) {
       tankPair(s, r0 + 0.45);
     });
 
-    // Keep trees off the front (the drive and the view of the face)
-    avoid.push([at(0, 0), at(plan.frontLen, 0), at(plan.frontLen, 9), at(0, 9)]);
+    // Keep trees off the front (the drive and the view of the face from the jump spot)
+    avoid.push([at(0, 0), at(plan.frontLen, 0), at(plan.frontLen, 16), at(0, 16)]);
   }
 
   // Meshes
