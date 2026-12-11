@@ -9,7 +9,8 @@ export const MAP_COLORS = {
   wood: '#3f7a3a',
   sports: '#4c9a45',
   water: '#3a7bd5',
-  paved: '#c4bcac', // paved courts (hostel entrances)
+  paved: '#c4bcac', // paved courts (hostel entrances, RnI Park)
+  planter: '#5b8a40', // planters in a paved court (RnI Park)
   // Sports grounds (groundsLayout.js): surfaces inside them, and their fences
   runningTrack: '#b44c34',
   turf: '#4c9a45',
@@ -38,7 +39,7 @@ export const MAP_COLORS = {
 const GROUND_STYLE = {
   grass: 'grass', park: 'grass', wood: 'wood', water: 'water',
   pitch: 'sports', track: 'sports', sports_centre: 'sports', stadium: 'sports',
-  paved: 'paved',
+  paved: 'paved', planter: 'planter',
   'running-track': 'runningTrack', turf: 'turf', 'turf-square': 'turfSquare', 'cricket-pitch': 'cricketPitch',
   'court-surround': 'courtSurround', 'court-hard': 'courtHard', 'court-clay': 'courtClay', sand: 'sand',
   concrete: 'concrete', 'court-paint': 'courtPaint',

@@ -1,6 +1,8 @@
-// Hostels with a design file of their own (owner's photos), listed in hostelLayout.js
-// STYLED: kumaon.js, shivalik.js, himadri.js, girnar.js, vindhyachal.js, satpura.js. Each design gives a shell (walls, roofs: pickable, added by
-// campus.js) and details (porches, boards, plants, tanks: added here, from main.js).
+// Buildings with a design file of their own (owner's photos): the hostels listed in
+// hostelLayout.js STYLED (kumaon.js, shivalik.js, himadri.js, girnar.js, vindhyachal.js,
+// satpura.js) and RnI Park (rni.js, marked in overrides.js). Each design gives a shell (walls,
+// roofs: pickable, added by campus.js) and details (porches, boards, plants, tanks: added
+// here, from main.js), optionally with ranged walls and ceilings for collision.
 
 import { kumaon } from './kumaon.js';
 import { shivalik } from './shivalik.js';
@@ -8,8 +10,9 @@ import { himadri } from './himadri.js';
 import { girnar } from './girnar.js';
 import { vindhyachal } from './vindhyachal.js';
 import { satpura } from './satpura.js';
+import { rni } from './rni.js';
 
-const DESIGNS = { kumaon, shivalik, himadri, girnar, vindhyachal, satpura };
+const DESIGNS = { kumaon, shivalik, himadri, girnar, vindhyachal, satpura, rni };
 
 function byStyle(buildings) {
   const out = new Map();
@@ -29,15 +32,17 @@ export function buildStyledShells(buildings) {
 }
 
 export function createStyledHostels(scene, data) {
-  const out = { colliders: [], floors: [], avoid: [] };
+  const out = { colliders: [], floors: [], avoid: [], ranged: [], ceilings: [] };
   const names = [];
   for (const [style, list] of byStyle(data.buildings)) {
     const r = DESIGNS[style].details(scene, list, data);
     out.colliders.push(...r.colliders);
     out.floors.push(...r.floors);
     out.avoid.push(...r.avoid);
+    out.ranged.push(...(r.ranged || []));
+    out.ceilings.push(...(r.ceilings || []));
     names.push(...list.map((b) => b.styled.key));
   }
-  if (names.length) console.log(`Own-design hostels: ${names.join(', ')}`);
+  if (names.length) console.log(`Own-design buildings: ${names.join(', ')}`);
   return out;
 }

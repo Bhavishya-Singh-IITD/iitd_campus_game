@@ -5,6 +5,7 @@
 import { LEVEL, LIBRARY_ID, LIBRARY, LIB_DOOR, LIB_SEMINAR, KIOSKS, KIOSK, kioskPolygon, WALL, GATE, HALL, routeLayout, walkwayShapes } from './dograLayout.js';
 import { HOSTELS, STYLED, HIGH_TOP, DRIVE, hostelPlan, drivePoints, courtPolygon } from './hostelLayout.js';
 import { sportsLayout, sportsShapes, allFences, tennisOutline, CRICKET, FOOTBALL, ATHLETIC } from './groundsLayout.js';
+import { RNI, rniMapShapes } from './rniLayout.js';
 
 // Building heights in meters.
 // TODO (owner to verify): both are read off the owner's photos, not measured.
@@ -40,6 +41,7 @@ export const FACADE_GLASS = {
 // Names shown in the game instead of the OSM name (buildings and grounds), by ID.
 export const NAME_OVERRIDES = {
   'way/272259459': 'IITD Hospital', // OSM: building=hospital, no name
+  'way/1088202869': 'RnI Park', // OSM: "RnI Park, IIT Delhi" (the owner calls it RNI)
   'way/358701096': 'BT Lawn', // OSM: "Bio-Tech Lawns"
   'way/358765528': 'Athletic Ground', // OSM: "Athletics grounds track"
   'way/172078609': 'Hockey Ground', // OSM pitch, sport=field_hockey, no name
@@ -894,6 +896,17 @@ export function applyOverrides(data) {
         data.grounds.push({ id: `custom/hostel-court-${s.key}-${n + 1}`, name: null, type: 'paved', polygon });
       });
     }
+  }
+  // RnI Park (rniLayout.js, rni.js; owner's photo): its own walls, bands and roof (built
+  // through styledHostels.js like the own-design hostels, but keeps its academic colour), the
+  // paved court and its planters on the maps.
+  const rni = data.buildings.find((b) => b.id === RNI.id);
+  if (rni) {
+    rni.styled = { style: 'rni', key: 'rni' };
+    rni.height = RNI.top;
+    rniMapShapes(rni.polygon).forEach((sh, n) => {
+      data.grounds.push({ id: `custom/rni-${sh.type}-${n + 1}`, name: null, type: sh.type, polygon: sh.polygon.map(([x, z]) => [round2(x), round2(z)]) });
+    });
   }
   // Himadri was moved onto the service road between it and Sahyadri (MOVED_BUILDINGS): end
   // that road north of Himadri, hide the stub into its south wing (which now has the

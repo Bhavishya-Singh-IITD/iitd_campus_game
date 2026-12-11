@@ -1323,6 +1323,32 @@
       }
     },
     {
+      "name": "RnI Park",
+      "position": {
+        "x": -467.5,
+        "z": 184.4
+      },
+      "stand": {
+        "x": -444.5,
+        "z": 192.4
+      },
+      "lookUp": true,
+      "note": "Research & Innovation Park (OSM \"RnI Park, IIT Delhi\"). On the service road, looking along it at the main entrance where it ends (the entrance's place is a guess)."
+    },
+    {
+      "name": "RnI Park (court)",
+      "position": {
+        "x": -492.9,
+        "z": 203.4
+      },
+      "stand": {
+        "x": -488.7,
+        "z": 187.5
+      },
+      "lookUp": true,
+      "note": "In the court's wider part, looking south past the planters, like the owner's photo (images (20).jpeg)."
+    },
+    {
       "name": "Cricket Ground",
       "position": {
         "x": -357,

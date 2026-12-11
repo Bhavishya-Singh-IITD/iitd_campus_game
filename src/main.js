@@ -166,7 +166,8 @@ async function start() {
   // Hostels in the design of the owner's Jwalamukhi photo: sunshades, entrance canopy,
   // name board, planter, pots, roof tanks (walls and roofs come from campus.js)
   const hostels = createHostels(scene, campus.data);
-  // Hostels with a design file of their own (Kumaon, ...): porches, boards, plants, tanks
+  // Hostels with a design file of their own (Kumaon, ...): porches, boards, plants, tanks;
+  // also RnI Park (its court, planters, entrance, roof plant)
   const styled = createStyledHostels(scene, campus.data);
   // Inside Satpura's sandstone block: lobby, corridor, a room, the common room
   const satpuraInside = createSatpuraInside(scene, campus.data);
@@ -189,8 +190,8 @@ async function start() {
   collision = createCollision(campus.data, {
     extraPolygons: blockers,
     floors: [...lhc.floors, ...dograInside.floors, ...dograRoute.floors, ...library.floors, ...libraryInside.floors, ...hostels.floors, ...styled.floors, ...satpuraInside.floors, ...sports.floors],
-    ranged: [...dograRoute.ranged, ...dograInside.ranged, ...libraryInside.ranged, ...satpuraInside.ranged],
-    ceilings: satpuraInside.ceilings,
+    ranged: [...dograRoute.ranged, ...dograInside.ranged, ...libraryInside.ranged, ...satpuraInside.ranged, ...styled.ranged],
+    ceilings: [...satpuraInside.ceilings, ...styled.ceilings],
     trunks: plants.trunks,
     walls: wall?.segments || [],
     wallHeight: WALL_HEIGHT,
