@@ -67,6 +67,13 @@ export const STYLED = {
   'way/351840825': { style: 'shivalik', key: 'shivalik-east', role: 'wing', height: 14.15 },
   'way/351840828': { style: 'shivalik', key: 'shivalik-north', role: 'wing', height: 14.15 },
   'way/351840829': { style: 'shivalik', key: 'shivalik-south', role: 'wing', height: 14.15 },
+  // Himadri design (Sahyadri and Kailash too, owner): front = edge with the entrance porch.
+  // Himadri = OSM's round core and four wings; the porch is on the south wing's south face.
+  'way/351868273': { style: 'himadri', key: 'himadri', en: 'HIMADRI', hi: 'हिमाद्रि', role: 'main', front: 1, height: 23.85 },
+  'way/351868136': { style: 'himadri', key: 'himadri-core', role: 'part', height: 23.85 },
+  'way/351868215': { style: 'himadri', key: 'himadri-north', role: 'part', height: 23.85 },
+  'way/351868265': { style: 'himadri', key: 'himadri-west', role: 'part', height: 23.85 },
+  'way/351868277': { style: 'himadri', key: 'himadri-east', role: 'part', height: 23.85 },
 };
 
 // ---------- Geometry ----------

@@ -847,6 +847,19 @@ export function applyOverrides(data) {
     b.kind = 'hostel';
     b.height = s.height;
   }
+  // Himadri was moved onto the service road between it and Sahyadri (MOVED_BUILDINGS): end
+  // that road north of Himadri, hide the stub into its south wing (which now has the
+  // entrance porch), and start West Avenue's west half and North Ave a little further east,
+  // clear of the porch.
+  const roadById = (id) => data.roads.find((r) => r.id === id);
+  const northRoad = roadById('way/423820920');
+  if (northRoad) northRoad.points = [[470.13, -28.0], ...northRoad.points.filter((p) => p[1] < -28)];
+  const stub = roadById('way/543283380');
+  if (stub) stub.hidden = true;
+  for (const id of ['way/518509855', 'way/523568267']) {
+    const r = roadById(id);
+    if (r) r.points = r.points.map((p) => (Math.hypot(p[0] - 472.7, p[1] - 12) < 0.5 ? [481.5, 14.8] : p));
+  }
 
   for (const p of PASSAGES) {
     const i = data.buildings.findIndex((b) => b.id === p.building);

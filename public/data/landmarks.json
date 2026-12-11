@@ -726,10 +726,16 @@
       "name": "Himadri",
       "landmark": "himadri",
       "group": "Hostels",
+      "position": {
+        "x": 471.4,
+        "z": 23.52
+      },
       "stand": {
-        "x": 468.5,
-        "z": 35.6
-      }
+        "x": 479.82,
+        "z": 41.11
+      },
+      "note": "In front of the entrance porch on the south wing (owner's photo), facing the board.",
+      "lookUp": true
     },
     {
       "name": "Jwalamukhi",
@@ -753,6 +759,13 @@
         "x": 409.8,
         "z": 32.9
       }
+    },
+      "stand": {
+        "x": 464.84,
+        "z": 46.87
+      },
+      "note": "In front of the entrance porch on the east face (same design as Himadri), facing the board.",
+      "lookUp": true
     },
     {
       "name": "Karakoram",
@@ -814,6 +827,13 @@
         "x": 513.7,
         "z": 28.2
       }
+    },
+      "stand": {
+        "x": 510.99,
+        "z": 37.67
+      },
+      "note": "In front of the entrance porch on the south face (same design as Himadri), facing the board.",
+      "lookUp": true
     },
     {
       "name": "Saptagiri",
