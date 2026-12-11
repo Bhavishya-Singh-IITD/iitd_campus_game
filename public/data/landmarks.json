@@ -755,10 +755,16 @@
       "name": "Kailash",
       "landmark": "kailash-hostel",
       "group": "Hostels",
+      "position": {
+        "x": 446.62,
+        "z": 39.92
+      },
       "stand": {
-        "x": 409.8,
-        "z": 32.9
-      }
+        "x": 464.84,
+        "z": 46.87
+      },
+      "note": "In front of the entrance porch on the east face (same design as Himadri), facing the board.",
+      "lookUp": true
     },
     {
       "name": "Karakoram",
