@@ -23,6 +23,7 @@ import { createLHC } from './world/lhc.js';
 import { createDograRoute } from './world/dograRoute.js';
 import { createDograInside } from './world/dograInside.js';
 import { createHostels } from './world/hostels.js';
+import { createStyledHostels } from './world/styledHostels.js';
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x87ceeb);
@@ -154,6 +155,8 @@ async function start() {
   // Hostels in the design of the owner's Jwalamukhi photo: sunshades, entrance canopy,
   // name board, planter, pots, roof tanks (walls and roofs come from campus.js)
   const hostels = createHostels(scene, campus.data);
+  // Hostels with a design file of their own (Kumaon, ...): porches, boards, plants, tanks
+  const styled = createStyledHostels(scene, campus.data);
   props = createProps(scene, campus.data);
   const groundText = createGroundText(scene, campus.data);
   createRoadMarkings(scene, campus.shown, { avoid: groundText.textSpots });
@@ -165,12 +168,12 @@ async function start() {
   } catch (err) {
     console.warn('Landmarks not loaded:', err.message);
   }
-  const blockers = [...props.colliders, ...gates.colliders, ...rooms.colliders, ...mainBuilding.colliders, ...lhc.colliders, ...dograInside.colliders, ...hostels.colliders];
+  const blockers = [...props.colliders, ...gates.colliders, ...rooms.colliders, ...mainBuilding.colliders, ...lhc.colliders, ...dograInside.colliders, ...hostels.colliders, ...styled.colliders];
   // Trees, bushes, flower beds (also sets campus.shown.vegetation for the maps)
-  const plants = createVegetation(scene, campus.shown, { avoid: [...blockers, ...lhc.avoid, ...dograRoute.avoid, ...hostels.avoid], keepClear: jumpViews(landmarks?.jumps) });
+  const plants = createVegetation(scene, campus.shown, { avoid: [...blockers, ...lhc.avoid, ...dograRoute.avoid, ...hostels.avoid, ...styled.avoid], keepClear: jumpViews(landmarks?.jumps) });
   collision = createCollision(campus.data, {
     extraPolygons: blockers,
-    floors: [...lhc.floors, ...dograInside.floors, ...dograRoute.floors, ...hostels.floors],
+    floors: [...lhc.floors, ...dograInside.floors, ...dograRoute.floors, ...hostels.floors, ...styled.floors],
     ranged: [...dograRoute.ranged, ...dograInside.ranged],
     trunks: plants.trunks,
     walls: wall?.segments || [],

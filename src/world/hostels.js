@@ -287,7 +287,7 @@ function materials() {
 
 // Vertex-coloured parts that glow a little in their own colour, like the textured walls.
 let partsMat = null;
-function partsMaterial() {
+export function partsMaterial() {
   if (partsMat) return partsMat;
   partsMat = new THREE.MeshLambertMaterial({ vertexColors: true });
   partsMat.onBeforeCompile = (shader) => {
@@ -300,17 +300,17 @@ function partsMaterial() {
 }
 
 // ---------- Geometry buckets ----------
-function bucket(B, key) {
+export function bucket(B, key) {
   return (B[key] ||= { pos: [], nor: [], uv: [], col: [] });
 }
 
-function tri(bk, a, b, c, n, ua, ub, uc) {
+export function tri(bk, a, b, c, n, ua, ub, uc) {
   bk.pos.push(...a, ...b, ...c);
   bk.nor.push(...n, ...n, ...n);
   bk.uv.push(...ua, ...ub, ...uc);
 }
 
-function geometryOf(bk, withColor = false) {
+export function geometryOf(bk, withColor = false) {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(bk.pos, 3));
   geo.setAttribute('normal', new THREE.Float32BufferAttribute(bk.nor, 3));
@@ -400,7 +400,7 @@ function colorArr(hex) {
   return [c.r, c.g, c.b];
 }
 
-function solid(bk, ring, y0, y1, hex) {
+export function solid(bk, ring, y0, y1, hex) {
   const col = colorArr(hex);
   const quad = (a, b, c, d, n) => {
     bk.pos.push(...a, ...b, ...c, ...a, ...c, ...d);
@@ -432,7 +432,7 @@ function solid(bk, ring, y0, y1, hex) {
 }
 
 // Any geometry, coloured, moved to (x, y, z).
-function blob(bk, geo, x, y, z, hex, jitter = 0, rand = Math.random) {
+export function blob(bk, geo, x, y, z, hex, jitter = 0, rand = Math.random) {
   const g = geo.index ? geo.toNonIndexed() : geo;
   if (!g.attributes.normal) g.computeVertexNormals();
   const p = g.attributes.position, n = g.attributes.normal;
@@ -450,7 +450,7 @@ function blob(bk, geo, x, y, z, hex, jitter = 0, rand = Math.random) {
 }
 
 // Textured flat panel facing (nx, nz): corners from the wall frame, uv rectangle given.
-function panel(bk, p0, p1, y0, y1, n, [u0, v0, u1, v1]) {
+export function panel(bk, p0, p1, y0, y1, n, [u0, v0, u1, v1]) {
   const A = [p0[0], y0, p0[1]], Bp = [p1[0], y0, p1[1]], C = [p1[0], y1, p1[1]], D = [p0[0], y1, p0[1]];
   tri(bk, A, Bp, C, n, [u0, v0], [u1, v0], [u1, v1]);
   tri(bk, A, C, D, n, [u0, v0], [u1, v1], [u0, v1]);

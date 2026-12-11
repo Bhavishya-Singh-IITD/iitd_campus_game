@@ -3,13 +3,15 @@
 // Keys are building IDs, as shown by the click-to-inspect card.
 
 import { LEVEL, LIBRARY_ID, WALL, GATE, HALL, routeLayout, walkwayShapes } from './dograLayout.js';
-import { HOSTELS, HIGH_TOP, DRIVE, hostelPlan, drivePoints } from './hostelLayout.js';
+import { HOSTELS, STYLED, HIGH_TOP, DRIVE, hostelPlan, drivePoints } from './hostelLayout.js';
 
 // Building heights in meters.
 // TODO (owner to verify): both are read off the owner's photos, not measured.
 export const HEIGHT_OVERRIDES = {
   'way/44408525': 36.6, // Main Building: 5 m ground floor + 9 floors of 3.4 m + 1 m parapet (facades.js)
   'way/358757485': 11.5, // Admin Building = the low sandstone front block of Main Building
+  'way/1097550740': 2.8, // kiosk by Kumaon's entrance (OSM: no height; one storey)
+  'way/1097550741': 2.8, // Tea Halt kiosk by Kumaon's entrance
 };
 
 // Buildings drawn with realistic walls from the owner's photos (facades.js, mainBuilding.js).
@@ -836,6 +838,14 @@ export function applyOverrides(data) {
     b.kind = 'hostel';
     b.height = HIGH_TOP;
     data.roads.push({ id: `custom/hostel-drive-${h.key}`, name: null, type: 'service', width: DRIVE.width, points: drivePoints(hostelPlan(b.polygon, h)) });
+  }
+  // Hostels with a design file of their own (STYLED: kumaon.js, ...)
+  for (const b of data.buildings) {
+    const s = STYLED[b.id];
+    if (!s) continue;
+    b.styled = s;
+    b.kind = 'hostel';
+    b.height = s.height;
   }
 
   for (const p of PASSAGES) {

@@ -55,6 +55,13 @@ export const HOSTELS = {
   'way/358870963': { key: 'nilgiri', en: 'NILGIRI', hi: 'नीलगिरि', front: [-992.86, -136.85], board: [-981.58, -140.94], low: 29.5 },
 };
 
+// Hostels with a design file of their own (owner's photos, 11 Dec 2026), not the Jwalamukhi
+// design: style = the file (kumaon.js, ...). corner = index of the outline corner where the
+// entrance is. height = roof parapet (m), for the maps and for hiding OSM boxes inside.
+export const STYLED = {
+  'way/543282135': { style: 'kumaon', key: 'kumaon', en: 'KUMAON', hi: 'कुमाऊँ', corner: 1, height: 17.5 },
+};
+
 // ---------- Geometry ----------
 export function ringOf(polygon) {
   const out = [];
