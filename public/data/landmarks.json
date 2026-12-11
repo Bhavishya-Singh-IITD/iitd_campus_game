@@ -1187,10 +1187,29 @@
     {
       "name": "Bharti",
       "landmark": "bharti-school",
+      "position": {
+        "x": -224.1,
+        "z": 25.7
+      },
       "stand": {
-        "x": -205,
-        "z": -46.6
-      }
+        "x": -228.9,
+        "z": 37.3
+      },
+      "lookUp": true,
+      "note": "Beside the curved \"Bharti School\" sign by IIT Delhi Main Road, the building behind it, like the owner's photo images (16).jpeg (the sign's place is a guess). Faces a point just left of the sign, so the player does not hide it."
+    },
+    {
+      "name": "Bharti (entrance)",
+      "position": {
+        "x": -214.4,
+        "z": 16.3
+      },
+      "stand": {
+        "x": -204.3,
+        "z": 36
+      },
+      "lookUp": true,
+      "note": "On the lawn island by the drive, looking at the porch, the tower and the zig-zag stair, like the owner's photo images (18).jpeg. Faces a point just left of the porch, so the player does not hide it."
     },
     {
       "name": "SBI",

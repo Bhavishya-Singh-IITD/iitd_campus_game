@@ -199,23 +199,31 @@ function doorTexture() {
   return tex;
 }
 
-// Board on the entrance canopy: dark grey letters on the white fascia.
+// Board standing on the front edge of the entrance canopy (10.7 m x 1.3 m): dark grey letters
+// on white, the name on the first line, IIT DELHI under it.
+const BOARD = { height: 1.3, depth: 0.16 };
 function boardTexture() {
-  const W = 2048, H = 160;
+  const W = 2048, H = 256;
   const { c, g } = makeCanvas(W, H);
-  g.fillStyle = '#efeee9';
+  g.fillStyle = '#f1f0eb';
   g.fillRect(0, 0, W, H);
-  g.fillStyle = '#3a3d40';
+  g.strokeStyle = '#c9c8c2';
+  g.lineWidth = 6;
+  g.strokeRect(6, 6, W - 12, H - 12);
+  g.fillStyle = '#33373a';
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  g.font = '700 92px "Helvetica Neue", Arial, sans-serif';
-  const text = 'RESEARCH & INNOVATION PARK  ·  IIT DELHI';
-  const w = g.measureText(text).width, k = Math.min(1, (W * 0.92) / w);
-  g.save();
-  g.translate(W / 2, H / 2 + 4);
-  g.scale(k, 1);
-  g.fillText(text, 0, 0);
-  g.restore();
+  const line = (text, font, y, maxW) => {
+    g.font = font;
+    const w = g.measureText(text).width, k = Math.min(1, maxW / w);
+    g.save();
+    g.translate(W / 2, y);
+    g.scale(k, 1);
+    g.fillText(text, 0, 0);
+    g.restore();
+  };
+  line('RESEARCH & INNOVATION PARK', '800 128px "Helvetica Neue", Arial, sans-serif', H * 0.38, W * 0.94);
+  line('IIT DELHI', '700 70px "Helvetica Neue", Arial, sans-serif', H * 0.78, W * 0.5);
   const tex = toTexture(c);
   tex.wrapS = THREE.ClampToEdgeWrapping;
   return tex;
@@ -482,7 +490,9 @@ function details(scene, list) {
       const c0 = 3.3, c1 = 3.75, out0 = 0, out1 = 5.2;
       solid(P, E.q(-1.6, L + 1.6, out0, out1), c0 + 0.01, c1, '#efeee9');
       cap(bucket(B, 'soffit'), E.q(-1.6, L + 1.6, out0, out1), c0, false, null, 2.4);
-      vquad(bucket(B, 'board'), E.p(-1.4, out1 + 0.01), E.p(L + 1.4, out1 + 0.01), face[0], face[1], c0 + 0.04, c1 - 0.04, 0, 1, 0, 1);
+      // the board on the canopy's front edge (owner, 11 Dec: make it bigger)
+      solid(P, E.q(-1.6, L + 1.6, out1 - BOARD.depth, out1), c1 - 0.01, c1 + BOARD.height, '#e4e3dd');
+      vquad(bucket(B, 'board'), E.p(-1.55, out1 + 0.005), E.p(L + 1.55, out1 + 0.005), face[0], face[1], c1 + 0.03, c1 + BOARD.height - 0.03, 0, 1, 0, 1);
       for (const s of [-1.1, L + 1.1]) {
         const [x, z] = E.p(s, out1 - 0.45);
         blob(P, new THREE.CylinderGeometry(0.11, 0.11, c0, 12), x, c0 / 2, z, '#b9bdbf');

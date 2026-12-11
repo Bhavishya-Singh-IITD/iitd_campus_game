@@ -6,6 +6,7 @@ import { LEVEL, LIBRARY_ID, LIBRARY, LIB_DOOR, LIB_SEMINAR, KIOSKS, KIOSK, kiosk
 import { HOSTELS, STYLED, HIGH_TOP, DRIVE, hostelPlan, drivePoints, courtPolygon } from './hostelLayout.js';
 import { sportsLayout, sportsShapes, allFences, tennisOutline, CRICKET, FOOTBALL, ATHLETIC } from './groundsLayout.js';
 import { RNI, rniMapShapes } from './rniLayout.js';
+import { BHARTI, bhartiMapShapes, drivePoints as bhartiDrive } from './bhartiLayout.js';
 
 // Building heights in meters.
 // TODO (owner to verify): both are read off the owner's photos, not measured.
@@ -906,6 +907,20 @@ export function applyOverrides(data) {
     rni.height = RNI.top;
     rniMapShapes(rni.polygon).forEach((sh, n) => {
       data.grounds.push({ id: `custom/rni-${sh.type}-${n + 1}`, name: null, type: sh.type, polygon: sh.polygon.map(([x, z]) => [round2(x), round2(z)]) });
+    });
+  }
+  // Bharti School (bhartiLayout.js, bharti.js; owner's photos): its own sandstone walls with
+  // ribbon windows, built through styledHostels.js like RnI Park (keeps its academic colour);
+  // the drive (OSM way/1097550750) reshaped to pass under the entrance porch; the lawns, beds
+  // and the paved porch and ramp on the maps.
+  const bharti = data.buildings.find((b) => b.id === BHARTI.id);
+  if (bharti) {
+    bharti.styled = { style: 'bharti', key: 'bharti' };
+    bharti.height = BHARTI.top;
+    const drive = data.roads.find((r) => r.id === 'way/1097550750');
+    if (drive) drive.points = bhartiDrive(bharti.polygon).map(([x, z]) => [round2(x), round2(z)]);
+    bhartiMapShapes(bharti.polygon).forEach((sh, n) => {
+      data.grounds.push({ id: `custom/bharti-${sh.type}-${n + 1}`, name: null, type: sh.type, polygon: sh.polygon.map(([x, z]) => [round2(x), round2(z)]) });
     });
   }
   // Himadri was moved onto the service road between it and Sahyadri (MOVED_BUILDINGS): end
