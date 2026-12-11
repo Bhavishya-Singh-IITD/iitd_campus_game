@@ -3,7 +3,7 @@
 At the start of every session, read PROGRESS.md before doing anything.
 
 Browser game: a third-person character walks around a 3D model of the IIT Delhi campus.
-Built for the Claude Student Builds submission. Hard deadline: Friday 11 Dec 2026, noon IST.
+The owner's own project, built for themselves: no deadline and no submission. Aim for the best quality.
 The owner does not write code. You write all of it. Explain changes in plain, short Hinglish.
 
 ## Stack
