@@ -5,8 +5,9 @@
 //   deep fascia with the blue "विंध्याचल • VINDHYACHAL" board, the door under a small slab.
 // - At the block's road end a tall rough-stone wall with a red and black mural, a floodlight
 //   on top; a black lamp post, shrubs, a palm, potted marigolds.
-// OSM has one outline; the part on the road side of STYLED `cut` (z) and west of `split` (x)
-// is the entrance block, the rest the hostel; `front` is a point by the block's board face. Storeys (five, counted on the photo) and the block's extent are guesses
+// OSM has one outline; the part on STYLED `cutSide` of `cut` (z) and west of `split` (x) is the
+// entrance block (the west end of the north wing, facing the service road), the rest the
+// hostel; `front` is a point by the block's board face. Storeys (five, counted on the photo) and the block's extent are guesses
 // (TODO: owner to verify).
 //
 // Data axes: x = east (m), z = south (m).
@@ -25,7 +26,7 @@ const PARAPET_IN = 0.8;
 const MOD = 3.4, TILE = 4 * MOD;
 const LOW = 4.4; // entrance block
 const LOW_MOD = 2.4;
-const STONE = { h: 6.4, depth: 3.0, out: 0.5 };
+const STONE = { h: 6.4, len: 7.6, thick: 1.5 };
 
 const PLASTER = ['#d9553f', '#d4503b', '#de5b44', '#cf4d39'];
 const CURTAINS = ['#e9e4d8', '#ded8cb', '#cdd9e2', '#e6d6b8', '#d7dde6', '#c9c3b5', '#b9c7d4'];
@@ -227,7 +228,7 @@ function materials() {
     plain: texMaterial(wallTexture(false, 3602)),
     low: texMaterial(lowTexture()),
     stone: texMaterial(stoneTexture(false), 0.25),
-    mural: texMaterial(stoneTexture(true, 7.6, STONE.h), 0.25),
+    mural: texMaterial(stoneTexture(true, STONE.len, STONE.h), 0.25),
     board: texMaterial(boardTexture(), 0.45),
     door: texMaterial(doorTexture(), 0.3),
     roof: facadeMaterials().roof,
@@ -236,11 +237,11 @@ function materials() {
 }
 
 // ---------- Splitting the outline ----------
-// The entrance block (z beyond the cut, x up to the split) and the hostel (the rest).
+// The entrance block (z on cutSide of the cut, x up to the split) and the hostel (the rest).
 function parts(b) {
-  const { cut, split } = b.styled;
-  const low = clipRing(b.polygon, [[1, cut, 1], [0, split, -1]]);
-  const high = [clipRing(b.polygon, [[1, cut, -1]]), clipRing(b.polygon, [[1, cut, 1], [0, split, 1]])].filter((r) => r.length > 2 && area(r) > 2);
+  const { cut, split } = b.styled, k = b.styled.cutSide ?? 1;
+  const low = clipRing(b.polygon, [[1, cut, k], [0, split, -1]]);
+  const high = [clipRing(b.polygon, [[1, cut, -k]]), clipRing(b.polygon, [[1, cut, k], [0, split, 1]])].filter((r) => r.length > 2 && area(r) > 2);
   return { low, high };
 }
 
@@ -319,32 +320,33 @@ function details(scene, list) {
       });
     }
     if (low.length < 3) continue;
-    const f = faceNear(low, ...h.front); // the entrance block's face with the board
+    const f = faceNear(low, ...h.front); // the entrance block's face with the board (west, facing the road)
     const { e } = f;
-    // Stone wall with the mural at the road end (s = 0 is the road end of the face)
+    // Seen from the road, s = 0 is the left (north) end of the face. The service road ends
+    // in front of the door; the board is left of the door and the stone wall with the mural
+    // stands out from the face just past the left end, its mural facing the board.
+    const dAt = Math.max(3, Math.min(f.len - 2.4, h.door ?? 12.8));
+    const s0 = 1.0, s1 = Math.min(dAt - 1.8, s0 + 8.6);
     {
-      const { h: sh, depth, out } = STONE;
-      const ring = [f.p(-out, out), f.p(depth, out), f.p(depth, -6.8), f.p(-out, -6.8)];
-      // walls: the road face (mural), the rest plain stone
+      const { h: sh, len, thick } = STONE;
+      const ring = [f.p(-thick, -0.3), f.p(0, -0.3), f.p(0, len), f.p(-thick, len)];
       const { ring: r, edges } = outline(ring);
-      alongRing(r, edges, false, (a, c, nx, nz, len) => {
-        const roadFace = nx * -f.rx + nz * -f.rz > 0.7;
-        if (roadFace) vquad(bucket(B, 'mural'), a, c, nx, nz, 0, sh, 0, 1, 0, 1);
-        else vquad(bucket(B, 'stone'), a, c, nx, nz, 0, sh, 0, len / 4, 0, sh / 4);
+      alongRing(r, edges, false, (a, c, nx, nz, l) => {
+        const muralFace = nx * f.rx + nz * f.rz > 0.7;
+        if (muralFace) vquad(bucket(B, 'mural'), a, c, nx, nz, 0, sh, 0, 1, 0, 1);
+        else vquad(bucket(B, 'stone'), a, c, nx, nz, 0, sh, 0, l / 4, 0, sh / 4);
       });
       cap(P, r, sh, true, rgb('#6f675d'));
       colliders.push(ring);
-      // floodlight on top, at the corner by the board
-      const [x, z] = f.p(depth - 0.3, out - 0.2);
-      blob(P, new THREE.BoxGeometry(0.5, 0.35, 0.3), x, sh + 0.35, z, '#3a3d40');
-      blob(P, new THREE.BoxGeometry(0.42, 0.28, 0.05), x + f.e.nx * 0.16, sh + 0.35, z + f.e.nz * 0.16, '#f4f1e2');
+      // floodlight on top at the outer end, pointing at the board
+      const [x, z] = f.p(-0.5, len - 0.4);
+      blob(P, new THREE.BoxGeometry(0.4, 0.35, 0.4), x, sh + 0.35, z, '#3a3d40');
+      blob(P, new THREE.BoxGeometry(0.05, 0.28, 0.32), x + f.rx * 0.2, sh + 0.35, z + f.rz * 0.2, '#f4f1e2');
     }
     // Board on the fascia
-    const s0 = STONE.depth + 0.4, s1 = Math.min(f.len - 0.6, s0 + 8.6);
     solid(P, f.q(s0, s1, 0, 0.08), LOW - 1.3, LOW - 0.25, '#183a8f');
     vquad(bucket(B, 'board'), f.p(s0, 0.085), f.p(s1, 0.085), e.nx, e.nz, LOW - 1.3, LOW - 0.25, 0, 1, 0, 1);
-    // Door under a small slab near the far end
-    const dAt = Math.min(f.len - 1.6, s1 - 0.6);
+    // Door under a small slab, at the end of the road
     vquad(bucket(B, 'door'), f.p(dAt - 1.1, 0.04), f.p(dAt + 1.1, 0.04), e.nx, e.nz, 0, 2.5, 0, 1, 0, 1);
     solid(P, f.q(dAt - 1.4, dAt + 1.4, 0, 1.3), 2.7, 2.85, '#eee7d6');
     solid(P, f.q(dAt - 1.5, dAt + 1.5, 0, 1.6), 0, 0.12, '#a39d94');
@@ -357,15 +359,17 @@ function details(scene, list) {
       blob(P, new THREE.CylinderGeometry(0.16, 0.16, 0.25, 8), x, 4.7, z, '#f3efdc');
       colliders.push([[x - 0.15, z - 0.15], [x + 0.15, z - 0.15], [x + 0.15, z + 0.15], [x - 0.15, z + 0.15]]);
     }
-    // Shrubs along the face, a palm by the door, marigold pots by the hostel wall
-    for (let s = s0 + 0.6; s < dAt - 1.6; s += 1.1) shrub(P, ...f.p(s, 0.9 + rand() * 0.3), rand, 0.45);
-    palm(P, ...f.p(dAt + 1.9, 1.3), rand);
-    for (let i = 0; i < 6; i++) {
-      const [x, z] = f.p(f.len + 1.0 + i * 0.9, 1.0);
+    // Shrubs along the board, a palm right of the door, marigold pots past it
+    for (let s = s0 + 0.6; s < dAt - 1.8; s += 1.1) shrub(P, ...f.p(s, 0.9 + rand() * 0.3), rand, 0.45);
+    palm(P, ...f.p(Math.min(f.len - 0.8, dAt + 2.2), 1.3), rand);
+    for (let i = 0; i < 4; i++) {
+      const s = dAt + 1.9 + i * 0.8;
+      if (s > f.len - 0.3) break;
+      const [x, z] = f.p(s, 0.5);
       blob(P, new THREE.CylinderGeometry(0.22, 0.17, 0.4, 10), x, 0.2, z, '#8b4a2b');
       for (let k = 0; k < 3; k++) blob(P, new THREE.IcosahedronGeometry(0.12, 0), x + (rand() - 0.5) * 0.25, 0.5 + rand() * 0.1, z + (rand() - 0.5) * 0.25, rand() < 0.7 ? '#f29a1d' : '#3f7a2f', 0.1, rand);
     }
-    avoid.push(f.q(-3, f.len + 8, 0, 9));
+    avoid.push(f.q(-STONE.thick - 1, f.len, 0, 9));
   }
   const meshes = meshesOf(B, materials(), null, 'vindhyachal-details');
   for (const m of meshes) scene.add(m);
