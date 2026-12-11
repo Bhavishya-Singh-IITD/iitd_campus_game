@@ -50,6 +50,9 @@ export const HOSTELS = {
   // Karakoram: same design. Front = the south face of its south block (46.9 m), towards the
   // road from JC Bose Marg.
   'way/358870962': { key: 'karakoram', en: 'KARAKORAM', hi: 'काराकोरम', front: [-930.55, -249.1], board: [-917.35, -253.76], low: 26 },
+  // Nilgiri: same design. Front = the south face of its south block (31.8 m), towards
+  // Apartments Road.
+  'way/358870963': { key: 'nilgiri', en: 'NILGIRI', hi: 'नीलगिरि', front: [-992.86, -136.85], board: [-981.58, -140.94], low: 29.5 },
 };
 
 // ---------- Geometry ----------

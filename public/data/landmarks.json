@@ -790,10 +790,15 @@
       "name": "Nilgiri",
       "landmark": "nilgiri",
       "group": "Hostels",
+      "position": {
+        "x": -981.57,
+        "z": -140.91
+      },
       "stand": {
-        "x": -942.2,
-        "z": -202.5
-      }
+        "x": -975.45,
+        "z": -123.98
+      },
+      "note": "In front of the entrance face (same design as Jwalamukhi), facing the name board."
     },
     {
       "name": "Sahyadri",
