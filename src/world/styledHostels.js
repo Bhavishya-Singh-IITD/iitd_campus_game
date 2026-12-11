@@ -1,5 +1,5 @@
 // Hostels with a design file of their own (owner's photos), listed in hostelLayout.js
-// STYLED: kumaon.js, shivalik.js, himadri.js, girnar.js, vindhyachal.js. Each design gives a shell (walls, roofs: pickable, added by
+// STYLED: kumaon.js, shivalik.js, himadri.js, girnar.js, vindhyachal.js, satpura.js. Each design gives a shell (walls, roofs: pickable, added by
 // campus.js) and details (porches, boards, plants, tanks: added here, from main.js).
 
 import { kumaon } from './kumaon.js';
@@ -7,8 +7,9 @@ import { shivalik } from './shivalik.js';
 import { himadri } from './himadri.js';
 import { girnar } from './girnar.js';
 import { vindhyachal } from './vindhyachal.js';
+import { satpura } from './satpura.js';
 
-const DESIGNS = { kumaon, shivalik, himadri, girnar, vindhyachal };
+const DESIGNS = { kumaon, shivalik, himadri, girnar, vindhyachal, satpura };
 
 function byStyle(buildings) {
   const out = new Map();

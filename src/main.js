@@ -43,9 +43,11 @@ const sun = new THREE.DirectionalLight(0xffffff, 1.8);
 sun.position.set(600, 1000, 400);
 scene.add(sun);
 
-// Base ground under the whole campus
+// Base ground under the whole campus. Cut into 50 m squares: as two huge triangles its depth
+// came out a few centimetres wrong close to the camera, so flat paving laid just above it
+// (e.g. Satpura's forecourt) vanished when seen from eye height.
 const ground = new THREE.Mesh(
-  new THREE.PlaneGeometry(5000, 5000),
+  new THREE.PlaneGeometry(5000, 5000, 100, 100),
   new THREE.MeshLambertMaterial({ color: 0x9aa77a })
 );
 ground.rotation.x = -Math.PI / 2;

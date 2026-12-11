@@ -852,10 +852,16 @@
       "name": "Satpura",
       "landmark": "satpura-house",
       "group": "Hostels",
+      "position": {
+        "x": -463.5,
+        "z": -352
+      },
       "stand": {
-        "x": -428.6,
-        "z": -287.1
-      }
+        "x": -461,
+        "z": -338.4
+      },
+      "note": "At the forecourt by the road (owner's photo): the sandstone block with the board, brick on both sides, the lawn island and bicycles.",
+      "lookUp": true
     },
     {
       "name": "Shivalik",

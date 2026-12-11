@@ -15,9 +15,8 @@ import * as THREE from 'three';
 import { makeCanvas, toTexture, random, patches, grain, pane, painter, texMaterial, facadeMaterials } from './facades.js';
 import {
   bucket, solid, blob, outline, offsetRing, vquad, cquad, ringFace, cap, alongRing, rgb,
-  snapshot, own, meshesOf, roofSpots, rod,
+  snapshot, own, meshesOf, roofSpots, rod, clipRing, area, faceNear,
 } from './hostelKit.js';
-import { wallEnds } from './hostelLayout.js';
 
 const PLINTH = 0.45, FLOOR = 3.2, FLOORS = 5;
 const fl = (k) => PLINTH + k * FLOOR;
@@ -237,68 +236,12 @@ function materials() {
 }
 
 // ---------- Splitting the outline ----------
-// Keep the part of a ring where sign * (p[axis] - v) >= 0 for every plane (Sutherland-Hodgman).
-function clipRing(ring, planes) {
-  let out = ring;
-  for (const [axis, v, sign] of planes) {
-    const inp = out;
-    out = [];
-    for (let i = 0; i < inp.length; i++) {
-      const a = inp[i], b = inp[(i + 1) % inp.length];
-      const da = sign * (a[axis] - v), db = sign * (b[axis] - v);
-      if (da >= 0) out.push(a);
-      if (da >= 0 !== db >= 0) {
-        const t = da / (da - db);
-        out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
-      }
-    }
-  }
-  let pts = out.filter((p, i) => {
-    const q = out[(i + 1) % out.length];
-    return Math.hypot(p[0] - q[0], p[1] - q[1]) > 0.01;
-  });
-  for (let again = true; again && pts.length > 3; ) { // drop straight-through points and spikes
-    again = false;
-    for (let i = 0; i < pts.length; i++) {
-      const a = pts[(i + pts.length - 1) % pts.length], p = pts[i], c = pts[(i + 1) % pts.length];
-      if (Math.abs((p[0] - a[0]) * (c[1] - p[1]) - (p[1] - a[1]) * (c[0] - p[0])) < 0.01) {
-        pts.splice(i, 1);
-        again = true;
-        break;
-      }
-    }
-  }
-  return pts;
-}
-
-function area(r) {
-  let s = 0;
-  for (let i = 0; i < r.length; i++) {
-    const p = r[i], q = r[(i + 1) % r.length];
-    s += p[0] * q[1] - q[0] * p[1];
-  }
-  return Math.abs(s / 2);
-}
-
 // The entrance block (z beyond the cut, x up to the split) and the hostel (the rest).
 function parts(b) {
   const { cut, split } = b.styled;
   const low = clipRing(b.polygon, [[1, cut, 1], [0, split, -1]]);
   const high = [clipRing(b.polygon, [[1, cut, -1]]), clipRing(b.polygon, [[1, cut, 1], [0, split, 1]])].filter((r) => r.length > 2 && area(r) > 2);
   return { low, high };
-}
-
-// The edge of an outline whose middle is nearest to [x, z], with its frame.
-function faceNear(polygon, x, z) {
-  const { edges } = outline(polygon);
-  let best = edges[0], d = Infinity;
-  for (const e of edges) {
-    const m = Math.hypot((e.a[0] + e.b[0]) / 2 - x, (e.a[1] + e.b[1]) / 2 - z);
-    if (m < d) [best, d] = [e, m];
-  }
-  const { l, rx, rz } = wallEnds(best.a, best.b, best.nx, best.nz);
-  const p = (s, o) => [l[0] + rx * s + best.nx * o, l[1] + rz * s + best.nz * o];
-  return { e: best, len: best.len, rx, rz, p, q: (a0, a1, o0, o1) => [p(a0, o0), p(a1, o0), p(a1, o1), p(a0, o1)] };
 }
 
 // ---------- Shell (pickable) ----------

@@ -94,6 +94,16 @@ export const STYLED = {
   // Vindhyachal: the one-storey entrance block is the narrow end of the outline by the
   // Vindhyachal-Satpura road (z > cut, x < split), its board on the east face (front point).
   'way/301448255': { style: 'vindhyachal', key: 'vindhyachal', height: 17.35, cut: -354.6, split: -605, front: [-611.05, -347.8] },
+  // Satpura: the sandstone block is a notch in the south face of the west wing, by the
+  // inner corner of the L (centre: a point on that face, s0-s1 along it, depth); the wing
+  // east of wingFrom has the jali; the forecourt fills the corner up to the roads.
+  'way/256266967': {
+    style: 'satpura', key: 'satpura', height: 14.15,
+    centre: { face: [-470, -351.3], s0: 13.2, s1: 33.7, depth: 14.5 },
+    wingFrom: -453.5, wing: [-446, -330],
+    court: [[-492, -351.45], [-453, -351.1], [-450.8, -346.3], [-446, -345.2], [-446, -333], [-454.6, -333], [-454.6, -337], [-458.5, -339.6], [-492, -339.6]],
+    island: [-458, -345], lamp: [-449.5, -334.2],
+  },
 };
 
 // ---------- Geometry ----------
