@@ -613,33 +613,59 @@ export function createHostels(scene, data) {
       nDoors++;
     }
 
-    // Black water tanks on the four-storey roofs, on the biggest roof pieces
+    // Roofs: stair rooms (with black water tanks on top) and tanks on stands, on the
+    // biggest roof pieces of the four-floor wings; two tanks on a big two-floor roof.
     const tris = THREE.ShapeUtils.triangulateShape(plan.ring.map(([x, z]) => new THREE.Vector2(x, z)), []);
-    const spots = [];
-    for (const [i, j, k] of tris) {
-      const t = [plan.ring[i], plan.ring[j], plan.ring[k]];
-      const hi = plan.clip(t, false);
-      if (!hi) continue;
-      const cx = hi.reduce((s, p) => s + p[0], 0) / hi.length, cz = hi.reduce((s, p) => s + p[1], 0) / hi.length;
-      let area = 0;
-      for (let q = 1; q + 1 < hi.length; q++) area += triArea(hi[0], hi[q], hi[q + 1]);
-      if (area > 40 && insideRing(plan.ring, cx, cz) && insideRing(plan.ring, cx + 2, cz) && insideRing(plan.ring, cx - 2, cz) && insideRing(plan.ring, cx, cz + 2) && insideRing(plan.ring, cx, cz - 2)) spots.push({ cx, cz, area });
-    }
-    spots.sort((p, q) => q.area - p.area);
-    const used = [];
-    const [rx, rz] = plan.right;
-    for (const s of spots) {
-      if (used.length >= 5 || used.some((u) => Math.hypot(u.cx - s.cx, u.cz - s.cz) < 18)) continue;
-      used.push(s);
-      const pt = (a, d) => [s.cx + rx * a + ox * d, s.cz + rz * a + oz * d];
-      const r0 = HIGH_TOP - PARAPET_IN;
-      solid(P, [pt(-1.6, -0.9), pt(1.6, -0.9), pt(1.6, 0.9), pt(-1.6, 0.9)], r0, r0 + 0.45, '#8d8b86');
-      for (const a of [-0.8, 0.8]) {
-        const [x, z] = pt(a, 0);
-        blob(P, new THREE.CylinderGeometry(0.62, 0.66, 1.25, 16), x, r0 + 0.45 + 0.62, z, '#1d1e1f', 0.02, rand);
-        blob(P, new THREE.CylinderGeometry(0.25, 0.3, 0.12, 12), x, r0 + 1.13, z, '#2c2d2e', 0.02, rand);
+    const roomy = (cx, cz, r) => [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r], [r, r], [-r, -r], [r, -r], [-r, r]].every(([dx, dz]) => insideRing(plan.ring, cx + dx, cz + dz));
+    const spotsOf = (keepLow, minArea) => {
+      const out = [];
+      for (const [i, j, k] of tris) {
+        const piece = plan.clip([plan.ring[i], plan.ring[j], plan.ring[k]], keepLow);
+        if (!piece) continue;
+        const cx = piece.reduce((s, p) => s + p[0], 0) / piece.length, cz = piece.reduce((s, p) => s + p[1], 0) / piece.length;
+        let area = 0;
+        for (let q = 1; q + 1 < piece.length; q++) area += triArea(piece[0], piece[q], piece[q + 1]);
+        if (area > minArea && roomy(cx, cz, 2.6) && plan.low([cx, cz]) === keepLow) out.push({ cx, cz, area });
       }
-    }
+      return out.sort((p, q) => q.area - p.area);
+    };
+    const [rx, rz] = plan.right;
+    const tankPair = (s, base) => {
+      for (const a of [-0.8, 0.8]) {
+        const x = s.cx + rx * a, z = s.cz + rz * a;
+        blob(P, new THREE.CylinderGeometry(0.62, 0.66, 1.25, 16), x, base + 0.62, z, '#1d1e1f', 0.02, rand);
+        blob(P, new THREE.CylinderGeometry(0.25, 0.3, 0.12, 12), x, base + 1.31, z, '#2c2d2e', 0.02, rand);
+      }
+    };
+    const used = [];
+    const place = (list, max, fn) => {
+      let n = 0;
+      for (const s of list) {
+        if (n >= max || used.some((u) => Math.hypot(u.cx - s.cx, u.cz - s.cz) < 16)) continue;
+        used.push(s);
+        fn(s, n++);
+      }
+    };
+    place(spotsOf(false, 40), 6, (s, n) => {
+      const r0 = HIGH_TOP - PARAPET_IN;
+      const pt = (a, d) => [s.cx + rx * a + ox * d, s.cz + rz * a + oz * d];
+      if (n < 2) {
+        // stair room: brick walls, cream roof slab, a door, tanks on top
+        solid(P, [pt(-2.2, -1.9), pt(2.2, -1.9), pt(2.2, 1.9), pt(-2.2, 1.9)], r0, r0 + 2.7, '#a3492f');
+        solid(P, [pt(-2.4, -2.1), pt(2.4, -2.1), pt(2.4, 2.1), pt(-2.4, 2.1)], r0 + 2.7, r0 + 2.95, CREAM);
+        solid(P, [pt(-0.5, 1.9), pt(0.5, 1.9), pt(0.5, 1.96), pt(-0.5, 1.96)], r0, r0 + 2.1, '#4a3426');
+        tankPair(s, r0 + 2.95);
+      } else {
+        solid(P, [pt(-1.6, -0.9), pt(1.6, -0.9), pt(1.6, 0.9), pt(-1.6, 0.9)], r0, r0 + 0.45, '#8d8b86');
+        tankPair(s, r0 + 0.45);
+      }
+    });
+    place(spotsOf(true, 120), 2, (s) => {
+      const r0 = LOW_TOP - PARAPET_IN;
+      const pt = (a, d) => [s.cx + rx * a + ox * d, s.cz + rz * a + oz * d];
+      solid(P, [pt(-1.6, -0.9), pt(1.6, -0.9), pt(1.6, 0.9), pt(-1.6, 0.9)], r0, r0 + 0.45, '#8d8b86');
+      tankPair(s, r0 + 0.45);
+    });
 
     // Keep trees off the front (the drive and the view of the face)
     avoid.push([at(0, 0), at(plan.frontLen, 0), at(plan.frontLen, 9), at(0, 9)]);

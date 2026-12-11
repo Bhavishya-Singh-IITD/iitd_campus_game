@@ -694,10 +694,15 @@
       "name": "Aravali",
       "landmark": "aravali-hostel",
       "group": "Hostels",
+      "position": {
+        "x": -868.63,
+        "z": -369.98
+      },
       "stand": {
-        "x": -824.8,
-        "z": -403.9
-      }
+        "x": -861.7,
+        "z": -353.37
+      },
+      "note": "In front of the entrance face (same design as Jwalamukhi), facing the name board."
     },
     {
       "name": "Dronagiri",

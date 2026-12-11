@@ -44,6 +44,9 @@ export const HOSTELS = {
   // Jwalamukhi: the owner's ID; its front faces the road to the south (the photo's K.P.
   // Photo Shop is just across it). Entrance at the west end of the long south face.
   'way/358870960': { key: 'jwalamukhi', en: 'JWALAMUKHI', hi: 'ज्वालामुखी', front: [-820.75, -475.99], board: [-808.95, -480.13], low: 31, shopSign: true },
+  // Aravali: same design. Front = the south face of its wide south block (47.8 m), towards
+  // the road; the wings and the middle spine behind it have four floors.
+  'way/358870961': { key: 'aravali', en: 'ARAVALI', hi: 'अरावली', front: [-881.56, -364.61], board: [-868.64, -370.0], low: 29 },
 };
 
 // ---------- Geometry ----------
