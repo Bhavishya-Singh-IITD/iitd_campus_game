@@ -33,9 +33,10 @@ function pointInPolygon(p, x, z) {
 // it is skipped for a player well below it, who walks underneath instead.
 // ranged: [{ polygon, minH, h } | { line, minH, h }] blockers (closed) or railings (open
 // polylines) that stop the player only between heights minH and h (see BODY, STEP_UP).
+// ceilings: [{ polygon, y }] rooms' ceilings: the camera ray stops at them going up.
 // Buildings with `ranged` (overrides.js) work the same way, from 0 (or minHeight) to their
 // height; buildings with `noCollide` are left out.
-export function createCollision(data, { radius = 0.4, extraPolygons = [], trunks = [], walls = [], wallHeight = 0, floors = [], ranged = [] } = {}) {
+export function createCollision(data, { radius = 0.4, extraPolygons = [], trunks = [], walls = [], wallHeight = 0, floors = [], ranged = [], ceilings: extraCeilings = [] } = {}) {
   const grid = new Map(); // key -> { segs: [], polys: [] }
   const cell = (cx, cz) => {
     const k = cellKey(cx, cz);
@@ -80,6 +81,7 @@ export function createCollision(data, { radius = 0.4, extraPolygons = [], trunks
     } else if (b.ranged) addBlocker(b.polygon, b.height, 0, true);
     else addBlocker(b.polygon, b.height);
   }
+  ceilings.push(...extraCeilings); // e.g. the ceiling inside Satpura (camera stays under it)
   for (const r of ranged) {
     if (r.polygon) addBlocker(r.polygon, r.h, r.minH || 0, true);
     else for (let i = 0; i < r.line.length - 1; i++) addSeg(r.line[i], r.line[i + 1], r.h, r.minH || 0, true, true);

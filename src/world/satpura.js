@@ -24,6 +24,9 @@ const PLINTH = 0.45, FLOOR = 3.2;
 const fl = (k) => PLINTH + k * FLOOR;
 const TOP = fl(4) + 0.9; // 14.15 m: brick blocks
 const MID = fl(3) + 1.35; // 11.4 m: sandstone block
+// The entrance in the middle of the sandstone front is open: you walk in (satpuraInside.js).
+export const DOOR = { half: 2.6, top: 3.0 };
+export const SATPURA = { TOP, MID };
 const PARAPET_IN = 0.8;
 const MOD = 3.4, TILE = 4 * MOD;
 
@@ -307,7 +310,7 @@ function materials() {
 }
 
 // ---------- The outline split: brick ring with a notch, and the sandstone block ----------
-function parts(b) {
+export function parts(b) {
   const { centre } = b.styled;
   const f = faceNear(b.polygon, ...centre.face);
   const { s0, s1, depth } = centre;
@@ -349,7 +352,12 @@ function shell(list) {
     }
     {
       // sandstone block: only its front shows (the brick blocks hide the rest)
-      vquad(bucket(B, 'front'), mid[0], mid[1], f.e.nx, f.e.nz, 0, MID, 0, 1, 0, 1);
+      // the front picture, with the entrance left open
+      const { s0, s1 } = b.styled.centre, w = s1 - s0, cm = s0 + w / 2, u = (s) => (s - s0) / w;
+      const e0 = cm - DOOR.half, e1 = cm + DOOR.half, bk = bucket(B, 'front');
+      vquad(bk, f.p(s0, 0), f.p(e0, 0), f.e.nx, f.e.nz, 0, MID, 0, u(e0), 0, 1);
+      vquad(bk, f.p(e1, 0), f.p(s1, 0), f.e.nx, f.e.nz, 0, MID, u(e1), 1, 0, 1);
+      vquad(bk, f.p(e0, 0), f.p(e1, 0), f.e.nx, f.e.nz, DOOR.top, MID, u(e0), u(e1), DOOR.top / MID, 1);
       const { ring, edges } = outline(mid);
       const inner = offsetRing(ring, edges, -0.25);
       alongRing(inner, edges, true, (a, c, nx, nz) => cquad(bucket(B, 'parts'), a, c, nx, nz, MID - 1.0, MID, rgb('#d8c49b')));

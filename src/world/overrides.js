@@ -846,6 +846,7 @@ export function applyOverrides(data) {
     b.styled = s;
     b.kind = 'hostel';
     b.height = s.height;
+    if (s.walkIn) b.noCollide = true; // walls of its own instead (satpuraInside.js)
   }
   // Himadri was moved onto the service road between it and Sahyadri (MOVED_BUILDINGS): end
   // that road north of Himadri, hide the stub into its south wing (which now has the

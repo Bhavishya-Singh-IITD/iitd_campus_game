@@ -98,7 +98,7 @@ export const STYLED = {
   // inner corner of the L (centre: a point on that face, s0-s1 along it, depth); the wing
   // east of wingFrom has the jali; the forecourt fills the corner up to the roads.
   'way/256266967': {
-    style: 'satpura', key: 'satpura', height: 14.15,
+    style: 'satpura', key: 'satpura', height: 14.15, walkIn: true,
     centre: { face: [-470, -351.3], s0: 13.2, s1: 33.7, depth: 14.5 },
     wingFrom: -453.5, wing: [-446, -330],
     court: [[-492, -351.45], [-453, -351.1], [-450.8, -346.3], [-446, -345.2], [-446, -333], [-454.6, -333], [-454.6, -337], [-458.5, -339.6], [-492, -339.6]],

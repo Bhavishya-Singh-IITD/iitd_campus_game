@@ -76,6 +76,10 @@ export function createFollowCamera(camera, dom) {
     get yaw() {
       return yaw;
     },
+    // How far behind the player the camera is right now (after the wall check).
+    get distanceNow() {
+      return current;
+    },
     // Put the camera behind a player who faces `playerYaw`.
     setBehind(playerYaw) {
       yaw = playerYaw + Math.PI;

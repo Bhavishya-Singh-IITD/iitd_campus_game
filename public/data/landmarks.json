@@ -864,6 +864,34 @@
       "lookUp": true
     },
     {
+      "name": "Satpura (inside)",
+      "landmark": "satpura-house",
+      "group": "Hostels",
+      "position": {
+        "x": -463.4,
+        "z": -359.5
+      },
+      "stand": {
+        "x": -463.4,
+        "z": -352.9
+      },
+      "note": "In the lobby of the sandstone block, looking in: office counter, sofa, notice boards, the corridor and the common room door."
+    },
+    {
+      "name": "Satpura room (inside)",
+      "landmark": "satpura-house",
+      "group": "Hostels",
+      "position": {
+        "x": -457.63,
+        "z": -357.35
+      },
+      "stand": {
+        "x": -457.28,
+        "z": -352.95
+      },
+      "note": "Inside the open room next to the lobby, by the window, looking at the bed, the almirah and the open door."
+    },
+    {
       "name": "Shivalik",
       "landmark": "shivalik-hostel",
       "group": "Hostels",

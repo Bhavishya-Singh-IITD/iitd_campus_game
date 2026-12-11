@@ -22,6 +22,7 @@ import { createDograHall } from './world/dograHall.js';
 import { createLHC } from './world/lhc.js';
 import { createDograRoute } from './world/dograRoute.js';
 import { createDograInside } from './world/dograInside.js';
+import { createSatpuraInside } from './world/satpuraInside.js';
 import { createHostels } from './world/hostels.js';
 import { createStyledHostels } from './world/styledHostels.js';
 
@@ -159,6 +160,8 @@ async function start() {
   const hostels = createHostels(scene, campus.data);
   // Hostels with a design file of their own (Kumaon, ...): porches, boards, plants, tanks
   const styled = createStyledHostels(scene, campus.data);
+  // Inside Satpura's sandstone block: lobby, corridor, a room, the common room
+  const satpuraInside = createSatpuraInside(scene, campus.data);
   props = createProps(scene, campus.data);
   const groundText = createGroundText(scene, campus.data);
   createRoadMarkings(scene, campus.shown, { avoid: groundText.textSpots });
@@ -175,8 +178,9 @@ async function start() {
   const plants = createVegetation(scene, campus.shown, { avoid: [...blockers, ...lhc.avoid, ...dograRoute.avoid, ...hostels.avoid, ...styled.avoid], keepClear: jumpViews(landmarks?.jumps) });
   collision = createCollision(campus.data, {
     extraPolygons: blockers,
-    floors: [...lhc.floors, ...dograInside.floors, ...dograRoute.floors, ...hostels.floors, ...styled.floors],
-    ranged: [...dograRoute.ranged, ...dograInside.ranged],
+    floors: [...lhc.floors, ...dograInside.floors, ...dograRoute.floors, ...hostels.floors, ...styled.floors, ...satpuraInside.floors],
+    ranged: [...dograRoute.ranged, ...dograInside.ranged, ...satpuraInside.ranged],
+    ceilings: satpuraInside.ceilings,
     trunks: plants.trunks,
     walls: wall?.segments || [],
     wallHeight: WALL_HEIGHT,
@@ -279,6 +283,9 @@ function animate() {
       // The game pauses while the full map is open.
       player.update(dt, followCam.yaw, collision);
       followCam.update(dt, player.object.position, collision);
+      // In a small room the camera is pulled in to just behind the head: hide the player
+      // then, so the view isn't one big helmet (e.g. the room inside Satpura).
+      player.object.visible = followCam.distanceNow > 1.5;
     }
     minimap?.update(player.object.position, followCam.yaw);
     coords?.update(player.object.position);
