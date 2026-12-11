@@ -85,6 +85,12 @@ export const STYLED = {
     planter: [13, 12, 20, 6.5], rail: [13, 9.5, 24],
     court: [[13, -1, 25, 12], [14, 0, 15, 12]],
   },
+  // Udaigiri: its south face (edge 15), by the same road.
+  'way/358870958': {
+    style: 'girnar', key: 'udaigiri', en: 'UDAIGIRI', height: 27.15,
+    board: [15, 6.2], glass: [15, 1.0, 11.4], door: [15, 15.5],
+    planter: [15, 2.5, 9.5, 3.4], court: [[15, -1, 18, 5.5]],
+  },
 };
 
 // ---------- Geometry ----------

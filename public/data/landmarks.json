@@ -875,10 +875,16 @@
       "name": "Udaigiri",
       "landmark": "udaigiri",
       "group": "Hostels",
+      "position": {
+        "x": -316,
+        "z": -262
+      },
       "stand": {
-        "x": -247.6,
-        "z": -304
-      }
+        "x": -340,
+        "z": -248
+      },
+      "note": "On the road by the south face (same design as Girnar): glass, board and door.",
+      "lookUp": true
     },
     {
       "name": "Vindhyachal",
