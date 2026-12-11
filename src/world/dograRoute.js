@@ -1,39 +1,45 @@
-// The way up to Dogra Hall (owner, 11 Dec): see dograLayout.js for where everything goes.
-// This file builds it in 3D, in the style of the owner's photos:
-// - Central Library's stairs: two straight flights with a landing between, up its north
-//   face to the roof; grey stone treads, a solid pink side wall that is also the parapet;
-// - the library roof: a low sandstone parapet round the edge (open at the stairs and the
-//   bridge) and two cooling towers (photo from the library ramp);
-// - the bridge: open, pink parapets with a steel rail, on pink V-shaped supports;
-// - the landing in front of Dogra Hall's upper door, on round columns, pink parapets;
+// The way up to Dogra Hall (owner, 11 Dec; changed 11 Dec afternoon): see dograLayout.js for
+// where everything goes. This file builds it in 3D, in the style of the owner's photos:
+// - Central Library's stairs: from the ground up to the bridge's end at the library, on the
+//   bridge's north side: a lower flight turned away from the library, a landing (the bend),
+//   an upper flight along the library's east face, a top landing beside the bridge; grey
+//   stone treads, solid pink sandstone sides that are also the parapets, a steel rail;
+// - the bridge: open, pink parapets with a steel rail, on pink V-shaped supports; its north
+//   parapet opens where the library stairs come up;
+// - the landing in front of Dogra Hall's upper door, on round columns, pink parapets; its
+//   north end opens onto the ramp tower;
 // - the door: a granite frame, two open wooden leaves and a "DOGRA HALL" board over it;
-// - the spiral stairs: a concrete ramp winding 1.75 turns round a central column inside a
-//   solid curved wall that rises with it, against the front block's wall (no gap), like the
-//   rounded concrete spiral in the photo.
+// - the ramp tower ("Spiral Stairs"): a concrete ramp winding round a long central wall, a
+//   rounded rectangle in plan, inside a curved wall that rises with it in bands (photos of
+//   the real one), against the front block's wall north of the landing; a flat top over its
+//   south end opens onto the landing.
 // Returns ranged (walls that block only at their own heights), floors (heights for the
 // player) and avoid (keep trees off). Sizes are guesses from photos (TODO owner).
 //
 // Local frames: the wall frame has x = -w (into the hall), z = t (along the wall), y up;
-// the stairs frame has x = l (along the library's north face, west), z = m (out, north).
+// the library frame has x = a (along its east face, south), z = s (into it, west), so the
+// stairs outside it have z = -o.
 
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { box, cylinder, signPlane, signMesh, signTexture } from './shapes.js';
 import {
-  LEVEL, LIBRARY_ID, WALL, GATE, LANDING, BRIDGE, SPIRAL, STAIRS, U, N,
-  routeLayout, stairHeight, stairEnds, SPIRAL_EXIT, spiralHeight,
+  LEVEL, WALL, GATE, LANDING, BRIDGE, U, N, LIBRARY, LIB_AXES, libLocal, wallLocal, routeLayout,
+  LIB_STAIRS, bridgeEdgeW, RAMP, RAMP_C, RAMP_OUT, RAMP_LOOP, RAMP_END, rampHeight, rampPoint,
+  rampPieceStart, rampPieceLen, rampFloor, rampOutline,
 } from './dograLayout.js';
 
 const PINK = 0xd8a091; // pink sandstone of the library's stairs and the bridge (photos)
 const PINK_DARK = 0xc48a7b;
 const TREAD = 0xb9b3a9; // grey stone steps
 const STEEL = 0xc9cdd1;
-const CONCRETE = 0xcdb48f; // the spiral's sandy concrete (photo)
+const CONCRETE = 0xcdb48f; // the ramp tower's sandy concrete (photo)
 const CONCRETE_DARK = 0xa48d72; // undersides
-const SANDSTONE = 0xc9a07e; // library roof parapet
 const GRANITE = 0x6e4a3e;
 const WOOD = 0x6b4328;
 const RAIL = 0.6; // m added on top of every railing collider, so a jump can't clear it
+const PH = 1.05; // parapet height above a deck
+const PT = 0.16; // parapet thickness (bridge, landing)
 
 // ---------- Material: vertex colours that glow a little (no bounce light in this scene) ----------
 let mat = null;
@@ -75,25 +81,61 @@ function sheetGeometry(sh) {
   return g;
 }
 
+function colorize(geo, color) {
+  const g = geo.index ? geo.toNonIndexed() : geo;
+  if (g !== geo) geo.dispose();
+  g.deleteAttribute('uv');
+  const c = new THREE.Color(color);
+  const cols = new Float32Array(g.attributes.position.count * 3);
+  for (let i = 0; i < cols.length; i += 3) cols.set([c.r, c.g, c.b], i);
+  g.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+  return g;
+}
+
 // A shape in the (x, y) plane, made solid from z0 to z1.
 function slab(points, z0, z1, color) {
   const shape = new THREE.Shape(points.map(([x, y]) => new THREE.Vector2(x, y)));
   const g = new THREE.ExtrudeGeometry(shape, { depth: z1 - z0, bevelEnabled: false });
   g.translate(0, 0, z0);
-  const ng = g.index ? g.toNonIndexed() : g;
-  if (ng !== g) g.dispose();
-  ng.deleteAttribute('uv');
-  const c = new THREE.Color(color);
-  const cols = new Float32Array(ng.attributes.position.count * 3);
-  for (let i = 0; i < cols.length; i += 3) cols.set([c.r, c.g, c.b], i);
-  ng.setAttribute('color', new THREE.BufferAttribute(cols, 3));
-  return ng;
+  return colorize(g, color);
+}
+
+// A flat polygon ([x, z] points) made solid from y0 to y1.
+function block(points, y0, y1, color) {
+  const shape = new THREE.Shape(points.map(([x, z]) => new THREE.Vector2(x, -z)));
+  const g = new THREE.ExtrudeGeometry(shape, { depth: y1 - y0, bevelEnabled: false });
+  g.rotateX(-Math.PI / 2);
+  g.translate(0, y0, 0);
+  return colorize(g, color);
 }
 
 // Box between two points in the x-z plane (local), w wide, from y0 to y1.
 function wallBox(p, q, w, y0, y1, color) {
   const len = Math.hypot(q[0] - p[0], q[1] - p[1]);
   return box(len, y1 - y0, w, (p[0] + q[0]) / 2, (y0 + y1) / 2, (p[1] + q[1]) / 2, color, -Math.atan2(q[1] - p[1], q[0] - p[0]));
+}
+
+// Upright wall along p -> q (x-z), w thick (centred on the line), from the ground (or base)
+// up to top heights that change linearly from p to q.
+function sideWall(p, q, w, topP, topQ, color, base = 0) {
+  const len = Math.hypot(q[0] - p[0], q[1] - p[1]);
+  const g = slab([[0, base], [len, base], [len, topQ], [0, topP]], -w / 2, w / 2, color);
+  g.rotateY(-Math.atan2(q[1] - p[1], q[0] - p[0]));
+  g.translate(p[0], 0, p[1]);
+  return g;
+}
+
+// Steel rail along 3D points.
+function rail(points, out, color = STEEL) {
+  for (let i = 0; i < points.length - 1; i++) {
+    const a = new THREE.Vector3(...points[i]), b = new THREE.Vector3(...points[i + 1]);
+    const len = a.distanceTo(b);
+    if (len < 1e-3) continue;
+    const g = new THREE.CylinderGeometry(0.035, 0.035, len, 8);
+    g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize()));
+    g.translate((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2);
+    out.push(colorize(g, color));
+  }
 }
 
 const circle = (cx, cz, r, n = 12) =>
@@ -112,144 +154,99 @@ function frame(origin, xAxis) {
   return { toWorld, toLocal, matrix };
 }
 
-// ---------- Library stairs and roof ----------
-function buildStairs(lay, parts, out) {
-  const fr = frame(lay.ne, lay.v); // x = l, z: the frame's +z must be lay.m (out of the library)
-  const { l0, l1, l2, l3, l4 } = stairEnds();
-  const { width: W, rise, tread, steps } = STAIRS;
-  // z axis of this frame = (sin, cos) of theta; check it points out, otherwise mirror m
-  const zw = fr.toWorld([0, 1]);
-  const sign = (zw[0] - lay.ne[0]) * lay.m[0] + (zw[1] - lay.ne[1]) * lay.m[1] > 0 ? 1 : -1;
-  const Z = (m) => m * sign;
+// ---------- Library stairs ----------
+function buildLibStairs(st, parts, out) {
+  const fr = frame(LIBRARY.from, LIB_AXES.U); // local x = a, z = s (= -o)
+  const L = ([a, o]) => [a, -o];
   const local = [];
-  const flight = (from, base) => {
-    for (let k = 0; k < steps; k++) {
-      const a = from + k * tread, h = base + rise * (k + 1);
-      local.push(box(tread, h - 0.05, W - 0.18, a + tread / 2, (h - 0.05) / 2, Z((W - 0.18) / 2), PINK_DARK));
-      local.push(box(tread + 0.03, 0.05, W - 0.18, a + tread / 2 - 0.015, h - 0.025, Z((W - 0.18) / 2), TREAD));
-    }
-  };
-  flight(l0, 0);
-  flight(l2, rise * steps);
-  const landingBox = (a0, a1, h) => {
-    local.push(box(a1 - a0, h - 0.05, W - 0.18, (a0 + a1) / 2, (h - 0.05) / 2, Z((W - 0.18) / 2), PINK_DARK));
-    local.push(box(a1 - a0, 0.05, W - 0.18, (a0 + a1) / 2, h - 0.025, Z((W - 0.18) / 2), TREAD));
-  };
-  landingBox(l1, l2, rise * steps);
-  landingBox(l3, l4 - 0.18, LEVEL);
-  // Outer side wall = parapet: from the ground to 1 m over the steps (sloped along the flights)
-  const top = 1.0;
-  const side = [[l0, 0], [l4, 0], [l4, LEVEL + top], [l3, LEVEL + top], [l2, rise * steps + top], [l1, rise * steps + top], [l0, top]];
-  const z0 = Math.min(Z(W - 0.18), Z(W)), z1 = Math.max(Z(W - 0.18), Z(W));
-  local.push(slab(side, z0, z1, PINK));
-  // End wall at the top
-  local.push(box(0.18, LEVEL + top, W, l4 - 0.09, (LEVEL + top) / 2, Z(W / 2), PINK));
-  // Steel handrail on the side wall's top
-  const rail = [[l0, top + 0.05], [l1, rise * steps + top + 0.05], [l2, rise * steps + top + 0.05], [l3, LEVEL + top + 0.05], [l4, LEVEL + top + 0.05]];
-  for (let i = 0; i < rail.length - 1; i++) {
-    const [a0, y0] = rail[i], [a1, y1] = rail[i + 1];
-    const len = Math.hypot(a1 - a0, y1 - y0);
-    const g = new THREE.CylinderGeometry(0.035, 0.035, len, 8);
-    g.rotateZ(-Math.PI / 2 + Math.atan2(y1 - y0, a1 - a0));
-    g.translate((a0 + a1) / 2, (y0 + y1) / 2, Z(W - 0.09));
-    const ng = g.toNonIndexed();
-    g.dispose();
-    ng.deleteAttribute('uv');
-    const c = new THREE.Color(STEEL), cols = new Float32Array(ng.attributes.position.count * 3);
-    for (let j = 0; j < cols.length; j += 3) cols.set([c.r, c.g, c.b], j);
-    ng.setAttribute('color', new THREE.BufferAttribute(cols, 3));
-    local.push(ng);
+  const { W, o0, o1, aN0, aN1, aT, a1, d, e, Q1, Q2, B1, B2, run, mid } = st;
+  const { rise, tread, steps } = LIB_STAIRS;
+  const SW = 0.18; // side wall thickness (inside the stairs' width)
+  const TOP = 1.0; // parapet above the treads
+  // Upper flight: steps along the face, a1 (foot, north) to aT (top)
+  for (let k = 0; k < steps; k++) {
+    const a = a1 + k * tread, h = mid + rise * (k + 1);
+    const zc = -(o0 + (W - SW) / 2), wd = W - SW;
+    local.push(box(tread, h - 0.05, wd, a + tread / 2, (h - 0.05) / 2, zc, PINK_DARK));
+    local.push(box(tread + 0.03, 0.05, wd, a + tread / 2 - 0.015, h - 0.025, zc, TREAD));
   }
+  // Top landing (its south edge follows the bridge's north edge) and the bend landing
+  local.push(block(st.topPoly.map(L), 0, LEVEL - 0.05, PINK_DARK));
+  local.push(block(st.topPoly.map(L), LEVEL - 0.05, LEVEL, TREAD));
+  local.push(block(st.bendPoly.map(L), 0, mid - 0.05, PINK_DARK));
+  local.push(block(st.bendPoly.map(L), mid - 0.05, mid, TREAD));
+  // Lower flight: steps along d from the top edge (Q1-Q2) down to the foot
+  const ang = -Math.atan2(-d[1], d[0]); // local direction of d is (d[0], -d[1])
+  for (let k = 0; k < steps; k++) {
+    const h = rise * (steps - k);
+    const v = (k + 0.5) * tread;
+    const c = [Q1[0] + d[0] * v + e[0] * (W / 2), Q1[1] + d[1] * v + e[1] * (W / 2)];
+    const [x, z] = L(c);
+    local.push(box(tread, h - 0.05, W - 2 * SW, x, (h - 0.05) / 2, z, PINK_DARK, ang));
+    local.push(box(tread + 0.03, 0.05, W - 2 * SW, x, h - 0.025, z, TREAD, ang));
+  }
+  // Side walls = parapets: upper flight and top landing on the outer side (the library is the
+  // inner side), the bend landing's outer edge, both sides of the lower flight
+  const oW = o1 - SW / 2;
+  const upperTop = (a) => (a >= aT ? LEVEL : mid + rise * Math.min(steps, Math.max(0, Math.floor((a - a1) / tread) + 1))) + TOP;
+  const profile = [[a1, 0], [aN1, 0], [aN1, LEVEL + TOP], [aT, LEVEL + TOP], [a1, mid + TOP]];
+  local.push(slab(profile, -o1, -(o1 - SW), PINK));
+  // Bend landing's outer edge P2 -> Q2: nb = out of the landing; the wall stands just inside
+  const P2 = [a1, o1];
+  const bc = st.bendPoly.reduce((t, p) => [t[0] + p[0] / 4, t[1] + p[1] / 4], [0, 0]);
+  const bl = Math.hypot(Q2[0] - P2[0], Q2[1] - P2[1]);
+  let nb = [-(Q2[1] - P2[1]) / bl, (Q2[0] - P2[0]) / bl];
+  if (nb[0] * (bc[0] - P2[0]) + nb[1] * (bc[1] - P2[1]) > 0) nb = [-nb[0], -nb[1]];
+  const off = (p, n, k) => [p[0] - n[0] * k, p[1] - n[1] * k];
+  local.push(sideWall(L(off(P2, nb, SW / 2)), L(off(Q2, nb, SW / 2)), SW, mid + TOP, mid + TOP, PINK));
+  // lower flight sides
+  const inA = [Q1[0] + e[0] * SW / 2, Q1[1] + e[1] * SW / 2], inB = [B1[0] + e[0] * SW / 2, B1[1] + e[1] * SW / 2];
+  const ouA = [Q2[0] - e[0] * SW / 2, Q2[1] - e[1] * SW / 2], ouB = [B2[0] - e[0] * SW / 2, B2[1] - e[1] * SW / 2];
+  local.push(sideWall(L(inA), L(inB), SW, mid + TOP, rise + TOP, PINK));
+  local.push(sideWall(L(ouA), L(ouB), SW, mid + TOP, rise + TOP, PINK));
+  // Steel handrails on the parapets
+  const r3 = ([a, o], y) => [a, y + 0.05, -o];
+  rail([r3([a1, oW], mid + TOP), r3([aT, oW], LEVEL + TOP), r3([aN1, oW], LEVEL + TOP)], local);
+  rail([r3(off(P2, nb, SW / 2), mid + TOP), r3(off(Q2, nb, SW / 2), mid + TOP)], local);
+  rail([r3(inA, mid + TOP), r3(inB, rise + TOP)], local);
+  rail([r3(ouA, mid + TOP), r3(ouB, rise + TOP)], local);
+
   const geo = mergeGeometries(local, false);
   local.forEach((g) => g.dispose());
   geo.applyMatrix4(fr.matrix);
   parts.push(geo);
 
-  // Collision: the side wall in 1.5 m pieces as tall as the steps there (+ parapet), the top
-  // end wall; the bottom stays open. Floor: the step heights.
-  const P = (l, m) => lay.stairPoint(l, m);
-  for (let a = l0; a < l4 - 1e-6; a += 1.5) {
-    const b = Math.min(l4, a + 1.5);
-    out.ranged.push({ line: [P(a, W - 0.09), P(b, W - 0.09)], minH: 0, h: stairHeight(b) + top + RAIL });
-  }
-  out.ranged.push({ line: [P(l4 - 0.09, 0), P(l4 - 0.09, W)], minH: 0, h: LEVEL + top + RAIL });
-  const v = lay.v;
-  out.floors.push({
-    polygon: [P(l0, 0), P(l4, 0), P(l4, W), P(l0, W)],
-    at: (x, z) => stairHeight((x - lay.ne[0]) * v[0] + (z - lay.ne[1]) * v[1]),
-  });
-  out.avoid.push([P(l0 - 1.5, -0.5), P(l4 + 1, -0.5), P(l4 + 1, W + 1), P(l0 - 1.5, W + 1)]);
-  return { gap: [l3 + 0.1, l4 - 0.2] };
+  // Collision: side walls in pieces as tall as the steps there (+ parapet); the foot stays open.
+  const P = st.P;
+  const pieces = (p, q, hAt) => {
+    const len = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.max(1, Math.ceil(len / 1.5));
+    for (let i = 0; i < n; i++) {
+      const A = [p[0] + ((q[0] - p[0]) * i) / n, p[1] + ((q[1] - p[1]) * i) / n];
+      const B = [p[0] + ((q[0] - p[0]) * (i + 1)) / n, p[1] + ((q[1] - p[1]) * (i + 1)) / n];
+      out.ranged.push({ line: [P(A), P(B)], minH: 0, h: Math.max(hAt(A), hAt(B)) + RAIL });
+    }
+  };
+  pieces([a1, oW], [aN1 + 0.05, oW], ([a]) => upperTop(a));
+  pieces(off(P2, nb, SW / 2), off(Q2, nb, SW / 2), () => mid + TOP);
+  const lowerTop = ([a, o]) => st.lowerAt(a, o) + TOP;
+  pieces(inA, inB, lowerTop);
+  pieces(ouA, ouB, lowerTop);
+  // The top landing's solid body under its open edge onto the bridge: blocks walkers on the
+  // ground under the bridge, not those up on the deck
+  out.ranged.push({ line: [P([aN0 + 0.05, -0.1]), P([aN1 + 0.05, o1 + 0.05])], minH: 0, h: LEVEL - 0.7 });
+  const at = (fn) => (x, z) => {
+    const [a, s] = libLocal([x, z]);
+    return fn(a, -s);
+  };
+  out.floors.push({ polygon: st.topPoly.map(P), y: LEVEL });
+  out.floors.push({ polygon: st.upperPoly.map(P), at: at((a) => st.upperAt(a)) });
+  out.floors.push({ polygon: st.bendPoly.map(P), y: mid });
+  out.floors.push({ polygon: st.lowerPoly.map(P), at: at((a, o) => st.lowerAt(a, o)) });
+  // Keep trees off (a little round the stairs)
+  out.avoid.push([[aN0 + 1, -0.5], [aN1 + 1, o1 + 1.2], [a1, o1 + 1.2], [Q2[0] + e[0], Q2[1] + e[1] + 1], [B2[0] - 1.2, B2[1] + 1.2], [B1[0] - 1.2, B1[1]], [B1[0] - 1.2, -0.5]].map(P));
 }
 
-// Parapet round the library roof, open where the stairs and the bridge come in.
-function buildRoof(lay, library, parts, out, stairGap) {
-  const ring = library.polygon;
-  const inside = (x, z) => {
-    let c = false;
-    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-      const [xi, zi] = ring[i], [xj, zj] = ring[j];
-      if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) c = !c;
-    }
-    return c;
-  };
-  const inBridge = ([x, z]) => {
-    const dx = x - WALL.from[0], dz = z - WALL.from[1];
-    const t = dx * U[0] + dz * U[1];
-    return Math.abs(t - GATE.t) < BRIDGE.half - 0.05;
-  };
-  const inStairs = ([x, z]) => {
-    const l = (x - lay.ne[0]) * lay.v[0] + (z - lay.ne[1]) * lay.v[1];
-    const m = (x - lay.ne[0]) * lay.m[0] + (z - lay.ne[1]) * lay.m[1];
-    return Math.abs(m) < 0.3 && l > stairGap[0] && l < stairGap[1];
-  };
-  const H = 1.0, T = 0.25;
-  const y0 = LEVEL;
-  for (let i = 0; i < ring.length; i++) {
-    const a = ring[i], b = ring[(i + 1) % ring.length];
-    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    const ux = (b[0] - a[0]) / len, uz = (b[1] - a[1]) / len;
-    let nx = -uz, nz = ux; // towards the inside
-    if (!inside(a[0] + ux * len * 0.5 + nx * 0.5, a[1] + uz * len * 0.5 + nz * 0.5)) { nx = -nx; nz = -nz; }
-    const step = 0.1, n = Math.max(1, Math.round(len / step));
-    let run = null;
-    const flush = (end) => {
-      if (run == null) return;
-      const p = [a[0] + ux * run, a[1] + uz * run], q = [a[0] + ux * end, a[1] + uz * end];
-      if (end - run > 0.2) {
-        const off = (pt) => [pt[0] + nx * T / 2, pt[1] + nz * T / 2];
-        parts.push(wallBox(off(p), off(q), T, y0, y0 + H, SANDSTONE));
-        parts.push(wallBox(off(p), off(q), T + 0.08, y0 + H, y0 + H + 0.06, 0xd9b896)); // coping
-        out.ranged.push({ line: [p, q], minH: y0 - 0.1, h: y0 + H + RAIL });
-      }
-      run = null;
-    };
-    for (let k = 0; k < n; k++) {
-      const s = ((k + 0.5) / n) * len;
-      const pt = [a[0] + ux * s, a[1] + uz * s];
-      const open = (inBridge(pt) && Math.abs((pt[0] - WALL.from[0]) * N[0] + (pt[1] - WALL.from[1]) * N[1]) > LANDING.depth) || inStairs(pt);
-      if (open) flush((k / n) * len);
-      else if (run == null) run = (k / n) * len;
-    }
-    flush(len);
-  }
-  // Roof floor (upper: the ground under it is the library itself, but keep the rule)
-  out.floors.push({ polygon: ring, y: LEVEL, upper: true });
-
-  // Two cooling towers near the west end (photo from the library ramp)
-  for (const [l, m] of [[30, -9], [36.5, -9]]) {
-    const [x, z] = lay.stairPoint(l, m);
-    if (!inside(x, z)) continue;
-    parts.push(cylinder(1.7, 1.9, 2.6, x, LEVEL + 1.3, z, 0x8f9a8c, 16));
-    parts.push(cylinder(1.75, 1.75, 0.25, x, LEVEL + 2.7, z, 0x6f7a6c, 16));
-    parts.push(cylinder(1.2, 1.4, 1.0, x, LEVEL + 3.3, z, 0x9aa596, 16));
-    parts.push(cylinder(0.9, 0.9, 0.1, x, LEVEL + 3.85, z, 0x3a3f3a, 16));
-    for (const [ox, oz] of [[1.5, 1.5], [-1.5, 1.5], [1.5, -1.5], [-1.5, -1.5]]) parts.push(box(0.12, 0.6, 0.12, x + ox, LEVEL + 0.3, z + oz, 0x555a55));
-    out.ranged.push({ polygon: circle(x, z, 2.0, 10), minH: LEVEL - 0.2, h: LEVEL + 4 });
-  }
-}
-
-// ---------- Near Dogra Hall's wall: bridge, landing, door, spiral ----------
+// ---------- Near Dogra Hall's wall: bridge, landing, door, ramp tower ----------
 function buildNearWall(lay, parts, out, scene) {
   // Wall frame: x = -w, z = t
   const fr = frame(WALL.from, [-N[0], -N[1]]);
@@ -257,14 +254,16 @@ function buildNearWall(lay, parts, out, scene) {
   const W = (x, z) => fr.toWorld([x, z]);
   const T0 = GATE.t - BRIDGE.half, T1 = GATE.t + BRIDGE.half;
   const xB = -lay.bridgeEnd, xL = -LANDING.depth; // bridge from xB to xL; landing from xL to 0
-  const DECK = 0.55, PH = 1.05, PT = 0.16; // deck thickness, parapet height and thickness
+  const DECK = 0.55;
 
-  // Bridge deck and parapets
+  // Bridge deck and parapets; the north parapet stops where the library stairs' top landing
+  // joins the bridge (its outer edge: LIB_STAIRS width out from the library's face)
+  const xCut = -bridgeEdgeW(-1, LIB_STAIRS.gap + LIB_STAIRS.width);
   local.push(box(xL - xB + 0.3, DECK, T1 - T0, (xB - 0.3 + xL) / 2, LEVEL - DECK / 2, GATE.t, PINK_DARK));
   local.push(box(xL - xB + 0.3, 0.04, T1 - T0 - 2 * PT, (xB - 0.3 + xL) / 2, LEVEL + 0.02, GATE.t, TREAD));
-  for (const z of [T0 + PT / 2, T1 - PT / 2]) {
-    local.push(box(xL - xB, PH, PT, (xB + xL) / 2, LEVEL + PH / 2, z, PINK));
-    local.push(box(xL - xB, 0.06, 0.08, (xB + xL) / 2, LEVEL + PH + 0.06, z, STEEL));
+  for (const [z, x0] of [[T0 + PT / 2, xCut], [T1 - PT / 2, xB]]) {
+    local.push(box(xL - x0, PH, PT, (x0 + xL) / 2, LEVEL + PH / 2, z, PINK));
+    local.push(box(xL - x0, 0.06, 0.08, (x0 + xL) / 2, LEVEL + PH + 0.06, z, STEEL));
   }
   // V-shaped supports (photos): two legs from one foot up to the deck's edges
   const legs = [xB + (xL - xB) * 0.32, xB + (xL - xB) * 0.7];
@@ -275,33 +274,22 @@ function buildNearWall(lay, parts, out, scene) {
       const g = new THREE.BoxGeometry(0.45, len, 0.38);
       g.rotateX(side * ang);
       g.translate(x, hy / 2, GATE.t + (side * spread) / 2);
-      const ng = g.toNonIndexed();
-      g.dispose();
-      ng.deleteAttribute('uv');
-      const c = new THREE.Color(PINK), cols = new Float32Array(ng.attributes.position.count * 3);
-      for (let j = 0; j < cols.length; j += 3) cols.set([c.r, c.g, c.b], j);
-      ng.setAttribute('color', new THREE.BufferAttribute(cols, 3));
-      local.push(ng);
+      local.push(colorize(g, PINK));
     }
     local.push(box(0.7, 0.3, 0.7, x, 0.15, GATE.t, PINK_DARK)); // foot
     local.push(box(0.5, 0.35, T1 - T0 - 0.2, x, hy - 0.17, GATE.t, PINK_DARK)); // beam under the deck
     out.ranged.push({ polygon: [W(x - 0.35, GATE.t - 0.75), W(x + 0.35, GATE.t - 0.75), W(x + 0.35, GATE.t + 0.75), W(x - 0.35, GATE.t + 0.75)], minH: 0, h: hy - 0.3 });
   }
-  for (const z of [T0, T1]) out.ranged.push({ line: [W(xB - 0.3, z), W(xL, z)], minH: LEVEL - 0.1, h: LEVEL + PH + RAIL });
+  out.ranged.push({ line: [W(xCut - 0.05, T0), W(xL, T0)], minH: LEVEL - 0.1, h: LEVEL + PH + RAIL });
+  out.ranged.push({ line: [W(xB - 0.3, T1), W(xL, T1)], minH: LEVEL - 0.1, h: LEVEL + PH + RAIL });
   out.floors.push({ polygon: [W(xB - 0.4, T0), W(xL, T0), W(xL, T1), W(xB - 0.4, T1)], y: LEVEL, upper: true });
   out.avoid.push([W(xB, T0 - 1.5), W(xL + 0.5, T0 - 1.5), W(xL + 0.5, T1 + 1.5), W(xB, T1 + 1.5)]);
 
-  // Spiral exit gap on its round wall, and where that leaves the landing's south end open
-  const { t: tc, w: wc } = lay.spiralLocal;
-  const xc = -wc, zc = tc, R = SPIRAL.r;
-  const dirL = (psi) => [-Math.cos(psi), Math.sin(psi)]; // local direction at angle psi (see dograLayout.js)
-  const gapA = dirL(SPIRAL_EXIT - 0.35), gapB = dirL(SPIRAL_EXIT + 0.35);
-  const gx = [xc + gapA[0] * R, xc + gapB[0] * R].sort((a, b) => a - b); // x range of the exit gap
-
   // Landing deck, columns, parapets
   const LZ0 = LANDING.t0, LZ1 = LANDING.t1;
-  local.push(box(LANDING.depth, DECK, LZ1 + 0.25 - LZ0, xL / 2, LEVEL - DECK / 2, (LZ0 + LZ1 + 0.25) / 2, PINK_DARK));
-  local.push(box(LANDING.depth - 0.02, 0.04, LZ1 + 0.25 - LZ0 - 0.1, xL / 2, LEVEL + 0.02, (LZ0 + LZ1 + 0.25) / 2, TREAD));
+  const wc = RAMP_C.w;
+  local.push(box(LANDING.depth, DECK, LZ1 + 0.05 - LZ0, xL / 2, LEVEL - DECK / 2, (LZ0 + LZ1 + 0.05) / 2, PINK_DARK));
+  local.push(box(LANDING.depth - 0.02, 0.04, LZ1 + 0.05 - LZ0 - 0.1, xL / 2, LEVEL + 0.02, (LZ0 + LZ1 + 0.05) / 2, TREAD));
   for (const z of [LZ0 + 0.5, GATE.t, LZ1 - 0.45]) {
     local.push(cylinder(0.3, 0.3, LEVEL - DECK, xL + 0.45, (LEVEL - DECK) / 2, z, PINK, 14));
     out.ranged.push({ polygon: circle(...W(xL + 0.45, z), 0.36, 8), minH: 0, h: LEVEL - DECK - 0.3 });
@@ -314,11 +302,12 @@ function buildNearWall(lay, parts, out, scene) {
   const xe = xL + PT / 2;
   parapet([xe, LZ0], [xe, T0]);
   parapet([xe, T1], [xe, LZ1]);
-  parapet([0, LZ0 + PT / 2], [xL, LZ0 + PT / 2]);
-  // South end: closed except where the spiral's exit opens onto it
-  if (gx[1] < -0.3) parapet([gx[1] + 0.05, LZ1 + 0.05], [0, LZ1 + 0.05]);
-  if (gx[0] > xL + 0.15) parapet([xL, LZ1 + 0.05], [gx[0] - 0.05, LZ1 + 0.05]);
-  out.floors.push({ polygon: [W(xL, LZ0), W(0.05, LZ0), W(0.05, LZ1 + 0.3), W(xL, LZ1 + 0.3)], y: LEVEL, upper: true });
+  // North end: open from the wall to the tower's core line (the ramp tower's flat top comes
+  // in there); the tower's own top wall covers the next 0.6 m; a parapet from there out.
+  parapet([-(wc + RAMP.b), LZ0 + PT / 2], [xL, LZ0 + PT / 2]);
+  // South end: closed now (the spiral used to come in there)
+  parapet([0, LZ1 + 0.05 - PT / 2], [xL, LZ1 + 0.05 - PT / 2]);
+  out.floors.push({ polygon: [W(xL, LZ0), W(0.05, LZ0), W(0.05, LZ1 + 0.05), W(xL, LZ1 + 0.05)], y: LEVEL, upper: true });
   // Threshold through the wall into the hall
   out.floors.push({ polygon: [W(-0.05, GATE.t - GATE.half), W(0.9, GATE.t - GATE.half), W(0.9, GATE.t + GATE.half), W(-0.05, GATE.t + GATE.half)], y: LEVEL, upper: true });
   out.avoid.push([W(xL - 1, LZ0 - 1), W(0, LZ0 - 1), W(0, LZ1 + 1), W(xL - 1, LZ1 + 1)]);
@@ -342,85 +331,7 @@ function buildNearWall(lay, parts, out, scene) {
   scene.add(signMesh(tex, [signPlane(bw, bh, -0.17, by, GATE.t, -Math.PI / 2), signPlane(bw - 1.2, 0.48, 0.56, GT + 0.27, GATE.t, Math.PI / 2)], fr.matrix, 'Dogra Hall door board'));
   local.push(box(0.05, bh + 0.1, bw + 0.1, -0.14, by, GATE.t, 0x16325c)); // board backing
 
-  // ----- Spiral stairs -----
-  const sh = sheet();
-  const rIn = SPIRAL.column, rW = R - SPIRAL.wall;
-  const psiMax = SPIRAL_EXIT + 0.45;
-  const at = (r, psi, y) => { const d = dirL(psi); return [xc + d[0] * r, y, zc + d[1] * r]; };
-  const STEP = 0.07;
-  const n = Math.ceil(psiMax / STEP);
-  const UNDER = 0.32;
-  for (let i = 0; i < n; i++) {
-    const p0 = i * STEP, p1 = Math.min(psiMax, (i + 1) * STEP);
-    const h0 = spiralHeight(p0), h1 = spiralHeight(p1);
-    // Ramp: top, underside
-    face(sh, [at(rIn, p0, h0), at(rW, p0, h0), at(rW, p1, h1), at(rIn, p1, h1)], [0, 1, 0], i % 2 ? 0xbfae95 : 0xc4b39a);
-    if (h0 > 0.05) face(sh, [at(rIn, p0, h0 - UNDER), at(rW, p0, h0 - UNDER), at(rW, p1, h1 - UNDER), at(rIn, p1, h1 - UNDER)], [0, -1, 0], CONCRETE_DARK);
-    // Round wall: open at the entrance (first 0.75 rad) and at the exit; solid to the ground
-    // on the first turn, a band round the ramp after that
-    const pm = (p0 + p1) / 2;
-    if (pm < 0.75 || Math.abs(pm - SPIRAL_EXIT) < 0.35) continue;
-    const b0 = pm < Math.PI * 2 ? 0 : h0 - UNDER, b1 = pm < Math.PI * 2 ? 0 : h1 - UNDER;
-    const t0 = h0 + PH, t1 = h1 + PH;
-    const dm = dirL(pm);
-    face(sh, [at(R, p0, b0), at(R, p1, b1), at(R, p1, t1), at(R, p0, t0)], [dm[0], 0, dm[1]], CONCRETE);
-    face(sh, [at(rW, p0, b0), at(rW, p1, b1), at(rW, p1, t1), at(rW, p0, t0)], [-dm[0], 0, -dm[1]], 0xd6c09c);
-    face(sh, [at(rW, p0, t0), at(R, p0, t0), at(R, p1, t1), at(rW, p1, t1)], [0, 1, 0], 0xdcc7a4);
-    if (b0 > 0.05) face(sh, [at(rW, p0, b0), at(R, p0, b0), at(R, p1, b1), at(rW, p1, b1)], [0, -1, 0], CONCRETE_DARK);
-  }
-  // End faces of the wall at the gaps
-  for (const psi of [0.75, SPIRAL_EXIT - 0.35, SPIRAL_EXIT + 0.35]) {
-    const h = spiralHeight(psi), b = psi < Math.PI * 2 ? 0 : h - UNDER, d = dirL(psi);
-    const tn = [d[1], 0, -d[0]];
-    face(sh, [at(rW, psi, b), at(R, psi, b), at(R, psi, h + PH), at(rW, psi, h + PH)], tn, CONCRETE);
-    face(sh, [at(rW, psi, b), at(R, psi, b), at(R, psi, h + PH), at(rW, psi, h + PH)], tn.map((c) => -c), CONCRETE);
-  }
-  // Wall under the ramp's start (so nobody walks in under the higher turn) and the end wall at the top
-  const radial = (psi, y0, y1, color) => {
-    const d = dirL(psi), tn = [d[1], 0, -d[0]];
-    for (const s of [1, -1]) face(sh, [at(rIn, psi, y0), at(R, psi, y0), at(R, psi, y1), at(rIn, psi, y1)], tn.map((c) => c * s), color);
-  };
-  const hUnder = spiralHeight(Math.PI * 2) - UNDER;
-  radial(0, 0, hUnder, CONCRETE);
-  radial(psiMax, LEVEL - UNDER, LEVEL + PH, CONCRETE);
-  local.push(sheetGeometry(sh));
-  local.push(cylinder(rIn, rIn, LEVEL + 1.3, xc, (LEVEL + 1.3) / 2, zc, 0xc2aa86, 20)); // central column
-  local.push(cylinder(rIn + 0.1, rIn + 0.1, 0.15, xc, LEVEL + 1.35, zc, 0xd2bc98, 20));
-
-  // Spiral collision: column, round wall in pieces (each at its own height), the two radial walls
-  out.ranged.push({ polygon: circle(...W(xc, zc), rIn, 12), minH: 0, h: LEVEL + 1.6 });
-  const Rc = R - SPIRAL.wall / 2;
-  const cs = 0.13;
-  for (let p = 0.75; p < psiMax - 1e-6; p += cs) {
-    const q = Math.min(psiMax, p + cs), pm = (p + q) / 2;
-    if (Math.abs(pm - SPIRAL_EXIT) < 0.35) continue;
-    const h = spiralHeight(pm);
-    const a = dirL(p), b = dirL(q);
-    out.ranged.push({
-      line: [W(xc + a[0] * Rc, zc + a[1] * Rc), W(xc + b[0] * Rc, zc + b[1] * Rc)],
-      minH: pm < Math.PI * 2 ? 0 : h - 0.45,
-      h: h + PH + RAIL,
-    });
-  }
-  const d0 = dirL(0), dT = dirL(psiMax);
-  out.ranged.push({ line: [W(xc + d0[0] * rIn, zc + d0[1] * rIn), W(xc + d0[0] * R, zc + d0[1] * R)], minH: 0, h: hUnder });
-  out.ranged.push({ line: [W(xc + dT[0] * rIn, zc + dT[1] * rIn), W(xc + dT[0] * R, zc + dT[1] * R)], minH: spiralHeight(psiMax - Math.PI * 2) + 1.9, h: LEVEL + PH + RAIL });
-  // Floor: the turn nearest to the player's height
-  out.floors.push({
-    polygon: circle(...W(xc, zc), R, 28),
-    at: (x, z, y) => {
-      const [lx, lz] = fr.toLocal([x, z]);
-      let psi = Math.atan2(lz - zc, -(lx - xc));
-      if (psi < 0) psi += Math.PI * 2;
-      let best = spiralHeight(psi);
-      if (psi + Math.PI * 2 <= psiMax) {
-        const up = spiralHeight(psi + Math.PI * 2);
-        if (Math.abs(up - y) < Math.abs(best - y)) best = up;
-      }
-      return best;
-    },
-  });
-  out.avoid.push(circle(...W(xc, zc), R + 1.5, 16));
+  buildRampTower(local, out, W);
 
   const geo = mergeGeometries(local, false);
   local.forEach((g) => g.dispose());
@@ -428,25 +339,146 @@ function buildNearWall(lay, parts, out, scene) {
   parts.push(geo);
 }
 
-// ---------- Main ----------
-export function createDograRoute(scene, data) {
-  const out = { ranged: [], floors: [], avoid: [] };
-  const library = data.buildings.find((b) => b.id === LIBRARY_ID);
-  if (!library) {
-    console.warn('Dogra route: Central Library not found');
-    return out;
+// ---------- Ramp tower ----------
+// Built in the wall frame's local coordinates (x = -w, z = t); W(x, z) -> world.
+function buildRampTower(local, out, W) {
+  const { t: tc, w: wc } = RAMP_C;
+  const A = RAMP.a, Bc = RAMP.b, RW = RAMP.width, RO = RAMP_OUT;
+  const UNDER = 0.32; // ramp slab thickness
+  const L2 = RAMP_LOOP * 2;
+  const P6 = RAMP_LOOP + rampPieceStart(6); // the flat top's wall starts here (after the exit)
+  const T = (s, r, y) => {
+    const { p } = rampPoint(s, r);
+    return [-p[1], y, p[0]];
+  };
+  const nrm = (s) => {
+    const { n } = rampPoint(s, 0);
+    return [-n[1], 0, n[0]];
+  };
+  // Sample points along s: every `ds` plus every piece boundary and the given breaks
+  const samples = (s0, s1, ds, breaks = []) => {
+    const set = new Set([s0, s1]);
+    for (let s = s0; s < s1; s += ds) set.add(+s.toFixed(4));
+    for (let k = 0; k * RAMP_LOOP <= s1; k++) for (let i = 0; i < 8; i++) {
+      const b = k * RAMP_LOOP + rampPieceStart(i);
+      if (b > s0 && b < s1) set.add(b);
+    }
+    for (const b of breaks) if (b > s0 && b < s1) set.add(b);
+    return [...set].sort((p, q) => p - q);
+  };
+  const sh = sheet();
+  // Ramp: top and underside, from the foot to the end of the inner side one loop up
+  const rs = samples(0, RAMP_END, 0.3, [RAMP_END - RAMP.flat]);
+  for (let i = 0; i < rs.length - 1; i++) {
+    const p = rs[i], q = rs[i + 1];
+    const h0 = rampHeight(p), h1 = rampHeight(q);
+    face(sh, [T(p, 0, h0), T(p, RW, h0), T(q, RW, h1), T(q, 0, h1)], [0, 1, 0], i % 2 ? 0xbfae95 : 0xc4b39a);
+    if (h0 > 0.05) face(sh, [T(p, 0, h0 - UNDER), T(p, RW, h0 - UNDER), T(q, RW, h1 - UNDER), T(q, 0, h1 - UNDER)], [0, -1, 0], CONCRETE_DARK);
   }
-  const lay = routeLayout(library);
+  // Flat top over the south end (pieces 6 and 7 one loop up) ...
+  const ts = samples(P6, L2, 0.3);
+  for (let i = 0; i < ts.length - 1; i++) {
+    const p = ts[i], q = ts[i + 1];
+    face(sh, [T(p, 0, LEVEL), T(p, RO, LEVEL), T(q, RO, LEVEL), T(q, 0, LEVEL)], [0, 1, 0], 0xc4b39a);
+    face(sh, [T(p, 0, LEVEL - UNDER), T(p, RO, LEVEL - UNDER), T(q, RO, LEVEL - UNDER), T(q, 0, LEVEL - UNDER)], [0, -1, 0], CONCRETE_DARK);
+  }
+  // ... and the square deck where the inner side runs straight on to the landing (exit)
+  const ex0 = tc + A, ex1 = LANDING.t0 + 0.02, ew0 = RAMP.gap, ew1 = wc - Bc;
+  local.push(box(ew1 - ew0, UNDER, ex1 - ex0, -(ew0 + ew1) / 2, LEVEL - UNDER / 2, (ex0 + ex1) / 2, 0xbfae95));
+  local.push(box(ew1 - ew0, 0.03, ex1 - ex0, -(ew0 + ew1) / 2, LEVEL + 0.015, (ex0 + ex1) / 2, 0xc4b39a));
+
+  // Outer wall: solid to the ground on the first loop (open at the foot), then a band that
+  // rises with the ramp, then the flat top's wall; open at the exit.
+  const PHT = PH; // wall top above the ramp
+  const wallSpan = (s) => {
+    if (s < RAMP.entry) return null;
+    if (s < RAMP_LOOP) return [0, rampHeight(s) + PHT];
+    if (s <= RAMP_END) return [rampHeight(s) - UNDER, rampHeight(s) + PHT];
+    if (s < P6) return null;
+    return [LEVEL - UNDER, LEVEL + PHT];
+  };
+  const ws = samples(0, L2, 0.3, [RAMP.entry, RAMP_LOOP, RAMP_END, P6, RAMP_END - RAMP.flat]);
+  let prev = null;
+  for (let i = 0; i < ws.length - 1; i++) {
+    const p = ws[i], q = ws[i + 1], m = (p + q) / 2;
+    const span = wallSpan(m);
+    if (!span) { prev = null; continue; }
+    const sp = wallSpan(Math.min(p + 1e-4, m)), sq = wallSpan(Math.max(q - 1e-4, m));
+    const [b0, t0] = sp, [b1, t1] = sq;
+    const n0 = nrm(m), ni = [-n0[0], 0, -n0[2]];
+    face(sh, [T(p, RO, b0), T(q, RO, b1), T(q, RO, t1), T(p, RO, t0)], n0, CONCRETE);
+    face(sh, [T(p, RW, b0), T(q, RW, b1), T(q, RW, t1), T(p, RW, t0)], ni, 0xd6c09c);
+    face(sh, [T(p, RW, t0), T(p, RO, t0), T(q, RO, t1), T(q, RW, t1)], [0, 1, 0], 0xdcc7a4);
+    if (b0 > 0.05) face(sh, [T(p, RW, b0), T(p, RO, b0), T(q, RO, b1), T(q, RW, b1)], [0, -1, 0], CONCRETE_DARK);
+    // End faces where the wall starts or stops
+    const endFace = (s, b, t) => {
+      const d = rampPoint(s, 0).p, d2 = rampPoint(s + 0.01, 0).p;
+      const tn = [-(d2[1] - d[1]), 0, d2[0] - d[0]];
+      face(sh, [T(s, RW, b), T(s, RO, b), T(s, RO, t), T(s, RW, t)], tn, CONCRETE);
+      face(sh, [T(s, RW, b), T(s, RO, b), T(s, RO, t), T(s, RW, t)], tn.map((c) => -c), CONCRETE);
+    };
+    if (!prev) endFace(p, b0, t0);
+    const next = i + 2 < ws.length ? wallSpan((ws[i + 1] + ws[i + 2]) / 2) : null;
+    if (!next || Math.abs(next[0] - b1) > 0.5) endFace(q, b1, t1);
+    prev = span;
+    // Collision piece at the wall's middle
+    const rc = RW + RAMP.wall / 2;
+    const a = T(p, rc, 0), b = T(q, rc, 0);
+    out.ranged.push({ line: [W(a[0], a[2]), W(b[0], b[2])], minH: b0 < 0.05 ? 0 : Math.min(b0, b1) - 0.15, h: Math.max(t0, t1) + RAIL });
+  }
+  // Core: the long wall the ramp winds round, up past the top
+  const coreH = LEVEL + PH + 0.15;
+  local.push(box(2 * Bc, coreH, 2 * A, -wc, coreH / 2, tc, 0xc2aa86));
+  local.push(box(2 * Bc + 0.12, 0.12, 2 * A + 0.12, -wc, coreH + 0.06, tc, 0xd2bc98));
+  out.ranged.push({ polygon: [W(-(wc - Bc), tc - A), W(-(wc + Bc), tc - A), W(-(wc + Bc), tc + A), W(-(wc - Bc), tc + A)], minH: 0, h: coreH + 0.4 });
+  // Wall under the ramp's foot (nobody walks in under the turn above it), and the end wall of
+  // the flat top over the foot (the ramp is one loop lower there)
+  const radial = (s, y0, y1) => {
+    const d = rampPoint(s, 0).p, d2 = rampPoint(s + 0.01, 0).p;
+    const tn = [-(d2[1] - d[1]), 0, d2[0] - d[0]];
+    for (const k of [1, -1]) face(sh, [T(s, 0, y0), T(s, RO, y0), T(s, RO, y1), T(s, 0, y1)], tn.map((c) => c * k), CONCRETE);
+  };
+  const hUnder = rampHeight(RAMP_LOOP) - UNDER;
+  radial(0, 0, hUnder);
+  radial(L2 - 1e-3, LEVEL - UNDER, LEVEL + PHT);
+  const f0 = T(0, 0, 0), f1 = T(0, RO, 0), g0 = T(L2 - 1e-3, 0, 0), g1 = T(L2 - 1e-3, RO, 0);
+  out.ranged.push({ line: [W(f0[0], f0[2]), W(f1[0], f1[2])], minH: 0, h: hUnder });
+  out.ranged.push({ line: [W(g0[0], g0[2]), W(g1[0], g1[2])], minH: LEVEL - 0.5, h: LEVEL + PHT + RAIL });
+  local.push(sheetGeometry(sh));
+
+  // Floor: the turn nearest the player's height (rampFloor); the outline at the wall's outer
+  // face, with the exit corner squared off to the landing.
+  const poly = [];
+  for (let i = 0; i < 8; i++) {
+    if (i === 5) {
+      poly.push([tc + A, RAMP.gap], [LANDING.t0 + 0.05, RAMP.gap], [LANDING.t0 + 0.05, wc - Bc]);
+      continue;
+    }
+    const steps = i % 2 ? 8 : 1;
+    for (let k = 0; k < steps; k++) poly.push(rampPoint(rampPieceStart(i) + (rampPieceLen(i) * k) / steps, RO).p);
+  }
+  out.floors.push({
+    polygon: poly.map(([t, w]) => W(-w, t)),
+    at: (x, z, y) => {
+      const [t, w] = wallLocal([x, z]);
+      return rampFloor(t, w, y);
+    },
+  });
+  out.avoid.push(rampOutline(RO + 1.5, 4).map(([t, w]) => W(-w, t)));
+}
+
+// ---------- Main ----------
+export function createDograRoute(scene) {
+  const out = { ranged: [], floors: [], avoid: [] };
+  const lay = routeLayout();
   const parts = [];
-  const stairs = buildStairs(lay, parts, out);
-  buildRoof(lay, library, parts, out, stairs.gap);
+  buildLibStairs(lay.stairs, parts, out);
   buildNearWall(lay, parts, out, scene);
   const geo = mergeGeometries(parts, false);
   parts.forEach((g) => g.dispose());
   const mesh = new THREE.Mesh(geo, glowing());
   mesh.name = 'dogra-route';
   scene.add(mesh);
-  console.log(`Dogra route: bridge ${(lay.bridgeEnd - LANDING.depth).toFixed(1)} m, ${out.ranged.length} ranged walls, ${out.floors.length} floors`);
+  console.log(`Dogra route: bridge ${(lay.bridgeEnd - LANDING.depth).toFixed(1)} m, ramp ${RAMP_END.toFixed(1)} m, ${out.ranged.length} ranged walls, ${out.floors.length} floors`);
   return out;
 }
-

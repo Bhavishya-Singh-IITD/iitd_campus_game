@@ -1134,6 +1134,20 @@
       }
     },
     {
+      "name": "Central Library (inside)",
+      "landmark": "central-library",
+      "position": {
+        "x": -115.43,
+        "z": 37.51
+      },
+      "stand": {
+        "x": -103.67,
+        "z": 33.28,
+        "y": 7
+      },
+      "note": "On the first floor, a few steps in from the door from the bridge, looking down the main aisle: reading tables with red chairs, the stacks, the seminar room in the far corner (libraryInside.js)."
+    },
+    {
       "name": "Himadri Circle (Flag)",
       "position": {
         "x": 180.6,

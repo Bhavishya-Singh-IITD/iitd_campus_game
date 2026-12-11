@@ -12,7 +12,7 @@ export const MAP_COLORS = {
   road: '#5a5a5a',
   footway: '#c9c9c9',
   cycleStand: '#7d8a96',
-  rooms: { cafe: '#f4e2c6', computers: '#dbe7f3', lecture: '#e8c9c4', auditorium: '#e6c7a3' },
+  rooms: { cafe: '#f4e2c6', computers: '#dbe7f3', lecture: '#e8c9c4', auditorium: '#e6c7a3', library: '#dfe3cf' },
   // The way up to Dogra Hall (dograLayout.js): library stairs, bridge, landing, spiral stairs
   walkways: { stairs: '#dba596', bridge: '#e3b1a3', landing: '#d6c3ad', spiral: '#cdb48f' },
   stone: '#8b8378',

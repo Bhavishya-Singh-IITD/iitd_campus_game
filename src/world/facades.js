@@ -425,6 +425,94 @@ function stoneTexture() {
   return toTexture(c);
 }
 
+// Central Library (owner's photo from the bridge, 11 Dec): three floors of pink-beige
+// sandstone (ground, first, second), on each floor a long band of windows with light
+// frames, a dark recessed band under each floor slab, a parapet of sandstone blocks with a
+// coping on top. Heights as in dograLayout.js LIBRARY (first floor at 7 m, second at
+// 10.6 m, roof 14.2 m, parapet to 15.2 m). TODO (owner to verify): heights read off the photo.
+const LIB_TILE = 24; // m of wall in one texture copy
+const LIB_H = 16; // m of height in the texture
+TILES.library = [LIB_TILE, LIB_H];
+const LIB_TONES = ['#d9b296', '#d2a689', '#e0bda1', '#d6ab90', '#cda083', '#ddb89c', '#e4c4aa', '#d4a88c'];
+const LIB_CURTAINS = ['#e8e8e4', '#dcdcd6', '#cdd9e2', '#e9e4d8', '#d6dde4', '#c9c3b5'];
+
+function libraryTexture() {
+  const W = 2048, H = 1365;
+  const { c, g } = makeCanvas(W, H);
+  const rand = random(909);
+  const { sx, sy, X, Y, band } = painter(g, W, H, LIB_TILE, LIB_H);
+  g.fillStyle = '#d8b094';
+  g.fillRect(0, 0, W, H);
+  // Sandstone blocks in courses (the widths in each course add up to the copy's width)
+  const course = 0.6;
+  for (let y = 0; y < LIB_H - 1e-3; y += course) {
+    const widths = [];
+    let sum = 0;
+    while (sum < LIB_TILE) {
+      const w = 0.9 + rand() * 0.8;
+      widths.push(w);
+      sum += w;
+    }
+    const k = LIB_TILE / sum;
+    let x = rand() * 1.2;
+    for (const w0 of widths) {
+      const w = w0 * k;
+      const tone = pick(rand, LIB_TONES);
+      const lift = (rand() - 0.5) * 0.1;
+      for (const ox of [0, -LIB_TILE]) {
+        const bx = X(x + ox), by = Y(y + course), bw = X(w), bh = course * sy;
+        g.fillStyle = tone;
+        g.fillRect(bx, by, bw, bh);
+        g.fillStyle = lift > 0 ? `rgba(255,245,235,${lift})` : `rgba(70,40,25,${-lift})`;
+        g.fillRect(bx, by, bw, bh);
+        g.fillStyle = 'rgba(240,226,212,0.7)'; // light mortar joints
+        g.fillRect(bx, by, 2, bh);
+        g.fillRect(bx, by, bw, 2);
+      }
+      x += w;
+    }
+  }
+  patches(g, rand, W, H, 26, 40, 160, 0.07);
+
+  // Plinth
+  band(0, 0.35, '#b38a6f');
+  band(0.35, 0.39, 'rgba(60,40,25,0.35)');
+  // Dark recess under a floor slab (the photo's black bands), a light slab edge above it
+  const recess = (y0, y1) => {
+    band(y0, y1, '#2a2522');
+    band(y0, y0 + 0.08, 'rgba(255,255,255,0.08)');
+    band(y1, y1 + 0.12, '#e3c7ad');
+    band(y1 + 0.12, y1 + 0.16, 'rgba(60,40,25,0.25)');
+  };
+  // A band of windows from y0 to y1, a light frame every `step` m, AC units on some sills
+  const ribbon = (y0, y1, step, acShare) => {
+    band(y0 - 0.14, y0, '#ecd5bd'); // sill
+    band(y0 - 0.2, y0 - 0.14, 'rgba(60,40,25,0.25)');
+    band(y0, y1, '#e9dccb'); // light frames
+    for (let x = 0; x < LIB_TILE - 0.01; x += step) {
+      pane(g, rand, X(x + 0.07), Y(y1 - 0.07), X(step - 0.14), (y1 - y0 - 0.14) * sy, '#3a3836', LIB_CURTAINS);
+      if (rand() < acShare) acUnit(g, rand, X(x + step / 2 + (rand() - 0.5) * 0.3), Y(y0 + 0.02), 0.7 * sx, 0.48 * sy);
+    }
+    band(y1, y1 + 0.08, 'rgba(50,35,20,0.3)'); // shade under the stone above
+  };
+  ribbon(2.4, 4.4, 1.6, 0.15); // ground floor
+  recess(6.25, 6.9);
+  ribbon(7.85, 9.65, 1.6, 0); // first floor (the reading rooms)
+  recess(9.85, 10.45);
+  ribbon(11.3, 13.25, 1.6, 0.1); // second floor
+  recess(13.55, 14.15);
+  // Parapet coping
+  band(15.2 - 0.26, 15.2 - 0.2, 'rgba(60,40,25,0.3)');
+  band(15.2 - 0.2, LIB_H, '#ecd6c2');
+  // Downpipes, two in each copy
+  for (const x of [5.6, 17.6]) {
+    g.fillStyle = 'rgba(60,55,50,0.5)';
+    g.fillRect(X(x), Y(15), Math.max(3, X(0.1)), Y(0) - Y(15));
+  }
+  grain(g, rand, W, H, 30000, 0.06);
+  return toTexture(c);
+}
+
 // Lecture Hall Complex walls (owner's photos, 11 Dec): light sandstone panels, a pink
 // granite plinth, a row of windows on every floor (taller on the ground floor) in 4 m
 // bays, a light band at each floor, a parapet with a coping.
@@ -634,6 +722,7 @@ export function facadeMaterials() {
     penthouse: texMaterial(penthouseTexture()),
     lhc: texMaterial(lhcTexture()),
     lhcCourt: texMaterial(lhcGlassTexture(), 0.25),
+    library: texMaterial(libraryTexture()),
   };
   return materials;
 }
@@ -828,6 +917,7 @@ export function buildFacades(buildings) {
       }
       // End faces: the texture centred on the whole end (also where a lane cuts it)
       if (b.facade === 'slab') return e.long ? { key: 'slab', right: e.right } : { key: 'end', mid: [(e.a[0] + e.b[0]) / 2, (e.a[1] + e.b[1]) / 2] };
+      if (b.facade === 'library') return { key: 'library' };
       return { key: 'stone' };
     });
     for (const [k, v] of Object.entries(buckets)) {

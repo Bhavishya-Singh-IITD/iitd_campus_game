@@ -2,7 +2,7 @@
 // Kept separate so re-running `npm run fetch-osm` never wipes them.
 // Keys are building IDs, as shown by the click-to-inspect card.
 
-import { LEVEL, LIBRARY_ID, WALL, GATE, HALL, routeLayout, walkwayShapes } from './dograLayout.js';
+import { LEVEL, LIBRARY_ID, LIBRARY, LIB_DOOR, LIB_SEMINAR, KIOSKS, KIOSK, kioskPolygon, WALL, GATE, HALL, routeLayout, walkwayShapes } from './dograLayout.js';
 import { HOSTELS, STYLED, HIGH_TOP, DRIVE, hostelPlan, drivePoints } from './hostelLayout.js';
 
 // Building heights in meters.
@@ -12,6 +12,8 @@ export const HEIGHT_OVERRIDES = {
   'way/358757485': 11.5, // Admin Building = the low sandstone front block of Main Building
   'way/1097550740': 2.8, // kiosk by Kumaon's entrance (OSM: no height; one storey)
   'way/1097550741': 2.8, // Tea Halt kiosk by Kumaon's entrance
+  // Central Library: three floors (owner, 11 Dec afternoon), parapet included (dograLayout.js LIBRARY)
+  [LIBRARY_ID]: LIBRARY.top,
 };
 
 // Buildings drawn with realistic walls from the owner's photos (facades.js, mainBuilding.js).
@@ -20,10 +22,13 @@ export const HEIGHT_OVERRIDES = {
 // with the institute's name on the face towards BT Lawn.
 // 'lhc': Lecture Hall Complex (owner's photos, 11 Dec): light sandstone walls with rows of
 // windows, glass walls round its courtyard (details in lhc.js).
+// 'library': Central Library (owner's photo from the bridge, 11 Dec): three floors of
+// sandstone with a band of windows on each, dark bands under the floor slabs, a parapet.
 export const FACADES = {
   'way/44408525': 'slab',
   'way/358757485': 'stone',
   'relation/19120455': 'lhc',
+  [LIBRARY_ID]: 'library',
 };
 // Walls of a facade building that are glass instead: the edges whose middle lies within
 // radius m of point. LHC: its curved front (owner's photos).
@@ -66,8 +71,8 @@ export const REMOVED_BUILDINGS = [
   'way/1097550742', // "Baqsa" near Kumaon / Vindhyachal (owner: remove it completely)
   'way/352448510', // house "2A/05" off West Avenue (owner: remove it everywhere)
   'way/1097564985', // "HPMC" box on Central Library's east face (owner, 11 Dec: remove it everywhere)
-  'way/1097564977', // unnamed block between Central Library and Dogra Hall: the spiral stairs and the
-  // landing in front of Dogra Hall's upper door stand there now (dograLayout.js, dograRoute.js)
+  'way/1097564977', // unnamed block between Central Library and Dogra Hall: the ramp tower ("Spiral
+  // Stairs") and the landing in front of Dogra Hall's upper door stand there now (dograLayout.js, dograRoute.js)
 ];
 
 // Buildings left out of the player's collision but still drawn and named. Dogra Hall and the
@@ -75,8 +80,8 @@ export const REMOVED_BUILDINGS = [
 // (INTERIORS "Dogra Hall inside") is walkable now, so they must not block it.
 export const NO_COLLIDE = ['way/1097568674', 'way/272259458'];
 // Buildings the player can walk on top of: their walls block only below the roof.
-// Central Library: stairs up its north face onto the roof (dograRoute.js).
-export const WALK_ON_ROOF = [LIBRARY_ID];
+// (Central Library's roof was walkable until its first floor was opened up, 11 Dec afternoon.)
+export const WALK_ON_ROOF = [];
 
 // Named points (shops etc.) taken off the maps and the 3D labels.
 export const REMOVED_POIS = [
@@ -324,6 +329,26 @@ export const INTERIORS = [
     voids: [
       { a: [HALL.t0, HALL.t1], s: [-HALL.d1, -HALL.d0], height: HALL.top, room: { id: 'custom/dogra-hall-inside', name: null, type: 'auditorium' } },
       { a: [GATE.t - GATE.half, GATE.t + GATE.half], s: [-0.7, 0.3], bottom: LEVEL, height: GATE.top },
+    ],
+  },
+  {
+    // Central Library's first floor (owner, 11 Dec afternoon, with photos of the reading
+    // room, the book stacks and a seminar room): the bridge from Dogra Hall comes in through
+    // a door in the east face. a = metres along the east face from the north-east corner
+    // (south), s = metres in from it (west). libraryInside.js builds the room; no `room`
+    // entry, so the maps keep showing the library itself. bottom = the first floor's height.
+    name: 'Library inside',
+    buildings: [LIBRARY_ID],
+    from: LIBRARY.from,
+    to: LIBRARY.to,
+    voids: [
+      { a: [LIBRARY.wall, LIBRARY.length - LIBRARY.wall], s: [LIBRARY.wall, LIBRARY.depth - LIBRARY.wall], bottom: LEVEL, height: LIBRARY.ceiling },
+      { a: [LIB_DOOR.a - LIB_DOOR.half, LIB_DOOR.a + LIB_DOOR.half], s: [-0.3, LIBRARY.wall + 0.3], bottom: LEVEL, height: LIB_DOOR.top },
+    ],
+    // On the maps only (no carving): the first floor, and the seminar room in it
+    rooms: [
+      { a: [LIBRARY.wall, LIBRARY.length - LIBRARY.wall], s: [LIBRARY.wall, LIBRARY.depth - LIBRARY.wall], height: LIBRARY.ceiling, room: { id: 'custom/library-first-floor', name: null, type: 'library' } },
+      { ...LIB_SEMINAR, height: LIBRARY.ceiling, room: { id: 'custom/library-seminar-room', name: 'Library Seminar Room', type: 'lecture' } },
     ],
   },
 ];
@@ -797,6 +822,18 @@ export function applyOverrides(data) {
       polygon: rectangle(nb.center, nb.size, nb.angle),
     });
   }
+  // Kiosks against Central Library's north face (owner's screenshot): AMUL, Nescafe, Shiru Cafe.
+  // Same names as the OSM points nearby, so each shows one name (library.js adds the details).
+  for (const k of KIOSKS) {
+    data.buildings.push({
+      id: k.id,
+      name: k.name,
+      kind: 'food',
+      tags: { building: 'kiosk', amenity: 'cafe', name: k.name },
+      height: KIOSK.height,
+      polygon: kioskPolygon(k),
+    });
+  }
 
   for (const m of MOVED_BUILDINGS) {
     const [ox, oz] = m.offset;
@@ -897,6 +934,7 @@ export function applyOverrides(data) {
         if (sign) data.signs.push(sign);
       }
     }
+    for (const r of it.rooms || []) data.rooms.push({ ...r.room, height: r.height, polygon: rect(r) });
     (it.paths || []).forEach((pts, i) =>
       data.roads.push({ id: `custom/inside-path-${i + 1}`, name: null, type: 'footway', points: pts.map(fr.toWorld) })
     );
@@ -904,15 +942,11 @@ export function applyOverrides(data) {
   }
 
   // The way up to Dogra Hall (dograLayout.js): shapes and names for the maps, and the OSM
-  // footpath from the library now ends at the spiral stairs' entrance, not in the wall.
-  const library = data.buildings.find((b) => b.id === LIBRARY_ID);
-  data.walkways = [];
-  if (library) {
-    const lay = routeLayout(library);
-    data.walkways = walkwayShapes(lay);
-    const fp = data.roads.find((r) => r.id === 'way/1097564978');
-    if (fp) fp.points = [lay.entrance, fp.points[fp.points.length - 1]];
-  }
+  // footpath from the library now ends at the ramp tower's entrance, not in the wall.
+  const lay = routeLayout();
+  data.walkways = walkwayShapes(lay);
+  const fp = data.roads.find((r) => r.id === 'way/1097564978');
+  if (fp) fp.points = [lay.entrance, fp.points[fp.points.length - 1]];
 
   // Gates on the boundary wall
   data.gateways = data.boundary ? GATES.map((g) => placeGate(g, data.boundary.polygon)) : [];

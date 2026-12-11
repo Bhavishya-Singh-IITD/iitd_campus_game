@@ -22,6 +22,8 @@ import { createDograHall } from './world/dograHall.js';
 import { createLHC } from './world/lhc.js';
 import { createDograRoute } from './world/dograRoute.js';
 import { createDograInside } from './world/dograInside.js';
+import { createLibrary } from './world/library.js';
+import { createLibraryInside } from './world/libraryInside.js';
 import { createSatpuraInside } from './world/satpuraInside.js';
 import { createHostels } from './world/hostels.js';
 import { createStyledHostels } from './world/styledHostels.js';
@@ -81,7 +83,8 @@ function goTo(place) {
   if (place.spawn) spot = spawnAtGate(campus.data, collision);
   else {
     const s = place.stand;
-    spot = s && !collision.isBlocked(s.x, s.z) ? { x: s.x, z: s.z } : collision.findFreeSpot(place.x, place.z);
+    // (checked at the stand's own height: a first-floor spot is inside walls at ground level)
+    spot = s && !collision.isBlocked(s.x, s.z, s.y ?? 0) ? { x: s.x, z: s.z } : collision.findFreeSpot(place.x, place.z);
     if (spot) {
       const dx = place.x - spot.x, dz = place.z - spot.z;
       spot.yaw = Math.hypot(dx, dz) > 0.5 ? Math.atan2(dx, dz) : player.object.rotation.y;
@@ -151,10 +154,14 @@ async function start() {
   createDograHall(scene, campus.data);
   // Lecture Hall Complex: glass front, canopy, steps, lobby, courtyard, a lecture hall
   const lhc = createLHC(scene, campus.data);
-  // The way up to Dogra Hall: library stairs and roof, bridge, landing, door, spiral stairs;
-  // and the hall inside (seats, stage, screen, projector)
-  const dograRoute = createDograRoute(scene, campus.data);
+  // The way up to Dogra Hall: library stairs, bridge, landing, door, ramp tower ("spiral
+  // stairs"); and the hall inside (seats, stage, screen, projector)
+  const dograRoute = createDograRoute(scene);
   const dograInside = createDograInside(scene, campus.data);
+  // Central Library: first-floor entrance, roof, the AMUL / Nescafe / Shiru kiosks; and the
+  // first floor inside (reading room, stacks, seminar room)
+  const library = createLibrary(scene);
+  const libraryInside = createLibraryInside(scene, campus.data);
   // Hostels in the design of the owner's Jwalamukhi photo: sunshades, entrance canopy,
   // name board, planter, pots, roof tanks (walls and roofs come from campus.js)
   const hostels = createHostels(scene, campus.data);
@@ -178,8 +185,8 @@ async function start() {
   const plants = createVegetation(scene, campus.shown, { avoid: [...blockers, ...lhc.avoid, ...dograRoute.avoid, ...hostels.avoid, ...styled.avoid], keepClear: jumpViews(landmarks?.jumps) });
   collision = createCollision(campus.data, {
     extraPolygons: blockers,
-    floors: [...lhc.floors, ...dograInside.floors, ...dograRoute.floors, ...hostels.floors, ...styled.floors, ...satpuraInside.floors],
-    ranged: [...dograRoute.ranged, ...dograInside.ranged, ...satpuraInside.ranged],
+    floors: [...lhc.floors, ...dograInside.floors, ...dograRoute.floors, ...library.floors, ...libraryInside.floors, ...hostels.floors, ...styled.floors, ...satpuraInside.floors],
+    ranged: [...dograRoute.ranged, ...dograInside.ranged, ...libraryInside.ranged, ...satpuraInside.ranged],
     ceilings: satpuraInside.ceilings,
     trunks: plants.trunks,
     walls: wall?.segments || [],
