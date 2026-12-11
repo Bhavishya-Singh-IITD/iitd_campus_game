@@ -4,6 +4,7 @@
 
 import { LEVEL, LIBRARY_ID, LIBRARY, LIB_DOOR, LIB_SEMINAR, KIOSKS, KIOSK, kioskPolygon, WALL, GATE, HALL, routeLayout, walkwayShapes } from './dograLayout.js';
 import { HOSTELS, STYLED, HIGH_TOP, DRIVE, hostelPlan, drivePoints, courtPolygon } from './hostelLayout.js';
+import { sportsLayout, sportsShapes, allFences, tennisOutline, CRICKET, FOOTBALL, ATHLETIC } from './groundsLayout.js';
 
 // Building heights in meters.
 // TODO (owner to verify): both are read off the owner's photos, not measured.
@@ -847,7 +848,9 @@ export function applyOverrides(data) {
   }
 
   data.grounds = [...(data.grounds || []), ...NEW_GROUNDS.map((g) => ({ ...g, polygon: g.polygon.map((p) => [...p]) }))];
+  data.mergedFrom = {}; // OSM shapes of the merged courts (groundsLayout.js lays the courts on them)
   for (const m of MERGED_GROUNDS) {
+    for (const g of data.grounds) if (m.from.includes(g.id)) data.mergedFrom[g.id] = g.polygon;
     data.grounds = data.grounds.filter((g) => !m.from.includes(g.id));
     data.grounds.push({ id: m.id, name: m.name, type: m.type, polygon: m.polygon.map((p) => [...p]) });
   }
@@ -968,4 +971,45 @@ export function applyOverrides(data) {
     }
     data.buildings = next;
   }
+
+  applySports(data);
+}
+
+// Sports grounds (groundsLayout.js; 3D in sportsGrounds.js): the grounds get the outline of
+// their fence, the surfaces inside them (track, courts, sand, the cricket square) are added
+// as unnamed grounds for the maps, and data.fences holds the fence lines. Grounds marked
+// sport3d are drawn by sportsGrounds.js instead of campus.js, and get no painted name (the
+// boards over their gates carry it).
+function applySports(data) {
+  const L = sportsLayout(data);
+  data.sports = L;
+  const byId = (id) => data.grounds.find((g) => g.id === id);
+  const set = (id, polygon) => {
+    const g = byId(id);
+    if (g && polygon) g.polygon = polygon.map(([x, z]) => [round2(x), round2(z)]);
+    if (g) g.sport3d = true;
+    return g;
+  };
+  set(CRICKET.id, L.cricket?.ground);
+  set(FOOTBALL.id, L.football?.ground);
+  set(ATHLETIC.id, L.athletic?.ground);
+  set(ATHLETIC.hockeyId, L.athletic?.hockeyGround);
+  set('custom/volleyball-ground', L.volleyball?.ground);
+  // Lawn Tennis Ground: round both fenced groups of courts (the eighth court included)
+  set('custom/lawn-tennis-ground', tennisOutline(L));
+  // Basketball: the OSM pads become one ground per fenced pad (named), or stay (Jwalamukhi)
+  const drop = new Set(['way/358699047']);
+  for (const b of L.basketball || []) {
+    if (b.name) {
+      b.from.forEach((id) => drop.add(id));
+      data.grounds.push({ id: b.id, name: b.name, type: 'pitch', polygon: b.ground.map(([x, z]) => [round2(x), round2(z)]), sport3d: true });
+    } else set(b.id, null);
+  }
+  data.grounds = data.grounds.filter((g) => !drop.has(g.id));
+  // Drawing order on the maps: the sports grounds after the others, the Athletic Ground
+  // before the hockey field on it, then the surfaces.
+  const order = (g) => (!g.sport3d ? 0 : g.id === ATHLETIC.id ? 1 : 2);
+  data.grounds.sort((a, b) => order(a) - order(b));
+  sportsShapes(L).forEach((sh, i) => data.grounds.push({ id: `custom/sport-surface-${i + 1}`, name: null, sport3d: true, ...sh }));
+  data.fences = allFences(L).map((f) => ({ runs: f.runs, style: f.style }));
 }

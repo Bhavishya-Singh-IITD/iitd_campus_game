@@ -10,6 +10,18 @@ export const MAP_COLORS = {
   sports: '#4c9a45',
   water: '#3a7bd5',
   paved: '#c4bcac', // paved courts (hostel entrances)
+  // Sports grounds (groundsLayout.js): surfaces inside them, and their fences
+  runningTrack: '#b44c34',
+  turf: '#4c9a45',
+  turfSquare: '#8aab5c',
+  cricketPitch: '#d3c191',
+  courtSurround: '#3d7a52',
+  courtHard: '#2f5f8e',
+  courtClay: '#b65a33',
+  sand: '#dcc795',
+  concrete: '#aaa79f',
+  courtPaint: '#4c7d59',
+  fence: 'rgba(30,45,35,0.85)',
   road: '#5a5a5a',
   footway: '#c9c9c9',
   cycleStand: '#7d8a96',
@@ -27,6 +39,9 @@ const GROUND_STYLE = {
   grass: 'grass', park: 'grass', wood: 'wood', water: 'water',
   pitch: 'sports', track: 'sports', sports_centre: 'sports', stadium: 'sports',
   paved: 'paved',
+  'running-track': 'runningTrack', turf: 'turf', 'turf-square': 'turfSquare', 'cricket-pitch': 'cricketPitch',
+  'court-surround': 'courtSurround', 'court-hard': 'courtHard', 'court-clay': 'courtClay', sand: 'sand',
+  concrete: 'concrete', 'court-paint': 'courtPaint',
 };
 const ROAD_WIDTH = { tertiary: 8, residential: 6, service: 4, footway: 2, path: 1.5 };
 
@@ -64,6 +79,14 @@ export function drawCampus(g, data, pxPerMetre) {
     path(gr.polygon, true);
     g.fillStyle = MAP_COLORS[style];
     g.fill();
+  }
+
+  // Fences round the sports grounds (gaps at the gates)
+  g.strokeStyle = MAP_COLORS.fence;
+  g.lineWidth = Math.max(0.4, 1 / pxPerMetre);
+  for (const f of data.fences || []) for (const run of f.runs) {
+    path(run, false);
+    g.stroke();
   }
 
   for (const pass of ['road', 'footway']) {

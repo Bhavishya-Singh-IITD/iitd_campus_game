@@ -1323,19 +1323,80 @@
       }
     },
     {
+      "name": "Cricket Ground",
+      "position": {
+        "x": -357,
+        "z": 84
+      },
+      "stand": {
+        "x": -333,
+        "z": 24.6
+      },
+      "group": "Grounds"
+    },
+    {
+      "name": "Football Ground",
+      "position": {
+        "x": -465.3,
+        "z": -25.4
+      },
+      "stand": {
+        "x": -479.4,
+        "z": 6.7
+      },
+      "group": "Grounds"
+    },
+    {
       "name": "Athletic Ground",
       "landmark": "athletic-ground",
       "stand": {
-        "x": -223.7,
-        "z": 62
-      }
+        "x": -224.4,
+        "z": 75.4
+      },
+      "group": "Grounds"
+    },
+    {
+      "name": "Lawn Tennis Ground",
+      "position": {
+        "x": -792,
+        "z": -289.3
+      },
+      "stand": {
+        "x": -767.5,
+        "z": -273.9
+      },
+      "group": "Grounds"
+    },
+    {
+      "name": "Volleyball Ground",
+      "position": {
+        "x": -740.8,
+        "z": -361.2
+      },
+      "stand": {
+        "x": -703.6,
+        "z": -359.1
+      },
+      "group": "Grounds"
+    },
+    {
+      "name": "Basketball Courts",
+      "position": {
+        "x": -412.1,
+        "z": 4
+      },
+      "stand": {
+        "x": -409.9,
+        "z": -19.5
+      },
+      "group": "Grounds"
     },
     {
       "name": "Mittal Sports Complex",
       "landmark": "mittal-sports-complex",
       "stand": {
-        "x": -327.1,
-        "z": 110
+        "x": -283.5,
+        "z": 122
       }
     },
     {

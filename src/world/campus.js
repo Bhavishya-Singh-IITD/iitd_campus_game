@@ -389,7 +389,7 @@ export async function loadCampus(scene, url = `${import.meta.env.BASE_URL}data/c
   const groundGeos = {};
   for (const g of shown.grounds) {
     const style = GROUND_TYPE_TO_STYLE[g.type];
-    if (!style) continue;
+    if (!style || g.sport3d) continue; // sports grounds: sportsGrounds.js paints them
     try {
       const geo = groundGeometry(g, layerY(GROUND_STYLES[style].layer));
       if (geo) (groundGeos[style] ||= []).push(geo);

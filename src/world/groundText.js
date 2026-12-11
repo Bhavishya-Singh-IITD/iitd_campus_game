@@ -243,6 +243,8 @@ export function createGroundText(scene, data) {
   const placed = [];
   for (const g of groundLabels(data)) {
     if (!inCampus(g.cx, g.cz)) continue;
+    // Sports grounds have their name on a board over the gate instead (sportsGrounds.js)
+    if (g.ids.some((id) => data.grounds.find((x) => x.id === id)?.sport3d)) continue;
     let box = g.box;
     const near = route && nearestOnPath(route, box.cx, box.cz);
     // Long grounds: text along their length. Roundish ones: text parallel to the main road.
