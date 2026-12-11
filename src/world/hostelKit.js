@@ -160,3 +160,19 @@ export function geoInto(bk, geo, x = 0, y = 0, z = 0) {
   if (g !== geo) g.dispose();
   geo.dispose();
 }
+
+// A thin rod from a to b ([x, y, z]).
+export function rod(P, a, b, r, hex) {
+  const v = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+  const len = v.length();
+  const geo = new THREE.CylinderGeometry(r, r, len, 6);
+  geo.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.normalize()));
+  blob(P, geo, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, hex);
+}
+
+// A thin rectangle round the segment a-c (for colliders).
+export function thinBox(a, c, w) {
+  const l = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1;
+  const px = (-(c[1] - a[1]) / l) * w, pz = ((c[0] - a[0]) / l) * w;
+  return [[a[0] + px, a[1] + pz], [c[0] + px, c[1] + pz], [c[0] - px, c[1] - pz], [a[0] - px, a[1] - pz]];
+}

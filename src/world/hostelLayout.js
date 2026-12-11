@@ -76,6 +76,15 @@ export const STYLED = {
   'way/351868277': { style: 'himadri', key: 'himadri-east', role: 'part', height: 23.85 },
   'relation/5251101': { style: 'himadri', key: 'kailash', en: 'KAILASH', hi: 'कैलाश', role: 'main', front: 11, height: 23.85 },
   'way/351814372': { style: 'himadri', key: 'sahyadri', en: 'SAHYADRI', hi: 'सह्याद्रि', role: 'main', front: 6, height: 23.85 },
+  // Girnar design (Udaigiri too, owner). [edge, s from the edge's left end seen from outside, ...]
+  // Girnar: the court in the corner of its south block (east face, edge 14) and east arm
+  // (south face, edge 13), open to the road in the south-east, like the photo.
+  'way/358870959': {
+    style: 'girnar', key: 'girnar', en: 'GIRNAR', height: 27.15,
+    board: [14, 4.2], glass: [14, 1.0, 13.4], ramp: [14, 6.6], door: [13, 3.6],
+    planter: [13, 12, 20, 6.5], rail: [13, 9.5, 24],
+    court: [[13, -1, 25, 12], [14, 0, 15, 12]],
+  },
 };
 
 // ---------- Geometry ----------

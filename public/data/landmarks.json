@@ -717,10 +717,16 @@
       "name": "Girnar",
       "landmark": "girnar",
       "group": "Hostels",
+      "position": {
+        "x": -358.5,
+        "z": -257
+      },
       "stand": {
-        "x": -395.4,
-        "z": -226.5
-      }
+        "x": -326,
+        "z": -252
+      },
+      "note": "In the court by the road (owner's photo): the glass block with the board on the left, the ramp, the door in the corner.",
+      "lookUp": true
     },
     {
       "name": "Himadri",
