@@ -760,13 +760,6 @@
         "z": 32.9
       }
     },
-      "stand": {
-        "x": 464.84,
-        "z": 46.87
-      },
-      "note": "In front of the entrance porch on the east face (same design as Himadri), facing the board.",
-      "lookUp": true
-    },
     {
       "name": "Karakoram",
       "landmark": "karakoram",
@@ -823,11 +816,10 @@
       "name": "Sahyadri",
       "landmark": "sahyadri-hostel",
       "group": "Hostels",
-      "stand": {
-        "x": 513.7,
-        "z": 28.2
-      }
-    },
+      "position": {
+        "x": 515.99,
+        "z": 18.82
+      },
       "stand": {
         "x": 510.99,
         "z": 37.67
@@ -863,7 +855,7 @@
       },
       "stand": {
         "x": -697.6,
-        "z": -309.0
+        "z": -309
       },
       "note": "Where the hostel road leaves M. Visvesvaraya Marg: the standing SHIVALIK HOUSE sign on the right, the mosaic wall and the yellow block ahead (owner's photos)."
     },
@@ -964,7 +956,7 @@
         "z": -90.4
       },
       "stand": {
-        "x": 123.0,
+        "x": 123,
         "z": -54.5
       },
       "group": "Blocks"
@@ -973,7 +965,7 @@
       "name": "Block 2",
       "position": {
         "x": -105.9,
-        "z": -52.0
+        "z": -52
       },
       "stand": {
         "x": -96.4,
@@ -989,7 +981,7 @@
         "z": -123.2
       },
       "stand": {
-        "x": -48.0,
+        "x": -48,
         "z": -147.5
       },
       "group": "Blocks"
@@ -998,7 +990,7 @@
       "name": "Block 4",
       "position": {
         "x": -98.8,
-        "z": -153.0
+        "z": -153
       },
       "stand": {
         "x": -91.1,
@@ -1021,7 +1013,7 @@
     {
       "name": "Block 6",
       "position": {
-        "x": -172.0,
+        "x": -172,
         "z": -219.4
       },
       "stand": {
@@ -1151,7 +1143,7 @@
       "name": "Mac Lawn",
       "position": {
         "x": 22.8,
-        "z": -68.0
+        "z": -68
       },
       "stand": {
         "x": 13.6,
@@ -1174,7 +1166,7 @@
       "name": "CCD",
       "position": {
         "x": -33.6,
-        "z": -35.0
+        "z": -35
       },
       "stand": {
         "x": -32.01,
@@ -1185,7 +1177,7 @@
     {
       "name": "SCOOPS",
       "position": {
-        "x": -80.0,
+        "x": -80,
         "z": -47.5
       },
       "stand": {
@@ -1198,7 +1190,7 @@
       "landmark": "dogra-hall",
       "stand": {
         "x": -79.9,
-        "z": 37.0
+        "z": 37
       }
     },
     {
@@ -1263,7 +1255,7 @@
       "landmark": "athletic-ground",
       "stand": {
         "x": -223.7,
-        "z": 62.0
+        "z": 62
       }
     },
     {
@@ -1271,7 +1263,7 @@
       "landmark": "mittal-sports-complex",
       "stand": {
         "x": -327.1,
-        "z": 110.0
+        "z": 110
       }
     },
     {
@@ -1288,7 +1280,7 @@
     {
       "name": "Delhi 16",
       "position": {
-        "x": -810.0,
+        "x": -810,
         "z": -360.2
       },
       "stand": {

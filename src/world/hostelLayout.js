@@ -74,6 +74,7 @@ export const STYLED = {
   'way/351868215': { style: 'himadri', key: 'himadri-north', role: 'part', height: 23.85 },
   'way/351868265': { style: 'himadri', key: 'himadri-west', role: 'part', height: 23.85 },
   'way/351868277': { style: 'himadri', key: 'himadri-east', role: 'part', height: 23.85 },
+  'way/351814372': { style: 'himadri', key: 'sahyadri', en: 'SAHYADRI', hi: 'सह्याद्रि', role: 'main', front: 6, height: 23.85 },
 };
 
 // ---------- Geometry ----------
