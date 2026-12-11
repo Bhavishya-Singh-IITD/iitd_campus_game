@@ -7,6 +7,7 @@ import { HOSTELS, STYLED, HIGH_TOP, DRIVE, hostelPlan, drivePoints, courtPolygon
 import { sportsLayout, sportsShapes, allFences, tennisOutline, CRICKET, FOOTBALL, ATHLETIC } from './groundsLayout.js';
 import { RNI, rniMapShapes } from './rniLayout.js';
 import { BHARTI, bhartiMapShapes, drivePoints as bhartiDrive } from './bhartiLayout.js';
+import { HOSPITAL, ANNEX, APOLLO, hospitalPolygon, apolloPolygon, islandRing as hospitalIsland, loopPoints as hospitalLoop, hospitalMapShapes } from './hospitalLayout.js';
 
 // Building heights in meters.
 // TODO (owner to verify): both are read off the owner's photos, not measured.
@@ -922,6 +923,35 @@ export function applyOverrides(data) {
     bhartiMapShapes(bharti.polygon).forEach((sh, n) => {
       data.grounds.push({ id: `custom/bharti-${sh.type}-${n + 1}`, name: null, type: sh.type, polygon: sh.polygon.map(([x, z]) => [round2(x), round2(z)]) });
     });
+  }
+  // IITD Hospital (hospitalLayout.js, hospital.js; owner's photos): its own red walls under a
+  // peach fascia, built through styledHostels.js like Bharti (keeps its colour); OSM's 0.8 m slot
+  // in its front dropped; the round lawn in the drop-off loop out to the road; the paving on
+  // the maps. The pharmacy block on its front gets the same look. Apollo Pharmacy: OSM's
+  // 2.6 m x 2.2 m box made shop-sized (4.5 m x 3.7 m), with the photo's shop front.
+  const hosp = data.buildings.find((b) => b.id === HOSPITAL.id);
+  if (hosp) {
+    hosp.polygon = hospitalPolygon(hosp.polygon);
+    hosp.styled = { style: 'hospital', key: 'hospital' };
+    hosp.height = HOSPITAL.top;
+    hospitalMapShapes(hosp.polygon).forEach((sh, n) => {
+      data.grounds.push({ id: `custom/hospital-${sh.type}-${n + 1}`, name: null, type: sh.type, polygon: sh.polygon.map(([x, z]) => [round2(x), round2(z)]) });
+    });
+    const lawn = data.grounds.find((g) => g.id === 'way/1097565524');
+    if (lawn) lawn.polygon = hospitalIsland().map(([x, z]) => [round2(x), round2(z)]);
+    const loop = data.roads.find((r) => r.id === 'way/1097550745');
+    if (loop) loop.points = hospitalLoop().map(([x, z]) => [round2(x), round2(z)]);
+  }
+  const annex = data.buildings.find((b) => b.id === ANNEX.id);
+  if (annex) {
+    annex.styled = { style: 'hospital', key: 'annex' };
+    annex.height = ANNEX.top;
+  }
+  const apollo = data.buildings.find((b) => b.id === APOLLO.id);
+  if (apollo) {
+    apollo.polygon = apolloPolygon().map(([x, z]) => [round2(x), round2(z)]);
+    apollo.styled = { style: 'hospital', key: 'apollo' };
+    apollo.height = APOLLO.top;
   }
   // Himadri was moved onto the service road between it and Sahyadri (MOVED_BUILDINGS): end
   // that road north of Himadri, hide the stub into its south wing (which now has the

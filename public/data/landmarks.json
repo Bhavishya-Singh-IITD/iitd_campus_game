@@ -1179,10 +1179,39 @@
     {
       "name": "IITD Hospital",
       "landmark": "iitd-hospital",
+      "position": {
+        "x": -440.1,
+        "z": -87.7
+      },
       "stand": {
-        "x": -437.8,
-        "z": -64
-      }
+        "x": -437,
+        "z": -68.3
+      },
+      "note": "Across the round island in the drop-off loop, the blue \"IIT HOSPITAL\" board on the roof on the left, the entrance on the right, like the owner's photo images (23).jpeg."
+    },
+    {
+      "name": "IITD Hospital (entrance)",
+      "position": {
+        "x": -434.7,
+        "z": -88.8
+      },
+      "stand": {
+        "x": -425.8,
+        "z": -75.2
+      },
+      "note": "On the drive south-east of the entrance, looking at it past the parked ambulance, the stone piers on the right, like the owner's photo images (21).jpeg (the campus wall's corner is just behind, so the view is turned a little north)."
+    },
+    {
+      "name": "Apollo Pharmacy",
+      "position": {
+        "x": -465.8,
+        "z": -88.1
+      },
+      "stand": {
+        "x": -464.3,
+        "z": -81
+      },
+      "note": "In front of the Apollo Pharmacy shop next to the hospital, looking at its front (owner's photo images (25).jpeg); faces its left part, so the player does not hide the door."
     },
     {
       "name": "Bharti",
