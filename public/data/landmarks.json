@@ -837,10 +837,15 @@
       "name": "Shivalik",
       "landmark": "shivalik-hostel",
       "group": "Hostels",
+      "position": {
+        "x": -661.13,
+        "z": -301.56
+      },
       "stand": {
-        "x": -706.9,
-        "z": -285.1
-      }
+        "x": -697.6,
+        "z": -309.0
+      },
+      "note": "Where the hostel road leaves M. Visvesvaraya Marg: the standing SHIVALIK HOUSE sign on the right, the mosaic wall and the yellow block ahead (owner's photos)."
     },
     {
       "name": "Udaigiri",

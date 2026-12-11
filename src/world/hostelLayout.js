@@ -60,6 +60,13 @@ export const HOSTELS = {
 // entrance is. height = roof parapet (m), for the maps and for hiding OSM boxes inside.
 export const STYLED = {
   'way/543282135': { style: 'kumaon', key: 'kumaon', en: 'KUMAON', hi: 'कुमाऊँ', corner: 1, height: 17.5 },
+  // Shivalik: front = edge 11 (west face, at the end of the hostel road); sign = where the
+  // standing SHIVALIK HOUSE sign goes, by the road's mouth on M. Visvesvaraya Marg.
+  'way/358699046': { style: 'shivalik', key: 'shivalik', en: 'SHIVALIK', hi: 'शिवालिक', role: 'main', front: 11, height: 7.5, sign: [-692.0, -304.8], signFaces: [-697.6, -309.0] },
+  'way/351840823': { style: 'shivalik', key: 'shivalik-west', role: 'wing', height: 14.15 },
+  'way/351840825': { style: 'shivalik', key: 'shivalik-east', role: 'wing', height: 14.15 },
+  'way/351840828': { style: 'shivalik', key: 'shivalik-north', role: 'wing', height: 14.15 },
+  'way/351840829': { style: 'shivalik', key: 'shivalik-south', role: 'wing', height: 14.15 },
 };
 
 // ---------- Geometry ----------

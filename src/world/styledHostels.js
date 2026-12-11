@@ -1,10 +1,11 @@
 // Hostels with a design file of their own (owner's photos), listed in hostelLayout.js
-// STYLED: kumaon.js so far. Each design gives a shell (walls, roofs: pickable, added by
+// STYLED: kumaon.js, shivalik.js. Each design gives a shell (walls, roofs: pickable, added by
 // campus.js) and details (porches, boards, plants, tanks: added here, from main.js).
 
 import { kumaon } from './kumaon.js';
+import { shivalik } from './shivalik.js';
 
-const DESIGNS = { kumaon };
+const DESIGNS = { kumaon, shivalik };
 
 function byStyle(buildings) {
   const out = new Map();
