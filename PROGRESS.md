@@ -3,7 +3,7 @@
 Updated in the eighth session (overnight hostels), 11 Dec 2026. HANDOFF.md has been deleted; this file is the only handoff.
 **Start here:** read "Hostels (overnight build)" just below first: it says which hostel is next. Before that, the seventh session built the way up to Dogra Hall (library stairs, library roof, open bridge, landing with a "DOGRA HALL" door, spiral stairs) and the hall inside, removed HPMC, and made collision work on several levels (see "Seventh session" in section 1). Committed and pushed with the owner's message "library version 1". The owner said next they want some changes to these library parts: start with those. After that, follow section 7 (Phase 4 menus and missions, the rest of Phase 5, then publish and README). Time is very short: about 10 hours to the deadline, so ask the owner what matters most before starting phase work.
 Deadline: **Friday 11 Dec 2026, 12:00 noon IST**.
-Repo: https://github.com/Bhavishya-Singh-IITD/iitd_campus_game (branch `main`, everything pushed; latest hostel commit "Nilgiri", eighth session).
+Repo: https://github.com/Bhavishya-Singh-IITD/iitd_campus_game (branch `main`, everything pushed; latest hostel commit "Kumaon", eighth session).
 
 The owner does not write code. Claude writes all of it and explains changes in short, plain Hinglish (see CLAUDE.md).
 
@@ -27,6 +27,17 @@ The owner does not write code. Claude writes all of it and explains changes in s
 | 2 | Aravali | way/358870961 | **Done**, commit "Aravali" (pushed) |
 | 3 | Karakoram | way/358870962 | **Done**, commit "Karakoram" (pushed) |
 | 4 | Nilgiri | way/358870963 | **Done**, commit "Nilgiri" (pushed) |
+| 5 | Kumaon | way/543282135 | **Done**, commit "Kumaon" (pushed) |
+| 6 | Shivalik | (to find) | Next: photos `images (13).jpeg` + `Screenshot 2026-12-11 at 3.41.41 AM.png`; plus a "SHIVALIK HOUSE" board standing on the ground by the road (owner: on the ground, not on a pole) |
+| 7 | Himadri | (to find) | Waiting: photo `50459772987_776b9e686f_h.jpg` |
+| 8 | Sahyadri | way/351814372 | Waiting: same as Himadri, own name |
+| 9 | Kailash | relation/5251101 | Waiting: same as Himadri, own name |
+| 10 | Girnar | (to find) | Waiting: photo `images (14).jpeg` |
+| 11 | Udaigiri | (to find) | Waiting: like Girnar |
+| 12 | Vindhyachal | way/301448255 | Waiting: photo `50459604371_c04e428227_z.jpg` |
+| 13 | Satpura | way/256266967 | Waiting: photo `images (15).jpeg` |
+
+All photos are in `/Users/bhavishya0309gmail.com/Documents/Screenshots/`. Order = the owner's first list (Kumaon first, then the four Jwalamukhi-type, then the rest).
 
 **How a hostel is built** (files `src/world/hostelLayout.js` and `src/world/hostels.js`):
 - One entry per hostel in `HOSTELS` (hostelLayout.js): `key`, English and Hindi names, `front` (a point on the front face where the entrance canopy is centred), `board` (where the name board is centred, same face), `low` (metres in from the front face that stay two storeys), optional `shopSign`.
@@ -49,7 +60,9 @@ The owner does not write code. Claude writes all of it and explains changes in s
 
 **Owner's message at about 05:30 (woke up briefly):** continue without asking anything, every permission is given (saved in Claude's memory); build all the hostels their own way using the info and photos already given (so after these four: Kumaon, Shivalik with the "SHIVALIK HOUSE" board, Himadri / Sahyadri / Kailash, Girnar / Udaigiri, Vindhyachal, Satpura); look up anything missing on the web; build the inside of a hostel too if possible, realistic, using web info.
 
-**Guesses (TODO owner):** that the front block is 2 floors and the wings 4 (the photo shows only the 2-floor front; OSM says 4 levels for Aravali, Karakoram and Nilgiri); where each entrance is (the face towards the nearest road); sizes read off the photo; the Hindi spellings of Aravali (अरावली), Karakoram (काराकोरम) and Nilgiri (नीलगिरि), which are not in a photo.
+**Kumaon (done):** its own design file `src/world/kumaon.js` (photos `images (11).jpeg`, `images (12).jpeg`): five storeys, deep cream concrete balconies with weathered solid parapets round every face at each upper floor, terracotta-red brick walls behind them (a door and a window per 3.6 m room; windows only on the ground floor), the roof slab sticking out like a balcony with the roof parapet. A round stair tower (r 2.9 m, 19.65 m tall) of dark glass blocks with cream rings and KUMAON down it in white letters, in the inner corner at outline corner 1 that faces S.S. Bhatnagar Circle (the photo was taken from the circle). At its foot the entrance porch: blue "KUMAON HOUSE" board on the canopy front, aluminium glass doors, light painted-brick side walls, green pots with ferns, terracotta pots, a climber, a plastic chair; a blue "कुमाऊँ - KUMAON" board on the second-floor balcony; black tanks on the roof. The two OSM kiosks by the entrance (one is "Tea Halt") are now 2.8 m tall instead of 10 m. Jump stand (-747.9, -475.5) on the circle, looking up at the tower (no plants in that view). New shared files: `hostelKit.js` (outline offsets, quads, caps, picking) and `styledHostels.js` (the list of own-design files; `STYLED` in hostelLayout.js says which building uses which). Checked: photo-like view, porch, side, air, back, jump view, tower blocks the way, porch floor 0.15 m, build passes.
+
+**Guesses (TODO owner):** Kumaon's storeys (five, counted on the photo), that every face has balconies, and the Hindi spelling कुमाऊँ (read off the small board in the photo). That the front block is 2 floors and the wings 4 (the photo shows only the 2-floor front; OSM says 4 levels for Aravali, Karakoram and Nilgiri); where each entrance is (the face towards the nearest road); sizes read off the photo; the Hindi spellings of Aravali (अरावली), Karakoram (काराकोरम) and Nilgiri (नीलगिरि), which are not in a photo.
 
 ---
 
