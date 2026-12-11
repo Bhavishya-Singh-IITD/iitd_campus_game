@@ -91,6 +91,9 @@ export const STYLED = {
     board: [15, 6.2], glass: [15, 1.0, 11.4], door: [15, 15.5],
     planter: [15, 2.5, 9.5, 3.4], court: [[15, -1, 18, 5.5]],
   },
+  // Vindhyachal: the one-storey entrance block is the narrow end of the outline by the
+  // Vindhyachal-Satpura road (z > cut, x < split), its board on the east face (front point).
+  'way/301448255': { style: 'vindhyachal', key: 'vindhyachal', height: 17.35, cut: -354.6, split: -605, front: [-611.05, -347.8] },
 };
 
 // ---------- Geometry ----------

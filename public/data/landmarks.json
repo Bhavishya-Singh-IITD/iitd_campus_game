@@ -890,10 +890,16 @@
       "name": "Vindhyachal",
       "landmark": "vindhyachal-hostel",
       "group": "Hostels",
+      "position": {
+        "x": -610,
+        "z": -353.5
+      },
       "stand": {
-        "x": -558.3,
-        "z": -337.1
-      }
+        "x": -599.5,
+        "z": -338.6
+      },
+      "note": "On the road by the entrance block (owner's photo): the stone wall with the mural on the left, the board, the hostel behind.",
+      "lookUp": true
     },
     {
       "name": "Zanskar",
