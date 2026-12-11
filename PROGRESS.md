@@ -1,15 +1,17 @@
 # PROGRESS: IIT Delhi 3D Campus Game
 
-Updated in the eighth session (overnight hostels), 11 Dec 2026. HANDOFF.md has been deleted; this file is the only handoff.
-**Start here:** the overnight hostel job is finished (see "Hostels (overnight build)" just below): all 13 hostels from the owner's photos are built and pushed, and Satpura's sandstone block can be walked into (lobby, corridor, a furnished room, the common room). Before that, the seventh session built the way up to Dogra Hall (library stairs, library roof, open bridge, landing with a "DOGRA HALL" door, spiral stairs) and the hall inside, removed HPMC, and made collision work on several levels (see "Seventh session" in section 1). Committed and pushed with the owner's message "library version 1". The owner said next they want some changes to these library parts: start with those, after the owner has looked at the hostels. After that, follow section 7 (Phase 4 menus and missions, the rest of Phase 5, then publish and README). Time is very short: the deadline is 12:00 noon today (11 Dec), so ask the owner what matters most before starting phase work.
-Deadline: **Friday 11 Dec 2026, 12:00 noon IST**.
-Repo: https://github.com/Bhavishya-Singh-IITD/iitd_campus_game (branch `main`, everything pushed; latest hostel commit "Satpura inside", eighth session).
+Last updated at the end of the eighth session (overnight hostels, 11 Dec 2026, about 04:15-12:15 IST). HANDOFF.md has been deleted; this file is the only handoff.
+**Start here:** the eighth session built all 13 hostels from the owner's photos and the inside of Satpura's sandstone block (see "Hostels (overnight build)" just below). All code is committed and pushed (last code commit `1455baa` "Satpura inside"). **No deadline and no submission (owner, 11 Dec, about 12:20 IST):** "Abhi main kisi deadline ke peeche nahi ja raha hoon. Submission ki date meri nahi hai. Mujhe submission nahi karna. Main bas khud ke liye best ek project bana raha hoon." The owner is not submitting the game anywhere; they are building the best project they can, for themselves. So aim for quality, not speed, and don't push dates. CLAUDE.md still says the game is for the Claude Student Builds submission with a hard deadline of 11 Dec noon: that line is out of date (ask the owner before changing CLAUDE.md). Nothing is deployed (no Vercel, no artifact). At the start of the next session ask the owner: (1) their feedback on the hostels and Satpura inside (the "Guesses (TODO owner)" list at the end of the Hostels section); (2) which changes they want to the library parts (see below); (3) what to build next from section 7 (Phase 4 menus and missions, the rest of Phase 5, more insides; deploy and README whenever they want to share the game). The owner's "ask nothing, every permission given" was for the hostel job; for other work the usual rules hold (section 4, "Commits"). Before the hostels, the seventh session built the way up to Dogra Hall (library stairs, library roof, open bridge, landing with a "DOGRA HALL" door, spiral stairs) and the hall inside, removed HPMC, and made collision work on several levels (see "Seventh session" in section 1). Committed and pushed with the owner's message "library version 1". The owner said after it that they want some changes to these library parts; ask which.
+Deadline: **none**. The old one (Friday 11 Dec 2026, 12:00 noon IST, for the Claude Student Builds submission) no longer applies: the owner is not submitting (see "Start here").
+Repo: https://github.com/Bhavishya-Singh-IITD/iitd_campus_game (branch `main`, everything pushed; latest code commit "Satpura inside" `1455baa`, after it only PROGRESS.md updates).
 
 The owner does not write code. Claude writes all of it and explains changes in short, plain Hinglish (see CLAUDE.md).
 
 ## Hostels (overnight build)
 
 **Final summary (about 07:40 IST): everything done and pushed.** All 13 hostels from the owner's photos now stand in 3D, each in its own look: Jwalamukhi, Aravali, Karakoram and Nilgiri (the Jwalamukhi design), Kumaon (balconies all round, a glass-block stair tower with KUMAON down it), Shivalik (the mosaic wall with the board, four wings, the granite "SHIVALIK HOUSE" sign at the road), Himadri, Sahyadri and Kailash (seven storeys of brick, a porch with steps, the Tiranga), Girnar and Udaigiri (eight storeys, glass wall, ramp, planter), Vindhyachal (coral-red, the stone wall with the mural), Satpura (the sandstone block between brick wings, the striped forecourt, the lawn island with the "SATPURA" sign). Each hostel's entry in the jump list (Hostels group) lands in front of its board. Extra, as the owner asked "if possible": the inside of Satpura's sandstone block. Walk in through the front entrance (or use the jumps "Satpura (inside)" and "Satpura room (inside)"): a lobby with the hostel office counter, a sofa, notice boards and a water cooler; a corridor with numbered room doors; one open room (bed, study table under the window with a chair, lamp, books and laptop, steel almirah, shelf, ceiling fan, bucket and mug); the common room (TV, plastic chairs, a table-tennis table, carrom, newspapers). Commits: one per hostel with only its name ("Jwalamukhi" ... "Satpura"), then "Satpura inside", each followed by a PROGRESS.md commit. For the owner to check: the "Guesses (TODO owner)" paragraph at the end of this section.
+
+**End of the eighth session (about 12:10 IST):** the owner asked for the dev server (`npm run dev`, http://localhost:5173/, started in the background by Claude; it stops when the session ends), then for a commit and push (nothing was left: `main` already matched GitHub), then for this handoff update. Then the owner said there is no deadline and no submission (see "Start here") and asked for this file to say so, committed and pushed. No feedback on the hostels yet.
 
 **Earlier morning summary (the first four):** Jwalamukhi, Aravali, Karakoram and Nilgiri now stand in 3D in the style of the owner's Jwalamukhi photo: red brick with cream bands, window pairs under cream sunshades, a two-floor front block with the entrance canopy, glass doors and the blue Hindi + English name board, four-floor wings behind it in the same style on every side, side doors at the wing ends, stair rooms and black water tanks on the roofs, a planter with shrubs and pots, a paved drive in front. Each hostel's jump-list entry now lands in front of its board. Jwalamukhi also has the white "K.P. PHOTO SHOP / STATIONERY" sign from the photo. Commits: "Jwalamukhi", "Aravali", "Karakoram", "Nilgiri" (each followed by a PROGRESS.md commit). Next: the other hostels from the owner's photos (see below), then a hostel inside if possible.
 
@@ -113,6 +115,9 @@ The phase prompts are in `Phase/Phase0.txt` to `Phase/Phase7.txt`. CLAUDE.md doe
 - `e7461b0`: this file updated.
 - `1da86d3` (fourth session): realistic Main Building (textured walls, fins, roof structures, name, staircase, flags) and no trees on BT Lawn.
 - `3009052` (fifth session, 11 Dec): Dogra Hall's raised shell roof, plus this file.
+- `fae4e00`: this file updated. `1642177` (sixth session): the Lecture Hall Complex. `48dd5b3`: this file.
+- `06591f0` (seventh session): the way up to Dogra Hall and the hall inside, with the owner's message "library version 1".
+- Eighth session (overnight hostels; the owner's rule: each hostel's commit message is only its name, then a PROGRESS.md commit): `04f1e42` "Jwalamukhi", `0fd98c0` "Aravali", `f347a06` "Karakoram", `9a7f1ea` "Nilgiri", `9928e8d` "Kumaon", `5efb3d5` "Shivalik", `8417069` "Himadri" (it broke landmarks.json; `7bda523` "Sahyadri" fixed it), `a1bca4f` "Kailash", `d63aa74` "Girnar", `2ff7c6f` "Udaigiri", `f7de29a` "Vindhyachal", `5889312` "Satpura", `1455baa` "Satpura inside", each followed by a "PROGRESS.md: ..." commit (`13ac162` and this handoff update last).
 
 **Extra features built at the owner's request (not part of any phase):**
 - Option+click building inspector: shows name, OSM ID (with a Copy button), height, OSM tag and position in the info card. The owner uses it to send building IDs.
@@ -122,8 +127,8 @@ The phase prompts are in `Phase/Phase0.txt` to `Phase/Phase7.txt`. CLAUDE.md doe
 - Rajdhani building, SCOOPS (3 shops merged into one), cycle stand at Cycle Repair Shop.
 - 40 m waving Tiranga at Himadri Circle.
 - Text painted on the ground: "MAIN ROAD", ground names and road names.
-- Jump list (top left), see-through (no blur, text shadow), 55 entries:
-  - Groups "Hostels (17)", "Gates (7)" and "Blocks (6)" come first, then 25 single places: the owner's list of main places, the other landmarks, BT Lawn and Delhi 16.
+- Jump list (top left), see-through (no blur, text shadow), 59 entries (eighth session):
+  - Groups "Hostels (19)" (every hostel, plus "Satpura (inside)" and "Satpura room (inside)"), "Gates (7)" and "Blocks (6)" come first, then 27 single places: the owner's list of main places, the other landmarks, BT Lawn, Delhi 16, and from the sixth and seventh sessions "Lecture Hall (LHC)" and "Dogra Hall (inside)".
   - The old "Gate 1 (Main Gate)" line at the top was removed by the owner; Gate 1 is still under Gates.
   - Main Building's jump spot is the owner's spot on BT Lawn (63.3, -23.2).
   - The list ends above the info card (max-height `calc(100vh - 300px)`).
@@ -237,6 +242,9 @@ Eighth session (hostels), same setup recreated in `/private/tmp/claude-501/s/676
 - `tools/sync.sh` (rsync + the `window.__g` hook, now with `goTo`), `tools/run.mjs` (headless Chrome over CDP: `load`, `eval`, `wait`, `shot`), `tools/view.js` (the `__view` free camera, hides the UI). Test copy served by `npx vite --port 5182 --strictPort --host 127.0.0.1`.
 - `tools/mapsvg.mjs <out.html> <cx> <cz> <half> <buildingId>` draws a top-down SVG of an area with the building's edge numbers (screenshot it with `Google Chrome --headless=new --screenshot`); `tools/hview.mjs <buildingId>` prints a hostel's front frame, drive, jump stand and ready-made `__view(...)` calls (photo, front, canopy, air, back, side).
 - Jump test: `__g.goTo(__g.landmarks.jumps.find((x) => x.name === 'Jwalamukhi'))`, then a screenshot with the UI on. Walk test: `__g.collision.move({x, z}, dx, dz, 0)`, `isBlocked`, `floorAt`.
+- Also: `tools/shape.mjs <buildingId>` prints a building's outline after overrides (corner and edge numbers, for the STYLED `[edge, distance]` entries); `tools/hostels.mjs` lists the hostel buildings; `tools/kview.mjs <id> <corner> [out] [dist]` prints views at an outline corner (made for Kumaon's tower).
+- Satpura inside views (camera -> target, fov): the entrance from the forecourt (-462.5, 1.7, -340) -> (-463.3, 1.8, -356), 62; the common room (-466.0, 1.9, -360.4) -> (-462.0, 1.0, -364.5), 70. For the normal camera use the jumps "Satpura (inside)" and "Satpura room (inside)" (`__view` hides the player).
+- Edit `public/data/landmarks.json` only through `JSON.parse` / `JSON.stringify(d, null, 2)` (a text replace broke it in the "Himadri" commit), and check that it parses before committing.
 
 Fifth session additions:
 - `tools/run.mjs` was rewritten from scratch (about 60 lines): it starts `/Applications/Google Chrome.app` headless itself (`--remote-debugging-port=9333`, swiftshader, 1400x900, its own `--user-data-dir`), talks CDP with Node 24's built-in WebSocket, runs the same steps (`load`, `eval`, `wait`, `shot`) and prints the page console at the end. Test copy served by `npx vite --port 5182 --strictPort --host 127.0.0.1`. The same `__view` helper as above, kept in `tools/view.js` and sent with one `eval`.
@@ -291,7 +299,7 @@ Second session setup (more hooks):
   - Builds the scene, renderer, lights and base ground.
   - Loads everything in order: campus, boundary wall, gates, rooms, Main Building details (`createMainBuilding`, its colliders join `blockers`, `update(t)` in the loop waves its flags), Dogra Hall's roof (`createDograHall`, no colliders), props, ground text, road markings, landmarks (before the trees, so `jumpViews(landmarks.jumps)` can keep the jump-list views free of trees), vegetation, collision (with tree trunks), player, maps (`campus.shown`), coordinates box, then map names and the jump list.
   - `goTo(jump)` (returns true or false) and `goToMapName(label)` for full-map clicks: a road name puts the player on the road facing along it; a place goes to its jump-list entry (same landmark id, or same name within 80 m), otherwise to `findFreeSpot`.
-  - Also holds the Option+click inspector (uses `createInfoCard`), the M key, resize handling and the game loop (pauses while the full map is open).
+  - Also holds the Option+click inspector (uses `createInfoCard`), the M key, resize handling and the game loop (pauses while the full map is open; since the eighth session it hides the player while the camera is within 1.5 m of it).
 
 **world/**
 - `campus.js`: loads campus.json and applies overrides. It builds merged meshes, one per material (buildings by type, ground types, roads, footpaths, bridges). Also: `classifyBuilding`, `buildingGeometry` (supports `minHeight` for roof pieces) and building pick/highlight. Buildings with `facade` go to `buildFacades` (facades.js) instead; buildings wholly inside a facade building and not taller are skipped in 3D (`hiddenInside`). The console line ends with "N facade pieces, M hidden inside them".
@@ -506,13 +514,16 @@ Planned in Phase 4, **not built**:
 Missions should be a small array in `src/game/missions.js` built on trigger circles around landmark positions.
 
 ### Other things a new session would otherwise rediscover
+- **The goal (owner, 11 Dec):** the best project the owner can build, for themselves. There is no submission and no deadline, so quality comes first.
 - **The owner sends positions in the game's own coordinates**: the "(x, y, z)" box under the minimap, or the full map's mouse box (x east, z south). They send building IDs from Option+click.
 - **The owner sends screenshots** with the coordinates box visible and describes the change in Hinglish ("ye jo saamne dikh raha hai..."). Read the minimap in the screenshot to find the place, then search campus.json near those coordinates.
 - **Standing preference:** every new thing added must also appear on the minimap and full map (shape and name), and in 3D, without being asked.
 - **Data oddity:** OSM's "Admin Building" (way/358757485, `layer=-1`) is one big outline around the south half of Main Building and the Mathematics Department. That is why the interior lanes cut through both buildings.
 - **Map labels:** they skip overlapping names, most important first (landmarks, then roads, then bigger buildings). On the small minimap, some names hide; zooming the full map shows them.
 - **Places outside the boundary:** nothing outside the boundary shows, in 3D or on the maps. Map drawing is clipped at the boundary line (`drawCampus` in mapDraw.js); names (3D and maps) are kept only inside it, except gate names.
-- **Commits:** the owner approves every commit, push, install and config change with an AskUserQuestion Yes/No. Commit only when the owner asks. They sometimes answer "No" and give new tasks first; then wait until they ask again. File edits inside this repo need no confirmation (Claude memory rule).
+- **Commits:** the owner approves every commit, push, install and config change with an AskUserQuestion Yes/No. Commit only when the owner asks. They sometimes answer "No" and give new tasks first; then wait until they ask again. File edits inside this repo need no confirmation (Claude memory rule). Exception: hostel work, where the owner gave full permission on 11 Dec (no questions; edits, commits, pushes and web research allowed; saved in Claude's memory).
+- **Hostels:** `STYLED` in `hostelLayout.js` says which design file builds which hostel and where its pieces go (edge numbers from `tools/shape.mjs`); the four Jwalamukhi-type hostels use `HOSTELS` instead. Jump stands must keep the board in view from the normal camera: boards on tall hostels are 20+ m up, so stands are 15-30 m out, with `lookUp: true`.
+- **Flat layers on the ground:** the base ground is a 5000 m plane cut into 100 x 100 squares (main.js). With only two triangles its depth was a few cm off near the camera and it hid paving laid on it (found at Satpura's forecourt).
 - **After each working change:** run `npm run build`, check in the test copy with screenshots, reply in short Hinglish, and suggest a commit message.
 - **"Server run kar de":** start `npm run dev` in the background from the project folder (check port 5173 first) and give the owner http://localhost:5173/. It stops when the session ends.
 
@@ -536,7 +547,9 @@ Missions should be a small array in `src/game/missions.js` built on trigger circ
   - Gate sizes and looks are a game choice, not measured.
   - Jia Sarai Gate's spot is the owner's choice, 70 m from OSM's gate point.
 - **Gate leaves on narrow roads:** they block the road edges, but the road centre stays open (`src/world/gates.js`).
-- **CLAUDE.md conflict:** CLAUDE.md says "Exteriors only. No building interiors", but the owner asked for the CCD and CSC rooms and lanes, so they exist.
+- **CLAUDE.md conflict:** CLAUDE.md says "Exteriors only. No building interiors", but the owner asked for the CCD and CSC rooms and lanes, so they exist. The LHC lobby and hall, the Dogra Hall inside and the Satpura inside were also asked for by the owner.
+- **Labels inside Satpura:** floating labels (e.g. "Satpura House") show inside its rooms, as elsewhere (CSS2D).
+- **Hostels and fps:** never measured on a real M4. Test views reached 131 draw calls and 775k triangles (Himadri from the air); about 30 draw calls and 107k triangles inside Satpura. Hostel guesses: the "Guesses (TODO owner)" paragraph in the Hostels section.
 - **Not verified:**
   - All landmark info is "TODO: verify".
   - 60 fps was never measured on a real MacBook Air M4; testing was in headless Chrome only.
@@ -596,22 +609,22 @@ Plan (agreed with nobody yet; show the owner screenshots as it goes):
 - Mac Lawn spelling.
 - "Library" in the owner's jump list request was taken as Central Library (already in the list).
 - Real facts for every landmark's info lines.
-- Submission link: Vercel or a Claude artifact link (see section 8).
+- Hosting, only if the owner wants to share the game: Vercel or a Claude artifact link (see section 8). There is no submission (owner, 11 Dec).
 
-**Not built** (phase work): everything in Phase 4 except the maps, and all of Phases 5, 6 and 7 (see section 7).
+**Not built** (phase work): everything in Phase 4 except the maps, the rest of Phase 5, and all of Phases 6 and 7 (see section 7). Also not built: the inside of any hostel other than Satpura (the owner said "if possible"; Satpura's is the one sample), and the library's inside (reading room, stacks).
 
 **Parked or cancelled:**
 - Making the 3D model in Blender: cancelled by the owner.
 - Letting the player walk out through the gates: not asked for; outside is empty.
-- Deploying to Vercel now: the owner said to wait until everything is built.
+- Deploying to Vercel now: the owner said to wait until everything is built (and since 11 Dec there is no submission, so deploy only when the owner wants to share the game).
 
 ---
 
 ## 7. Next steps, in order, to the end of Phase 7
 
-The deadline is tomorrow (11 Dec) noon IST, so time is short. The owner usually starts a session with a batch of small campus changes (screenshots and IDs); do those first, then ask which phase work to do. The owner decided **not to deploy until everything is built**. Suggested order (confirm with the owner):
+There is no deadline and no submission any more (owner, 11 Dec): the aim is the best possible project, so quality first. The owner usually starts a session with a batch of small campus changes (screenshots and IDs); do those first, then ask which phase work to do. The owner decided **not to deploy until everything is built**. Suggested order (confirm with the owner):
 
-1. ~~The two open requests in section 6~~ done (`1da86d3`); Dogra Hall's roof done (`3009052`). Next: the owner's feedback on the Main Building and Dogra Hall, then any new campus changes, done the same way as before: overrides.js plus the jump list, and always on the maps.
+1. ~~The two open requests in section 6~~ done (`1da86d3`); Dogra Hall's roof done (`3009052`). Next: the owner's feedback on the Main Building and Dogra Hall, then any new campus changes, done the same way as before: overrides.js plus the jump list, and always on the maps. Since then: LHC (sixth session), the Dogra route and hall (seventh; the owner wants some changes there), all 13 hostels and Satpura inside (eighth): get the owner's feedback on these too.
 2. **Phase 4, menus and missions:**
    - `src/ui/style.css`: one font, dark translucent style. Move the repeated inline styles there where it is easy.
    - Start menu (title "IIT Delhi Campus Explorer"): Free Roam button, mission list, controls help, credits.
@@ -628,30 +641,32 @@ The deadline is tomorrow (11 Dec) noon IST, so time is short. The owner usually 
    - stats.js behind `?debug`.
    - Optionally fix the dark passage ceilings at the same time.
 4. **Switch the landmark info card back on** (`SHOW_INFO_CARD = true` in `src/game/landmarks.js`) when the owner says so.
-5. **Phase 6, publish** (Vercel or artifact, see section 8):
+5. **Phase 6, publish**, when the owner wants to share the game (Vercel or artifact, see section 8):
    - Run `npm run build` and `npm run preview`. Check that campus.json, landmarks.json and character.glb load from the built site (paths use `import.meta.env.BASE_URL`).
    - Add the phone message "Best on a laptop with keyboard and mouse" on touch or small screens.
    - Add the credits: "Map data © OpenStreetMap contributors" and "Character: RobotExpressive by Tomás Laulhé (CC0)", in the start menu or a small corner link.
    - Vercel steps for the owner: New Project → import the GitHub repo → framework Vite → build `npm run build` → output `dist`.
 6. **Phase 7, README.md:** one-line pitch, live link, GIF/screenshot placeholders, features, controls, how it was built with Claude Code (phases and rough times, from the git log), tech stack, credits and licences (OSM ODbL, character CC0).
-7. **Demo video and submission form** (see section 8).
+7. ~~Demo video and submission form~~: no submission (owner, 11 Dec). A demo video only if the owner wants one (good shots in section 8).
 
 ---
 
-## 8. Deploy and submission status
+## 8. Deploy status (no submission)
 
-- **GitHub:** https://github.com/Bhavishya-Singh-IITD/iitd_campus_game. Branch `main` matches origin; the latest pushed commit is `3009052` (this file's update comes after it, if committed).
+- **GitHub:** https://github.com/Bhavishya-Singh-IITD/iitd_campus_game. Branch `main` matched origin at the end of the eighth session (checked with `git fetch`); the latest code commit is `1455baa` "Satpura inside", and the commits after it only update this file.
 - **Vercel:** not set up. There is no Vercel project, no link and no config in the repo. It is a plain static Vite build, so no config file should be needed. **The owner said on 10 Dec: don't put it on Vercel until everything is built.**
-- **Claude artifact instead of Vercel:** the owner asked whether the submission form could take a Claude artifact link, since the submission is a Claude one. Claude said it is possible later, but must be checked first:
+- **Claude artifact instead of Vercel:** (asked back when a submission was planned) the owner asked whether the submission form could take a Claude artifact link. Claude said it is possible later, but must be checked first:
   - Pointer lock (mouse look) may be blocked inside the artifact frame. The game would need a drag-to-look fallback.
   - The game loads campus.json, landmarks.json and character.glb as separate files. They must load inside the artifact (multi-file publish of `dist/`, 1.6 MB in total, or inline the data).
   - The owner has to share the artifact link themselves from claude.ai.
   - Nothing has been published yet. Decide Vercel or artifact before step 5 of section 7.
-- **Demo video:** not started. Good shots for it:
+- **Demo video:** not started; only if the owner wants one (no submission). Good shots for it:
   - spawning at Gate 1;
   - walking through the Wind Tunnel into CCD and CSC, and out of the BT Lawn lane under the "Security Office" board;
   - the Blocks passage;
   - the Tiranga with the flag camera;
   - the full map with zoom, and clicking a name to go there;
-  - the jump list, Jia Sarai Gate, and the Space jump.
-- **Submission form:** not started. Its questions and requirements are not recorded in the repo; ask the owner for them. It will need at least the live link (Vercel or artifact), the GitHub link and the video.
+  - the jump list, Jia Sarai Gate, and the Space jump;
+  - the hostels from the jump list (Kumaon's tower, Shivalik's sign, Girnar's glass front, Satpura's forecourt), then walking into Satpura, its room and the common room;
+  - LHC's front and lecture hall; the library stairs, the bridge and the hall inside Dogra Hall.
+- **Submission:** none. The owner said on 11 Dec that they will not submit the project; they are building it for themselves.
