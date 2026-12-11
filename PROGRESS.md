@@ -3,11 +3,13 @@
 Updated in the eighth session (overnight hostels), 11 Dec 2026. HANDOFF.md has been deleted; this file is the only handoff.
 **Start here:** read "Hostels (overnight build)" just below first: it says which hostel is next. Before that, the seventh session built the way up to Dogra Hall (library stairs, library roof, open bridge, landing with a "DOGRA HALL" door, spiral stairs) and the hall inside, removed HPMC, and made collision work on several levels (see "Seventh session" in section 1). Committed and pushed with the owner's message "library version 1". The owner said next they want some changes to these library parts: start with those. After that, follow section 7 (Phase 4 menus and missions, the rest of Phase 5, then publish and README). Time is very short: about 10 hours to the deadline, so ask the owner what matters most before starting phase work.
 Deadline: **Friday 11 Dec 2026, 12:00 noon IST**.
-Repo: https://github.com/Bhavishya-Singh-IITD/iitd_campus_game (branch `main`, everything pushed; latest hostel commit "Karakoram", eighth session).
+Repo: https://github.com/Bhavishya-Singh-IITD/iitd_campus_game (branch `main`, everything pushed; latest hostel commit "Nilgiri", eighth session).
 
 The owner does not write code. Claude writes all of it and explains changes in short, plain Hinglish (see CLAUDE.md).
 
 ## Hostels (overnight build)
+
+**Morning summary (all four done and pushed):** Jwalamukhi, Aravali, Karakoram and Nilgiri now stand in 3D in the style of the owner's Jwalamukhi photo: red brick with cream bands, window pairs under cream sunshades, a two-floor front block with the entrance canopy, glass doors and the blue Hindi + English name board, four-floor wings behind it in the same style on every side, side doors at the wing ends, stair rooms and black water tanks on the roofs, a planter with shrubs and pots, a paved drive in front. Each hostel's jump-list entry now lands in front of its board. Jwalamukhi also has the white "K.P. PHOTO SHOP / STATIONERY" sign from the photo. Commits: "Jwalamukhi", "Aravali", "Karakoram", "Nilgiri" (each followed by a PROGRESS.md commit). Next: the other hostels from the owner's photos (see below), then a hostel inside if possible.
 
 **The owner's request (11 Dec, about 04:15, then asleep):** build four hostels, in this order: **Jwalamukhi, Aravali, Karakoram, Nilgiri**. Reference photo: `/Users/bhavishya0309gmail.com/Documents/Screenshots/50459772907_8b8d152b1c_b.jpg` (Jwalamukhi's entrance front). Aravali, Karakoram and Nilgiri look exactly like Jwalamukhi; only the name on the board changes. Build every side (back, sides) in the same style; keep the front like the photo. Rules the owner set for tonight:
 - Ask nothing; every yes/no is yes; any file may change; stay in this one session.
@@ -24,7 +26,7 @@ The owner does not write code. Claude writes all of it and explains changes in s
 | 1 | Jwalamukhi | way/358870960 | **Done**, commit "Jwalamukhi" (pushed) |
 | 2 | Aravali | way/358870961 | **Done**, commit "Aravali" (pushed) |
 | 3 | Karakoram | way/358870962 | **Done**, commit "Karakoram" (pushed) |
-| 4 | Nilgiri | way/358870963 | Next |
+| 4 | Nilgiri | way/358870963 | **Done**, commit "Nilgiri" (pushed) |
 
 **How a hostel is built** (files `src/world/hostelLayout.js` and `src/world/hostels.js`):
 - One entry per hostel in `HOSTELS` (hostelLayout.js): `key`, English and Hindi names, `front` (a point on the front face where the entrance canopy is centred), `board` (where the name board is centred, same face), `low` (metres in from the front face that stay two storeys), optional `shopSign`.
@@ -42,6 +44,8 @@ The owner does not write code. Claude writes all of it and explains changes in s
 **Aravali (done):** front = the south face of its wide south block (from (-887.1, -362.3) to (-843.0, -380.7), 47.8 m) facing the road; canopy 6 m from the west end, board 20 m from it; `low` 29 (the south block, the south-west bar and the first metres of the spine are 2 floors; the spine and cross wings 4). Jump stand (-861.7, -353.4). Checked: jump view, photo-like view, air, back (wing ends with side doors), side. Also added in this commit for all hostels: two stair rooms (brick, cream slab, door, tanks on top) and tanks on stands on the 4-floor roofs, and two tanks on a big 2-floor roof.
 
 **Karakoram (done):** front = the south face of its south block (from (-936.2, -247.1) to (-892.0, -262.7), 46.9 m) towards the road from JC Bose Marg; canopy 6 m from the west end, board 20 m; `low` 26. Jump stand (-911.4, -236.8). Also in this commit for all hostels: no trees within 16 m of the front face (two trees hid Karakoram's board from the jump spot).
+
+**Nilgiri (done):** front = the south face of its south block (from (-968.7, -145.6) to (-998.5, -134.8), 31.8 m) towards Apartments Road; canopy 6 m from the west end, board 18 m; `low` 29.5 (the small OSM building inside its outline is hidden now, like those inside facade buildings). Jump stand (-975.5, -124.0). Checked: jump view, photo-like view, air, back.
 
 **Owner's message at about 05:30 (woke up briefly):** continue without asking anything, every permission is given (saved in Claude's memory); build all the hostels their own way using the info and photos already given (so after these four: Kumaon, Shivalik with the "SHIVALIK HOUSE" board, Himadri / Sahyadri / Kailash, Girnar / Udaigiri, Vindhyachal, Satpura); look up anything missing on the web; build the inside of a hostel too if possible, realistic, using web info.
 
