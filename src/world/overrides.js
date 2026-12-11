@@ -3,7 +3,7 @@
 // Keys are building IDs, as shown by the click-to-inspect card.
 
 import { LEVEL, LIBRARY_ID, LIBRARY, LIB_DOOR, LIB_SEMINAR, KIOSKS, KIOSK, kioskPolygon, WALL, GATE, HALL, routeLayout, walkwayShapes } from './dograLayout.js';
-import { HOSTELS, STYLED, HIGH_TOP, DRIVE, hostelPlan, drivePoints } from './hostelLayout.js';
+import { HOSTELS, STYLED, HIGH_TOP, DRIVE, hostelPlan, drivePoints, courtPolygon } from './hostelLayout.js';
 
 // Building heights in meters.
 // TODO (owner to verify): both are read off the owner's photos, not measured.
@@ -884,6 +884,13 @@ export function applyOverrides(data) {
     b.kind = 'hostel';
     b.height = s.height;
     if (s.walkIn) b.noCollide = true; // walls of its own instead (satpuraInside.js)
+    // Paved entrance courts (Girnar design) on the maps; girnar.js draws them in 3D.
+    if (s.style === 'girnar') {
+      s.court.forEach((c, n) => {
+        const polygon = courtPolygon(b.polygon, c).map(([x, z]) => [round2(x), round2(z)]);
+        data.grounds.push({ id: `custom/hostel-court-${s.key}-${n + 1}`, name: null, type: 'paved', polygon });
+      });
+    }
   }
   // Himadri was moved onto the service road between it and Sahyadri (MOVED_BUILDINGS): end
   // that road north of Himadri, hide the stub into its south wing (which now has the

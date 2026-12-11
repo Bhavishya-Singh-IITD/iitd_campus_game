@@ -8,15 +8,16 @@
 //   it between brick walls with round ends, the entrance door with steps in the corner, a
 //   long low brick planter, a brick plinth with steel railings along the next block.
 // - Flat roofs: a taller cream stair tower, stair rooms, black tanks, solar panels.
-// Which faces get the board, the glass and the entrance is read off the photo against the
-// OSM outline (TODO: owner to verify). Each hostel's STYLED entry says where each piece goes:
-// [edge, s along the edge from its left end seen from outside, ...].
+// Which court has the entrance comes from the owner's screenshots (11 Dec 2026: Girnar's west
+// court, the court north of Udaigiri); which faces of it get the board, the glass and the
+// door is laid out like the photo (TODO: owner to verify). Each hostel's STYLED entry says
+// where each piece goes: [edge, s along the edge from its left end seen from outside, ...].
 //
 // Data axes: x = east (m), z = south (m).
 
 import * as THREE from 'three';
 import { makeCanvas, toTexture, random, patches, grain, pane, painter, texMaterial, facadeMaterials } from './facades.js';
-import { wallEnds } from './hostelLayout.js';
+import { edgeFrame, courtPolygon } from './hostelLayout.js';
 import {
   bucket, solid, blob, outline, offsetRing, vquad, cquad, ringFace, cap, alongRing, rgb,
   snapshot, own, meshesOf, roofSpots, rod,
@@ -205,13 +206,7 @@ function shell(list) {
 }
 
 // ---------- Details ----------
-function frame(b, i) {
-  const { edges } = outline(b.polygon);
-  const e = edges[i];
-  const { l, rx, rz } = wallEnds(e.a, e.b, e.nx, e.nz);
-  const p = (s, o) => [l[0] + rx * s + e.nx * o, l[1] + rz * s + e.nz * o];
-  return { e, len: e.len, p, q: (a0, a1, o0, o1) => [p(a0, o0), p(a1, o0), p(a1, o1), p(a0, o1)] };
-}
+const frame = (b, i) => edgeFrame(b.polygon, i);
 
 // Low brick wall from a to c with round ends; returns its collider.
 function lowWall(P, a, c, h, w) {
@@ -273,7 +268,7 @@ function details(scene, list) {
       solid(P, f.q(s0 - 0.2, s1 + 0.2, 0, 0.45), fl(2) - 0.1, fl(2) + 0.15, '#d9ccae');
     }
     // Paved court
-    for (const [i, s0, s1, depth] of h.court) cap(P, frame(b, i).q(s0, s1, 0.02, depth), 0.015, true, rgb('#b8b1a5'));
+    for (const c of h.court) cap(P, courtPolygon(b.polygon, c), 0.015, true, rgb('#b8b1a5'));
     // Ramp down to the basement: a dark opening under the glass, brick walls with round ends
     if (h.ramp) {
       const [i, at] = h.ramp, f = frame(b, i), w = 5.4, s0 = at - w / 2, s1 = at + w / 2;
@@ -321,7 +316,7 @@ function details(scene, list) {
         rod(P, [x, y, z], [x, y + 0.95, z], 0.022, '#b9bdbf');
       }
     }
-    for (const [i, s0, s1, depth] of h.court) avoid.push(frame(b, i).q(s0 - 2, s1 + 2, 0, depth + 6));
+    for (const [i, s0, s1, d0, d1 = d0] of h.court) avoid.push(frame(b, i).q(s0 - 2, s1 + 2, 0, Math.max(d0, d1) + 6));
   }
   const meshes = meshesOf(B, materials(), null, 'girnar-details');
   for (const m of meshes) scene.add(m);

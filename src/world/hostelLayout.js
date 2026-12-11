@@ -77,19 +77,27 @@ export const STYLED = {
   'relation/5251101': { style: 'himadri', key: 'kailash', en: 'KAILASH', hi: 'कैलाश', role: 'main', front: 11, height: 23.85 },
   'way/351814372': { style: 'himadri', key: 'sahyadri', en: 'SAHYADRI', hi: 'सह्याद्रि', role: 'main', front: 6, height: 23.85 },
   // Girnar design (Udaigiri too, owner). [edge, s from the edge's left end seen from outside, ...]
-  // Girnar: the court in the corner of its south block (east face, edge 14) and east arm
-  // (south face, edge 13), open to the road in the south-east, like the photo.
+  // Both laid out like the photo: the glass block with the board on one face, the door in
+  // the inner corner on the next face, the planter and the railings along that face.
+  // Girnar (owner, 11 Dec, screenshot from (-442, -290)): the entrance is in the U-shaped
+  // court on the west side, open to the service road at x = -403. Glass, board and ramp on
+  // the court's back wall (edge 18, facing west), the door in its south corner on the
+  // court's south side (edge 17, facing north), planter and railings along edge 17.
   'way/358870959': {
     style: 'girnar', key: 'girnar', en: 'GIRNAR', height: 27.15,
-    board: [14, 4.2], glass: [14, 1.0, 13.4], ramp: [14, 6.6], door: [13, 3.6],
-    planter: [13, 12, 20, 6.5], rail: [13, 9.5, 24],
-    court: [[13, -1, 25, 12], [14, 0, 15, 12]],
+    board: [18, 9.97], glass: [18, 6.77, 19.17], ramp: [18, 12.37], door: [17, 3.6],
+    planter: [17, 12, 20, 6.5], rail: [17, 9.5, 24],
+    court: [[18, 0, 20.24, 29.6]],
   },
-  // Udaigiri: its south face (edge 15), by the same road.
+  // Udaigiri (owner, 11 Dec, screenshot from (-334, -340) on the road to the north): the
+  // entrance is in the court between Girnar's east block and Udaigiri, open to that road.
+  // Glass, board and ramp on the north wing's west face (edge 23), the door in the inner
+  // corner on the north face (edge 22), planter and railings along edge 22.
   'way/358870958': {
     style: 'girnar', key: 'udaigiri', en: 'UDAIGIRI', height: 27.15,
-    board: [15, 6.2], glass: [15, 1.0, 11.4], door: [15, 15.5],
-    planter: [15, 2.5, 9.5, 3.4], court: [[15, -1, 18, 5.5]],
+    board: [23, 7.94], glass: [23, 4.81, 17.21], ramp: [23, 10.34], door: [22, 3.6],
+    planter: [22, 12, 20, 6.5], rail: [22, 9.5, 24],
+    court: [[22, 0, 28.9, 26.5, 37.3]], // out to the road (its outer side runs under it)
   },
   // Vindhyachal: the one-storey entrance block is the west end of the north wing, at the end
   // of the service road from M. Visvesvaraya Marg (owner, 11 Dec: the entrance is there).
@@ -171,6 +179,23 @@ export function moduleLayout(len) {
 export function wallEnds(a, b, nx, nz) {
   const [l, r] = (b[0] - a[0]) * nz - (b[1] - a[1]) * nx >= 0 ? [a, b] : [b, a];
   return { l, r, rx: nz, rz: -nx };
+}
+
+// Frame on edge i of an outline: p(s, o) = the point s metres along the wall from its left
+// end (seen from outside) and o metres out from it; q(s0, s1, o0, o1) = that rectangle.
+export function edgeFrame(polygon, i) {
+  const ring = ringOf(polygon);
+  const e = edgesOf(ring)[i];
+  const { l, rx, rz } = wallEnds(e.a, e.b, e.nx, e.nz);
+  const p = (s, o) => [l[0] + rx * s + e.nx * o, l[1] + rz * s + e.nz * o];
+  return { e, len: e.len, p, q: (a0, a1, o0, o1) => [p(a0, o0), p(a1, o0), p(a1, o1), p(a0, o1)] };
+}
+
+// Paved court of a Girnar-design hostel: [edge, s0, s1, depth at s0, depth at s1 (default:
+// the same)], from the wall out to the depth (a slanted outer side can meet a road).
+export function courtPolygon(polygon, [i, s0, s1, d0, d1 = d0]) {
+  const { p } = edgeFrame(polygon, i);
+  return [p(s0, 0.02), p(s1, 0.02), p(s1, d1), p(s0, d0)];
 }
 
 // Plan of one hostel: the front frame and the walls split into the two-storey front part

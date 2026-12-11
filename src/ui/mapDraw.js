@@ -9,6 +9,7 @@ export const MAP_COLORS = {
   wood: '#3f7a3a',
   sports: '#4c9a45',
   water: '#3a7bd5',
+  paved: '#c4bcac', // paved courts (hostel entrances)
   road: '#5a5a5a',
   footway: '#c9c9c9',
   cycleStand: '#7d8a96',
@@ -25,6 +26,7 @@ export const MAP_COLORS = {
 const GROUND_STYLE = {
   grass: 'grass', park: 'grass', wood: 'wood', water: 'water',
   pitch: 'sports', track: 'sports', sports_centre: 'sports', stadium: 'sports',
+  paved: 'paved',
 };
 const ROAD_WIDTH = { tertiary: 8, residential: 6, service: 4, footway: 2, path: 1.5 };
 

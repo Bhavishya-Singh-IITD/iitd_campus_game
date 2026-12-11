@@ -718,14 +718,14 @@
       "landmark": "girnar",
       "group": "Hostels",
       "position": {
-        "x": -358.5,
-        "z": -257
+        "x": -370.9,
+        "z": -289.2
       },
       "stand": {
-        "x": -326,
-        "z": -252
+        "x": -410,
+        "z": -289.5
       },
-      "note": "In the court by the road (owner's photo): the glass block with the board on the left, the ramp, the door in the corner.",
+      "note": "At the mouth of the U-shaped court on the west side, by the service road (owner, 11 Dec): the glass block with the board ahead, the ramp, the door in the right corner.",
       "lookUp": true
     },
     {
@@ -910,14 +910,14 @@
       "landmark": "udaigiri",
       "group": "Hostels",
       "position": {
-        "x": -316,
-        "z": -262
+        "x": -315.9,
+        "z": -313.9
       },
       "stand": {
-        "x": -340,
-        "z": -248
+        "x": -335,
+        "z": -334
       },
-      "note": "On the road by the south face (same design as Girnar): glass, board and door.",
+      "note": "On the road to the north, at the court between Girnar and Udaigiri (owner, 11 Dec): the glass block with the board on the left, the door in the corner, the railings along the north face.",
       "lookUp": true
     },
     {
