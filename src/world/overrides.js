@@ -10,6 +10,7 @@ import { BHARTI, bhartiMapShapes, drivePoints as bhartiDrive } from './bhartiLay
 import { HOSPITAL, ANNEX, APOLLO, hospitalPolygon, apolloPolygon, islandRing as hospitalIsland, loopPoints as hospitalLoop, hospitalMapShapes } from './hospitalLayout.js';
 import { RAJ, rajdhaniPolygon, rajdhaniMapShapes } from './rajdhaniLayout.js';
 import { SAC, BLOCK as SAC_BLOCK, HALL as SAC_HALL, sacPolygons, sacMapShapes } from './sacLayout.js';
+import { PLANS as GIRI_PLANS, CORE_TOP as GIRI_TOP, giriShape, giriMapShapes } from './giriLayout.js';
 import { POOL, poolMapShapes } from './poolLayout.js';
 import { OAT, housePolygon as oatHouse, oatMapShapes } from './oatLayout.js';
 
@@ -903,6 +904,29 @@ export function applyOverrides(data) {
       });
     }
   }
+  // Dronagiri and Saptagiri (giriLayout.js, giri.js; owner's photos): OSM's rough site ways
+  // with the names are dropped; the "construction" multipolygons become the hostels, with their
+  // outlines straightened and the courtyards as holes. Walk-in: giri.js gives the walls as
+  // blockers (the courtyards and lobbies are open). Also dropped: an old staff block that stood
+  // where Saptagiri is (way/351840830) and the old lane through it (way/423820879, hidden).
+  for (const P of Object.values(GIRI_PLANS)) {
+    data.buildings = data.buildings.filter((b) => b.id !== P.site && b.id !== 'way/351840830');
+    const b = data.buildings.find((x) => x.id === P.id);
+    if (!b) continue;
+    const sh = giriShape(P.key);
+    b.polygon = sh.polygon;
+    b.holes = sh.holes;
+    b.name = P.name;
+    b.tags = { ...b.tags, building: 'hostel', 'building:levels': '8', name: P.name };
+    b.kind = 'hostel';
+    b.height = GIRI_TOP;
+    b.noCollide = true;
+    b.styled = { style: 'giri', key: P.key };
+    giriMapShapes(P.key).forEach((m, n) => {
+      data.grounds.push({ id: `custom/giri-${P.key}-${m.type}-${n + 1}`, name: null, type: m.type, polygon: m.polygon.map(([x, z]) => [round2(x), round2(z)]) });
+    });
+  }
+  for (const r of data.roads) if (r.id === 'way/423820879') r.hidden = true;
   // RnI Park (rniLayout.js, rni.js; owner's photo): its own walls, bands and roof (built
   // through styledHostels.js like the own-design hostels, but keeps its academic colour), the
   // paved court and its planters on the maps.

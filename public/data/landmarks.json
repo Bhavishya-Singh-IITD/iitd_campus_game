@@ -581,11 +581,11 @@
       "name": "Dronagiri House",
       "category": "hostel",
       "osm": [
-        "way/1527964005"
+        "relation/17287546"
       ],
       "position": {
-        "x": -463.5,
-        "z": -199.3
+        "x": -460.3,
+        "z": -197.3
       },
       "info": [
         "TODO: verify",
@@ -597,11 +597,11 @@
       "name": "Saptagiri House",
       "category": "hostel",
       "osm": [
-        "way/1527964006"
+        "relation/17287547"
       ],
       "position": {
-        "x": -533.6,
-        "z": -243.7
+        "x": -528,
+        "z": -239.3
       },
       "info": [
         "TODO: verify",
@@ -745,10 +745,31 @@
       "name": "Dronagiri",
       "landmark": "dronagiri-house",
       "group": "Hostels",
+      "position": {
+        "x": -469,
+        "z": -178.7
+      },
       "stand": {
-        "x": -505.4,
-        "z": -145.7
-      }
+        "x": -463.6,
+        "z": -155.4
+      },
+      "lookUp": true,
+      "note": "On the road south of the hostel, looking at the main lobby: the blue board over the two-storey glass lobby, brick planters, the cream stair towers either side."
+    },
+    {
+      "name": "Dronagiri (court)",
+      "landmark": "dronagiri-house",
+      "group": "Hostels",
+      "position": {
+        "x": -469.2,
+        "z": -183.7
+      },
+      "stand": {
+        "x": -471.5,
+        "z": -193.6
+      },
+      "lookUp": true,
+      "note": "In the west courtyard, looking south at the low block with its glass lobby, brick planters in front, the lawn, tall brick wings on both sides, like the owner's photo (images (40).jpeg)."
     },
     {
       "name": "Girnar",
@@ -880,10 +901,31 @@
       "name": "Saptagiri",
       "landmark": "saptagiri-house",
       "group": "Hostels",
+      "position": {
+        "x": -540.6,
+        "z": -224.6
+      },
       "stand": {
-        "x": -562.7,
-        "z": -303
-      }
+        "x": -555.3,
+        "z": -221.3
+      },
+      "lookUp": true,
+      "note": "On Boys Hostel Road side, looking at the main lobby: the blue board over the glass lobby, brick planters, the cream stair towers."
+    },
+    {
+      "name": "Saptagiri (court)",
+      "landmark": "saptagiri-house",
+      "group": "Hostels",
+      "position": {
+        "x": -521.4,
+        "z": -236.8
+      },
+      "stand": {
+        "x": -528.3,
+        "z": -223.5
+      },
+      "lookUp": true,
+      "note": "In the south courtyard, looking along the curved colonnade with the grass terraces in front of it, the tall brick wings behind, like the owner's photo (images (38).jpeg)."
     },
     {
       "name": "Satpura",

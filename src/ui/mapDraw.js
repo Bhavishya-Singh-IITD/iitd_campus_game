@@ -146,8 +146,12 @@ export function drawCampus(g, data, pxPerMetre) {
   for (const b of data.buildings) {
     if (b.minHeight > 0) continue; // roof pieces over passages: the passage shows as open
     path(b.polygon, true);
+    for (const h of b.holes || []) { // courtyards stay open (what is in them shows)
+      h.forEach(([x, z], i) => (i ? g.lineTo(x, z) : g.moveTo(x, z)));
+      g.closePath();
+    }
     g.fillStyle = MAP_COLORS.buildings[b.kind] || MAP_COLORS.buildings.academic;
-    g.fill();
+    g.fill('evenodd');
     if (!b.passage && !b.interior) g.stroke(); // no seams across a building cut into pieces
   }
 
