@@ -278,14 +278,14 @@
         "custom/rajdhani"
       ],
       "position": {
-        "x": -580.9,
-        "z": -141.2
+        "x": -583.2,
+        "z": -146.7
       },
       "info": [
         "Restaurant",
         "TODO: verify"
       ],
-      "note": "At OSM point \"Rajdhani Chatkare Foods\" (node/4993985109)."
+      "note": "At OSM point \"Rajdhani Chatkare Foods, IIT Delhi\" (node/4993985109): the open food court from the owner's photo images (29).jpeg, in the corner of Main Road and Boys Hostel Road (rajdhaniLayout.js)."
     },
     {
       "id": "cycle-repair-shop",
@@ -1163,10 +1163,28 @@
     {
       "name": "Rajdhani",
       "landmark": "rajdhani",
+      "position": {
+        "x": -580.6,
+        "z": -137.3
+      },
       "stand": {
-        "x": -564.2,
-        "z": -147.4
-      }
+        "x": -579.1,
+        "z": -129.2
+      },
+      "lookUp": true,
+      "note": "On the Main Road side near Boys Hostel Road, looking at the corner: the big lit RAJDHANI board on the front, the side board on the right, the railing and the tables, like the owner's photo images (29).jpeg."
+    },
+    {
+      "name": "Rajdhani (inside)",
+      "position": {
+        "x": -583.3,
+        "z": -150.9
+      },
+      "stand": {
+        "x": -575.6,
+        "z": -138.2
+      },
+      "note": "Inside the food court between the tables, looking at the counters with their lit boards under the roof with the down-lights."
     },
     {
       "name": "Cycle Repair Shop",

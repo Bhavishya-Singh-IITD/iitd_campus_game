@@ -8,6 +8,7 @@ import { sportsLayout, sportsShapes, allFences, tennisOutline, CRICKET, FOOTBALL
 import { RNI, rniMapShapes } from './rniLayout.js';
 import { BHARTI, bhartiMapShapes, drivePoints as bhartiDrive } from './bhartiLayout.js';
 import { HOSPITAL, ANNEX, APOLLO, hospitalPolygon, apolloPolygon, islandRing as hospitalIsland, loopPoints as hospitalLoop, hospitalMapShapes } from './hospitalLayout.js';
+import { RAJ, rajdhaniPolygon, rajdhaniMapShapes } from './rajdhaniLayout.js';
 
 // Building heights in meters.
 // TODO (owner to verify): both are read off the owner's photos, not measured.
@@ -224,19 +225,19 @@ export const CYCLE_STANDS = [
   { id: 'way/1097553100', name: 'Cycle Repair Shop' }, // next to OSM "Cycle Repair Shop"
 ];
 
-// New buildings that OSM doesn't have as a shape.
-// center [x, z] and size [length, width] in meters, angle in degrees.
+// New buildings that OSM doesn't have as a shape: a polygon, or center [x, z] and size
+// [length, width] in meters with angle in degrees.
 export const NEW_BUILDINGS = [
   {
-    // At OSM point "Rajdhani Chatkare Foods" (node/4993985109), moved 2.5 m off the footpath.
-    id: 'custom/rajdhani',
+    // At OSM point "Rajdhani Chatkare Foods" (node/4993985109): the open food court from the
+    // owner's photo (rajdhaniLayout.js, rajdhani.js), in the corner of Main Road and Boys Hostel
+    // Road. Its outline is the roof's edge.
+    id: RAJ.id,
     name: 'Rajdhani',
     kind: 'food',
     tags: { building: 'restaurant', amenity: 'restaurant' },
-    center: [-580.9, -141.2],
-    size: [14, 9],
-    angle: 26.7,
-    height: 5,
+    polygon: rajdhaniPolygon(),
+    height: RAJ.fascia[1],
   },
   // Kalyana Mandapam used to be a building here; it is now a ground (NEW_GROUNDS).
 ];
@@ -824,7 +825,7 @@ export function applyOverrides(data) {
       kind: nb.kind,
       tags: nb.tags,
       height: nb.height,
-      polygon: rectangle(nb.center, nb.size, nb.angle),
+      polygon: nb.polygon ? nb.polygon.map(([x, z]) => [round2(x), round2(z)]) : rectangle(nb.center, nb.size, nb.angle),
     });
   }
   // Kiosks against Central Library's north face (owner's screenshot): AMUL, Nescafe, Shiru Cafe.
@@ -952,6 +953,17 @@ export function applyOverrides(data) {
     apollo.polygon = apolloPolygon().map(([x, z]) => [round2(x), round2(z)]);
     apollo.styled = { style: 'hospital', key: 'apollo' };
     apollo.height = APOLLO.top;
+  }
+  // Rajdhani (rajdhaniLayout.js, rajdhani.js; owner's photo): an open food court under a flat
+  // roof, built through styledHostels.js (keeps its food colour). Walk-in: rajdhani.js gives the
+  // columns, railing, tables and kitchen as colliders instead of the outline. Pavers on the maps.
+  const raj = data.buildings.find((b) => b.id === RAJ.id);
+  if (raj) {
+    raj.styled = { style: 'rajdhani', key: 'rajdhani' };
+    raj.noCollide = true;
+    rajdhaniMapShapes().forEach((sh, n) => {
+      data.grounds.push({ id: `custom/rajdhani-${sh.type}-${n + 1}`, name: null, type: sh.type, polygon: sh.polygon.map(([x, z]) => [round2(x), round2(z)]) });
+    });
   }
   // Himadri was moved onto the service road between it and Sahyadri (MOVED_BUILDINGS): end
   // that road north of Himadri, hide the stub into its south wing (which now has the
