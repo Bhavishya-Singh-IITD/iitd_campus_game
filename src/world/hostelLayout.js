@@ -76,6 +76,16 @@ export const STYLED = {
   'way/351868277': { style: 'himadri', key: 'himadri-east', role: 'part', height: 23.85 },
   'relation/5251101': { style: 'himadri', key: 'kailash', en: 'KAILASH', hi: 'कैलाश', role: 'main', front: 11, height: 23.85 },
   'way/351814372': { style: 'himadri', key: 'sahyadri', en: 'SAHYADRI', hi: 'सह्याद्रि', role: 'main', front: 6, height: 23.85 },
+  // Nalanda (owner, 12 Dec: "Kailash Himadri Sahyadri jaise design", screenshot from
+  // (-931.6, -120.7) looking at the long west face): porch on edge 2 straight in front of
+  // where the owner stood (at = 24.7 m from its north end), north of the small OSM block
+  // (way/1256014190) that joins the middle of that face.
+  'way/44408529': { style: 'himadri', key: 'nalanda', en: 'NALANDA', hi: 'नालंदा', role: 'main', front: 2, at: 24.7, height: 23.85 },
+  // The unnamed OSM blocks joined to it (layer=1, mapped together): the small block on the
+  // west face and the long L behind it, read as Nalanda's other parts (NBCC: built in two
+  // phases, G+7). Same design, no porch. TODO (owner): verify they belong to Nalanda.
+  'way/1256014190': { style: 'himadri', key: 'nalanda-link', role: 'part', height: 23.85 },
+  'way/44408528': { style: 'himadri', key: 'nalanda-wing', role: 'part', height: 23.85 },
   // Girnar design (Udaigiri too, owner). [edge, s from the edge's left end seen from outside, ...]
   // Both laid out like the photo: the glass block with the board on one face, the door in
   // the inner corner on the next face, the planter and the railings along that face.

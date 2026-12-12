@@ -881,9 +881,15 @@
       "landmark": "nalanda",
       "group": "Hostels",
       "stand": {
-        "x": -884.9,
-        "z": -97.9
-      }
+        "x": -929.75,
+        "z": -119.97
+      },
+      "position": {
+        "x": -915.74,
+        "z": -113.1
+      },
+      "note": "In front of the entrance porch on the west face (same design as Himadri), facing the board; where the owner stood in their screenshot.",
+      "lookUp": true
     },
     {
       "name": "Nilgiri",
