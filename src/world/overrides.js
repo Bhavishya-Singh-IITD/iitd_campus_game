@@ -13,6 +13,7 @@ import { SAC, BLOCK as SAC_BLOCK, HALL as SAC_HALL, sacPolygons, sacMapShapes } 
 import { PLANS as GIRI_PLANS, CORE_TOP as GIRI_TOP, giriShape, giriMapShapes, serviceRoad } from './giriLayout.js';
 import { POOL, poolMapShapes } from './poolLayout.js';
 import { OAT, housePolygon as oatHouse, oatMapShapes } from './oatLayout.js';
+import { DMS, HEIGHT as DMS_HEIGHT, dmsPolygon, dmsMapShapes } from './dmsLayout.js';
 
 // Building heights in meters.
 // TODO (owner to verify): both are read off the owner's photos, not measured.
@@ -1014,6 +1015,23 @@ export function applyOverrides(data) {
     sacWest.height = SAC_BLOCK.top;
     sacMapShapes(sacMain.polygon, sacHall.polygon).forEach((sh, n) => {
       data.grounds.push({ id: `custom/sac-${sh.type}-${n + 1}`, name: null, type: sh.type, polygon: sh.polygon });
+    });
+  }
+  // Department of Management Studies (dmsLayout.js, dms.js; owner's photo `images (36).jpeg`):
+  // OSM's "Vishwakarma Bhawan" (way/351840835); the owner calls it the MBA building and asked for
+  // the name "Department of Management Studies" everywhere (12 Dec 2026). Its own cream stone
+  // walls, built through styledHostels.js (keeps its academic colour), the photo's front on the
+  // west face towards Gate 4 (owner's choice). The open porch under the drum is cut out of the
+  // outline; dms.js gives the walls as blockers. Forecourt, path and planters on the maps.
+  const dmsB = data.buildings.find((b) => b.id === DMS.id);
+  if (dmsB) {
+    dmsB.name = DMS.name;
+    dmsB.polygon = dmsPolygon().map(([x, z]) => [round2(x), round2(z)]);
+    dmsB.height = DMS_HEIGHT;
+    dmsB.noCollide = true;
+    dmsB.styled = { style: 'dms', key: 'dms' };
+    dmsMapShapes().forEach((sh, n) => {
+      data.grounds.push({ id: `custom/dms-${sh.type}-${n + 1}`, name: null, type: sh.type, polygon: sh.polygon.map(([x, z]) => [round2(x), round2(z)]) });
     });
   }
   // The SAC's swimming pool (poolLayout.js, pool.js; OSM way/358768496, not in campus.json):

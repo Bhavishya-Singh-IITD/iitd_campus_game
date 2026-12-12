@@ -3,7 +3,8 @@
 // satpura.js), RnI Park (rni.js), Bharti School (bharti.js), IITD Hospital with the
 // pharmacies next to it (hospital.js), Rajdhani (rajdhani.js), the Student Activity Centre
 // (sac.js), the open-air theatre's stage building (oat.js, with the whole theatre in its
-// details) and Dronagiri and Saptagiri (giri.js), marked in overrides.js.
+// details), Dronagiri and Saptagiri (giri.js) and the Department of Management Studies (dms.js),
+// marked in overrides.js.
 // Each design gives a shell (walls, roofs: pickable, added by campus.js) and details
 // (porches, boards, plants, tanks: added here, from main.js), optionally with ranged walls
 // and ceilings for collision.
@@ -21,8 +22,9 @@ import { rajdhani } from './rajdhani.js';
 import { sac } from './sac.js';
 import { oat } from './oat.js';
 import { giri } from './giri.js';
+import { dms } from './dms.js';
 
-const DESIGNS = { kumaon, shivalik, himadri, girnar, vindhyachal, satpura, rni, bharti, hospital, rajdhani, sac, oat, giri };
+const DESIGNS = { kumaon, shivalik, himadri, girnar, vindhyachal, satpura, rni, bharti, hospital, rajdhani, sac, oat, giri, dms };
 
 function byStyle(buildings) {
   const out = new Map();

@@ -723,6 +723,23 @@
         "TODO: verify"
       ],
       "note": "Outside the campus boundary in OSM; may not be an IIT hostel."
+    },
+    {
+      "id": "department-of-management-studies",
+      "name": "Department of Management Studies",
+      "category": "academic",
+      "osm": [
+        "way/351840835"
+      ],
+      "position": {
+        "x": -943.7,
+        "z": 252
+      },
+      "info": [
+        "TODO: verify",
+        "TODO: verify"
+      ],
+      "note": "OSM name \"Vishwakarma Bhawan\"; the owner calls it the MBA building and asked for the name \"Department of Management Studies\" everywhere (12 Dec 2026). Built from the owner's photo (images (36).jpeg) with the photo's front on the west face towards Gate 4 (owner's choice): dmsLayout.js, dms.js."
     }
   ],
   "unmatched": [],
@@ -1556,6 +1573,33 @@
       },
       "lookUp": true,
       "note": "In the court's wider part, looking south past the planters, like the owner's photo (images (20).jpeg)."
+    },
+    {
+      "name": "Department of Management Studies",
+      "landmark": "department-of-management-studies",
+      "position": {
+        "x": -972.1,
+        "z": 251.3
+      },
+      "stand": {
+        "x": -998.8,
+        "z": 252.1
+      },
+      "lookUp": true,
+      "note": "On the forecourt's north side in front of the west face (the side towards Gate 4, the owner's choice), looking at the front like the owner's photo (images (36).jpeg): the tall left wing, the drum over the entrance, the curve and the tower, the right wing, the name on the podium."
+    },
+    {
+      "name": "Management Studies (entrance)",
+      "position": {
+        "x": -969.8,
+        "z": 256
+      },
+      "stand": {
+        "x": -982.8,
+        "z": 259.5
+      },
+      "lookUp": true,
+      "note": "On the forecourt in front of the red stone steps, looking at the entrance under the drum."
     },
     {
       "name": "Cricket Ground",
