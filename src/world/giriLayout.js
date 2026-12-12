@@ -10,20 +10,22 @@
 // building:levels says 7; both photos show eight storeys, ground + 7).
 //
 // Frame of a hostel: s = metres along its entrance face from the left end (seen from outside),
-// d = metres in from that face (negative = outside). Dronagiri's entrance face is its west face,
-// on the service road way/1187549179 (the owner, 12 Dec, from a screenshot at (-529.8, -173.6)
-// looking east: "Dronagiri ki entrance idhar se hai"); Saptagiri's is its west face too (towards
-// Boys Hostel Road, the long face with the shallow recess in the middle: a guess).
+// d = metres in from that face (negative = outside). Both entrances face the open ground between
+// the two hostels, on the service road way/1187549179 that runs along Saptagiri's south face and
+// then down Dronagiri's west face (the owner, 12 Dec, two screenshots: from (-529.8, -173.6)
+// looking east, "Dronagiri ki entrance idhar se hai", and from (-525.6, -169.4) looking at
+// Saptagiri's south face, "Saptagiri ki entrance bhi isi side se hai"). Dronagiri's entrance face
+// is its west face, Saptagiri's its south face; the two plans are near mirror images.
 //
 // What is tall and what is low (TODO owner: guesses from the two photos):
 // - Everything is eight storeys of brick in a cream concrete grid, except:
-// - Dronagiri: the middle of the west wing, two storeys, with a glass lobby that goes through to
-//   the west courtyard, between two cream towers (photo 40 is the view from inside that court,
-//   looking west: tall wings either side, the low glass block at the end, sky above it);
-// - Saptagiri: the two blocks in the entrance-face recess, either side of the middle wing, two
-//   storeys, each with a glass lobby through to its courtyard; the middle wing, two storeys, its
-//   side on the south courtyard a curved colonnade with grass terraces in front of it (photo 38);
-// - cream stair cores, a little taller: beside the low blocks and on the back faces.
+// - the middle of the entrance wing: two storeys, with a glass lobby that goes through to the
+//   courtyard behind it, between two cream towers (photo 40 is the view from inside Dronagiri's
+//   west court, looking back at it: tall wings either side, the low glass block at the end, sky
+//   above it);
+// - Saptagiri's middle wing (between its courts): two storeys, its side on the south courtyard
+//   (the one the entrance opens into) a curved colonnade with grass terraces in front (photo 38);
+// - cream stair cores, a little taller: beside the entrance blocks and on the other faces.
 //
 // Data axes: x = east (m), z = south (m).
 
@@ -80,23 +82,24 @@ export const PLANS = {
     name: 'Saptagiri House',
     en: 'SAPTAGIRI',
     hi: 'सप्तगिरि', // TODO owner: Hindi spelling (not in the photo)
-    O: [-554.15, -268.12],
-    R: [0.224436, 0.974488],
-    N: [0.974488, -0.224436],
+    // s runs east along the south face, d north
+    O: [-539.0455, -202.537],
+    R: [0.974488, -0.224436],
+    N: [-0.224436, -0.974488],
     outer: [
-      [0, 1.4], [8.3, 1.4], [8.3, 4.7], [9.3, 4.7], [9.3, 0], [16, 0], [16, 4.5], [16.8, 4.5], [16.8, 3.4],
-      [51.8, 3.4], [51.8, 0], [58.1, 0], [58.1, 4.8], [59.2, 4.8], [59.2, 0.6], [67.3, 0.6], [67.3, 31.1],
-      [64, 31.1], [64, 39.8], [55.8, 39.8], [55.8, 37.4], [36.6, 37.4], [36.6, 35], [33.3, 35], [33.3, 37.4],
-      [22, 37.4], [22, 35.3], [19.6, 35.3], [19.6, 37.7], [0, 37.7],
+      [0.6, 0], [31.1, 0], [31.1, 3.3], [39.8, 3.3], [39.8, 11.5], [37.4, 11.5], [37.4, 30.7], [35, 30.7], [35, 34],
+      [37.4, 34], [37.4, 45.3], [35.3, 45.3], [35.3, 47.7], [37.7, 47.7], [37.7, 67.3], [1.4, 67.3], [1.4, 59],
+      [4.7, 59], [4.7, 58], [0, 58], [0, 51.3], [4.5, 51.3], [4.5, 50.5], [3.4, 50.5], [3.4, 15.5], [0, 15.5],
+      [0, 9.2], [4.8, 9.2], [4.8, 8.1], [0.6, 8.1],
     ],
-    courts: [rect(9.2, 30.2, 9.3, 27.9), rect(35.9, 58.3, 8.7, 28.9)],
-    low: [rect(16.8, 30.2, 3.4, 9.3), rect(35.9, 51.8, 3.4, 8.7)],
-    mid: rect(30.2, 35.9, 8.7, 28.9), // the middle wing: low, curved colonnade on the south court
-    curve: { court: 1, sag: 3.5, colonnade: 2.5, terraces: 4, step: 0.3, depth: 1.1, walk: 1.8 },
-    cores: [rect(9.3, 16.8, 0, 9.3), rect(30.2, 35.9, 3.4, 8.7), rect(51.8, 58.1, 0, 8.7), rect(22, 33.3, 29.5, 37.4)],
-    lobbies: [{ low: 0, s: 23.5 }, { low: 1, s: 47.9, board: true }],
+    courts: [rect(9.3, 27.9, 37.1, 58.1), rect(8.7, 28.9, 9, 31.4)],
+    low: [rect(8.7, 31.1, 0, 9)],
+    mid: rect(8.7, 28.9, 31.4, 37.1), // the middle wing: low, curved colonnade on the south court
+    // the middle wing is on the court's d1 side (north)
+    curve: { court: 1, side: 'd1', sag: 3.5, colonnade: 2.5, terraces: 4, step: 0.3, depth: 1.1, walk: 1.8 },
+    cores: [rect(0, 8.7, 0, 9.2), rect(31.1, 39.8, 3.3, 11.5), rect(3.4, 8.7, 31.4, 37.1), rect(0, 9.3, 50.5, 58), rect(29.5, 37.4, 34, 45.3)],
+    lobbies: [{ low: 0, s: 18.8, board: true }],
     photoCourt: 1, // the courtyard of photo 38 (curved colonnade, terraces)
-    standOut: 15,
   },
 };
 
@@ -127,34 +130,46 @@ export function pointIn(ring, x, y) {
 
 // ---------- Saptagiri's curve ----------
 // The middle wing's side on the south court is an arc, concave towards the court: its ends
-// stand `sag` m out into the court at the court's front and back edges, its middle on the
+// stand `sag` m out into the court at the court's two corners on that side, its middle on the
 // court's edge. Columns stand on the arc, the glazed wall `colonnade` m behind it; grass
-// terraces step down from the colonnade into the court, clear of `walk` m wide paths along
-// the court's front and back sides.
+// terraces step down from the colonnade into the court, clear of `walk` m wide paths along the
+// court's two other sides. Worked out in (u, v): u = metres from the middle wing's side into
+// the court, v = along that side; `toSD` turns (u, v) into the plan's (s, d). `side` says which
+// side of the court the middle wing is on: 's0' (u along s) or 'd1' (u along -d).
 export function curveOf(P) {
   if (!P.curve) return null;
-  const k = P.curve, c = P.courts[k.court];
-  const half = (c.d1 - c.d0) / 2;
+  const k = P.curve, c = P.courts[k.court], mid = P.mid;
+  const alongS = (k.side || 's0') === 's0';
+  const U = alongS ? c.s1 - c.s0 : c.d1 - c.d0;
+  const v0 = alongS ? c.d0 : c.s0, v1 = alongS ? c.d1 : c.s1;
+  const toSD = alongS ? ([u, v]) => [c.s0 + u, v] : ([u, v]) => [v, c.d1 - u];
+  const vDir = (sg) => (alongS ? [0, sg] : [sg, 0]); // (s, d) direction along +v / -v
+  const midDepth = alongS ? c.s0 - mid.s0 : mid.d1 - c.d1;
+  const half = (v1 - v0) / 2;
   const r = (half * half + k.sag * k.sag) / (2 * k.sag);
-  const C = [c.s0 + r, (c.d0 + c.d1) / 2];
-  const sAt = (rad, d) => C[0] - Math.sqrt(Math.max(0, rad * rad - (d - C[1]) ** 2));
-  const arc = (rad, dA, dB, n = 24) => Array.from({ length: n + 1 }, (_, i) => {
-    const d = dA + ((dB - dA) * i) / n;
-    return [sAt(rad, d), d];
-  });
+  const Cuv = [r, (v0 + v1) / 2];
+  const uAt = (rad, v) => Cuv[0] - Math.sqrt(Math.max(0, rad * rad - (v - Cuv[1]) ** 2));
+  const at = (rad, v) => toSD([uAt(rad, v), v]);
+  const arc = (rad, vA, vB, n = 24) => Array.from({ length: n + 1 }, (_, i) => at(rad, vA + ((vB - vA) * i) / n));
   const rg = r + k.colonnade;
-  const lens = [[c.s0, c.d0], ...arc(r, c.d0, c.d1), [c.s0, c.d1]];
-  const courtRing = [...arc(r, c.d1, c.d0), [c.s1, c.d0], [c.s1, c.d1]]; // the court without the lens
-  const colonnade = [...arc(r, c.d0, c.d1), ...arc(rg, c.d1, c.d0)]; // floor under the columns
-  const mid = P.mid;
-  const block = [[mid.s0, c.d0], ...arc(rg, c.d0, c.d1), [mid.s0, c.d1]]; // solid part (collision)
-  const dA = c.d0 + k.walk, dB = c.d1 - k.walk;
+  const lens = [toSD([0, v0]), ...arc(r, v0, v1), toSD([0, v1])];
+  const courtRing = [...arc(r, v1, v0), toSD([U, v0]), toSD([U, v1])]; // the court without the lens
+  const colonnade = [...arc(r, v0, v1), ...arc(rg, v1, v0)]; // floor under the columns
+  const block = [toSD([-midDepth, v0]), ...arc(rg, v0, v1), toSD([-midDepth, v1])]; // solid part (collision)
+  const dA = v0 + k.walk, dB = v1 - k.walk;
   const terraces = Array.from({ length: k.terraces }, (_, i) => {
     const r1 = r - i * k.depth, r0 = r - (i + 1) * k.depth;
     return { y: (k.terraces - i) * k.step, r0, r1, ring: [...arc(r1, dA, dB, 16), ...arc(r0, dB, dA, 16)] };
   });
   const platform = k.terraces * k.step + 0.15;
-  return { court: c, r, rg, C, sAt, arc, lens, courtRing, colonnade, block, terraces, platform, dA, dB, lensRect: rect(c.s0, c.s0 + k.sag, c.d0, c.d1) };
+  const rectUV = (u0, u1, va, vb) => {
+    const p = toSD([u0, va]), q = toSD([u1, vb]);
+    return rect(Math.min(p[0], q[0]), Math.max(p[0], q[0]), Math.min(p[1], q[1]), Math.max(p[1], q[1]));
+  };
+  return {
+    court: c, U, v0, v1, toSD, vDir, rectUV, r, rg, C: toSD(Cuv), at, arc, lens, courtRing, colonnade, block,
+    terraces, platform, dA, dB, lensRect: rectUV(0, k.sag, v0, v1),
+  };
 }
 
 // ---------- The plan as a grid of cells ----------
@@ -347,18 +362,35 @@ export function giriMapShapes(key) {
   return out;
 }
 
+// The service road along Saptagiri's south face and Dronagiri's west face (OSM way/1187549179:
+// Boys Hostel Road, corner, the road south of Dronagiri) runs only 2-5 m from Saptagiri's south
+// face in OSM, through its entrance forecourt: from just past the junction it runs ROAD_OUT m
+// (centre) from that face, to a new corner on its old line down Dronagiri's west face (TODO
+// owner: OSM's line may be a few metres off). Takes and returns world points.
+export const ROAD_OUT = 8;
+export function serviceRoad(points) {
+  const P = PLANS.saptagiri;
+  const [A, B, C] = points;
+  const lb = toLocal(P, ...B), lc = toLocal(P, ...C);
+  const t = (-ROAD_OUT - lb[1]) / (lc[1] - lb[1]);
+  const corner = [B[0] + (C[0] - B[0]) * t, B[1] + (C[1] - B[1]) * t];
+  const la = toLocal(P, ...A);
+  return [A, toWorld(P, la[0] + 6, -ROAD_OUT), corner, C];
+}
+
 // Jump-list spots: in front of the main lobby, and in the photo's courtyard.
 export function giriSpots(key) {
   const P = PLANS[key];
   const lb = P.lobbies.find((l) => l.board);
   const lo = P.low[lb.low];
-  const out = P.standOut || 24; // Saptagiri: Zanskar's outline starts across Boys Hostel Road
+  const out = 24;
   const main = { stand: toWorld(P, lb.s - 2.5, lo.d0 - out), look: toWorld(P, lb.s - 2.5, lo.d0) };
   const c = P.courts[P.photoCourt];
   let court;
-  if (P.curve) {
-    // Photo 38: from the court's far corner by the front block, looking along the colonnade
-    court = { stand: toWorld(P, c.s1 - 9, c.d0 + 6.5), look: toWorld(P, c.s0 + 2, c.d1 - 4) };
+  const cv = curveOf(P);
+  if (cv) {
+    // Photo 38: from the court's far corner by the entrance block, looking along the colonnade
+    court = { stand: toWorld(P, ...cv.toSD([cv.U - 9, cv.v0 + 6.5])), look: toWorld(P, ...cv.toSD([2, cv.v1 - 4])) };
   } else {
     // Photo 40: from the far side of the court, looking back at the low block and its glass lobby
     const lb2 = P.lobbies.find((l) => P.low[l.low].d1 === c.d0 && l.s > c.s0 && l.s < c.s1) || lb;

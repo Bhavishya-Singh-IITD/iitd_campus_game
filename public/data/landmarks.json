@@ -902,15 +902,15 @@
       "landmark": "saptagiri-house",
       "group": "Hostels",
       "position": {
-        "x": -540.6,
-        "z": -224.6
+        "x": -523.2,
+        "z": -206.2
       },
       "stand": {
-        "x": -555.3,
-        "z": -221.3
+        "x": -517.8,
+        "z": -182.8
       },
       "lookUp": true,
-      "note": "On Boys Hostel Road side, looking at the main lobby: the blue board over the glass lobby, brick planters, the cream stair towers."
+      "note": "On the open ground south of the hostel, across the service road (the owner's entrance side, 12 Dec), looking north at the entrance: the blue board over the two-storey glass lobby in the low block, brick planters, a cream tower either side."
     },
     {
       "name": "Saptagiri (court)",
@@ -925,7 +925,7 @@
         "z": -223.5
       },
       "lookUp": true,
-      "note": "In the south courtyard, looking along the curved colonnade with the grass terraces in front of it, the tall brick wings behind, like the owner's photo (images (38).jpeg)."
+      "note": "In the south courtyard (the one the entrance opens into), looking along the curved colonnade with the grass terraces in front of it, the tall brick wings behind, like the owner's photo (images (38).jpeg)."
     },
     {
       "name": "Satpura",

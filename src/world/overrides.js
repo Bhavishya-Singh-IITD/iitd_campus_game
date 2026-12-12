@@ -10,7 +10,7 @@ import { BHARTI, bhartiMapShapes, drivePoints as bhartiDrive } from './bhartiLay
 import { HOSPITAL, ANNEX, APOLLO, hospitalPolygon, apolloPolygon, islandRing as hospitalIsland, loopPoints as hospitalLoop, hospitalMapShapes } from './hospitalLayout.js';
 import { RAJ, rajdhaniPolygon, rajdhaniMapShapes } from './rajdhaniLayout.js';
 import { SAC, BLOCK as SAC_BLOCK, HALL as SAC_HALL, sacPolygons, sacMapShapes } from './sacLayout.js';
-import { PLANS as GIRI_PLANS, CORE_TOP as GIRI_TOP, giriShape, giriMapShapes } from './giriLayout.js';
+import { PLANS as GIRI_PLANS, CORE_TOP as GIRI_TOP, giriShape, giriMapShapes, serviceRoad } from './giriLayout.js';
 import { POOL, poolMapShapes } from './poolLayout.js';
 import { OAT, housePolygon as oatHouse, oatMapShapes } from './oatLayout.js';
 
@@ -927,6 +927,9 @@ export function applyOverrides(data) {
     });
   }
   for (const r of data.roads) if (r.id === 'way/423820879') r.hidden = true;
+  // the service road in front of both entrances, moved off Saptagiri's forecourt (giriLayout.js)
+  const giriRoad = data.roads.find((r) => r.id === 'way/1187549179');
+  if (giriRoad && giriRoad.points.length === 3) giriRoad.points = serviceRoad(giriRoad.points).map(([x, z]) => [round2(x), round2(z)]);
   // RnI Park (rniLayout.js, rni.js; owner's photo): its own walls, bands and roof (built
   // through styledHostels.js like the own-design hostels, but keeps its academic colour), the
   // paved court and its planters on the maps.

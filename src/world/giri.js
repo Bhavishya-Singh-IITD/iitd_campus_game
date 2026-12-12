@@ -430,10 +430,10 @@ function shell(list) {
 // behind; upstairs glass over a brick spandrel, a brick fascia with a white grid, the roof.
 function curveShell(B, P, cv) {
   const Pk = bucket(B, 'parts');
-  const { court: c, r, rg, arc, lens } = cv;
+  const { r, rg, arc, lens, v0, v1 } = cv;
   const W = (p) => toWorld(P, ...p);
   const y1 = level(1), yTop = LOW_TOP;
-  const out = arc(r, c.d0, c.d1, 24).map(W), inner = arc(rg, c.d0, c.d1, 24).map(W);
+  const out = arc(r, v0, v1, 24).map(W), inner = arc(rg, v0, v1, 24).map(W);
   const C = W(cv.C);
   const nrm = (p) => { const dx = C[0] - p[0], dz = C[1] - p[1], l = Math.hypot(dx, dz); return [dx / l, dz / l]; };
   let u = 0;
@@ -459,9 +459,9 @@ function curveShell(B, P, cv) {
     u += len;
   }
   // ends of the colonnade: walls across it, facing in
-  for (const [d, sgn] of [[c.d0, 1], [c.d1, -1]]) {
-    const a = W([cv.sAt(rg, d), d]), b = W([cv.sAt(r, d), d]);
-    const [nx, nz] = dirWorld(P, 0, sgn);
+  for (const [v, sgn] of [[v0, 1], [v1, -1]]) {
+    const a = W(cv.at(rg, v)), b = W(cv.at(r, v));
+    const [nx, nz] = dirWorld(P, ...cv.vDir(sgn));
     vquad(bucket(B, 'low'), a, b, nx, nz, 0, y1, 0, Math.hypot(b[0] - a[0], b[1] - a[1]) / LOW_TILE, 0, y1 / LOW_TOP);
   }
   cap(bucket(B, 'roof'), lens.map(W), yTop - ROOF_IN, true, null, 8);
@@ -639,25 +639,25 @@ function bandSolids(Pk, A, Bq, y0, y1, hex) {
 function courtTerraces(Pk, P, cv, floors, ranged, colliders, ceilings, rand) {
   if (!cv) return;
   const W = (p) => toWorld(P, ...p);
-  const { r, terraces, platform, court: c } = cv;
+  const { r, terraces, platform, v0, v1, U } = cv;
   // the solid part of the middle wing (the colonnade in front of it is open)
   ranged.push({ polygon: cv.block.map(W), minH: 0, h: LOW_TOP });
-  ranged.push({ line: cv.arc(r, c.d0, c.d1, 24).map(W), minH: level(1) - 0.15, h: LOW_TOP }); // upstairs face: camera
+  ranged.push({ line: cv.arc(r, v0, v1, 24).map(W), minH: level(1) - 0.15, h: LOW_TOP }); // upstairs face: camera
   ceilings.push({ polygon: cv.colonnade.map(W), y: level(1) - 0.2 });
   // colonnade floor
   const plat = cv.colonnade.map(W);
-  bandSolids(Pk, cv.arc(r, c.d0, c.d1, 24).map(W), cv.arc(cv.rg, c.d0, c.d1, 24).map(W), 0, platform, '#b9b2a6');
+  bandSolids(Pk, cv.arc(r, v0, v1, 24).map(W), cv.arc(cv.rg, v0, v1, 24).map(W), 0, platform, '#b9b2a6');
   floors.push({ polygon: plat, y: platform });
   // its sides where the paths along the court pass (too high to step up)
-  for (const [dA, dB] of [[c.d0, cv.dA], [cv.dB, c.d1]]) {
-    const line = cv.arc(r, dA, dB, 4).map(W);
+  for (const [vA, vB] of [[v0, cv.dA], [cv.dB, v1]]) {
+    const line = cv.arc(r, vA, vB, 4).map(W);
     ranged.push({ line, minH: 0, h: platform });
   }
   // columns on the arc, every ~3 m
   const n = 7;
   for (let i = 0; i <= n; i++) {
-    const d = c.d0 + 0.8 + ((c.d1 - c.d0 - 1.6) * i) / n;
-    const [x, z] = W([cv.sAt(r + 0.35, d), d]);
+    const v = v0 + 0.8 + ((v1 - v0 - 1.6) * i) / n;
+    const [x, z] = W(cv.at(r + 0.35, v));
     blob(Pk, new THREE.CylinderGeometry(0.28, 0.28, level(1) - platform, 14), x, (platform + level(1)) / 2, z, '#ece6da', 0, rand);
     blob(Pk, new THREE.CylinderGeometry(0.24, 0.24, level(2) + 0.15 - level(1), 12), x, (level(1) + level(2) + 0.15) / 2, z, '#ece6da', 0, rand);
     colliders.push(circleRing(x, z, 0.3, 8));
@@ -670,14 +670,20 @@ function courtTerraces(Pk, P, cv, floors, ranged, colliders, ceilings, rand) {
     cap(Pk, grass, t.y + 0.02, true, rgb('#5f9a45'));
     floors.push({ polygon: ring, y: t.y });
     // the terrace's ends at the paths: too high to step up for all but the lowest
-    for (const d of [cv.dA, cv.dB]) ranged.push({ line: [W([cv.sAt(t.r0, d), d]), W([cv.sAt(t.r1, d), d])], minH: 0, h: t.y });
+    for (const v of [cv.dA, cv.dB]) ranged.push({ line: [W(cv.at(t.r0, v)), W(cv.at(t.r1, v))], minH: 0, h: t.y });
   }
-  // raised bed along the south wing, stone edge (photo's right foreground)
-  const bed = ringWorld(P, rectRing({ s0: c.s1 - 2.2, s1: c.s1, d0: c.d0 + 3, d1: c.d1 - 3 }));
-  solid(Pk, bed, 0, 0.5, '#a8a196');
-  cap(Pk, ringWorld(P, rectRing({ s0: c.s1 - 2.0, s1: c.s1 - 0.1, d0: c.d0 + 3.2, d1: c.d1 - 3.2 })), 0.505, true, rgb('#4a3a2c'));
-  for (let d = c.d0 + 3.6; d < c.d1 - 3.4; d += 1.0) shrub(Pk, ...toWorld(P, c.s1 - 1.1, d), 0.5, rand, 0.9);
-  colliders.push(bed);
+  // raised beds along the entrance block, stone edge (photo's right foreground), either side of
+  // the lobby door
+  const lb = P.lobbies.find((l) => l.s > v0 && l.s < v1);
+  const gap = lb ? [lb.s - GIRI.lobby.width / 2 - 0.6, lb.s + GIRI.lobby.width / 2 + 0.6] : [(v0 + v1) / 2, (v0 + v1) / 2];
+  for (const [va, vb] of [[v0 + 3, gap[0]], [gap[1], v1 - 3]]) {
+    if (vb - va < 1.5) continue;
+    const bed = ringWorld(P, rectRing(cv.rectUV(U - 2.2, U, va, vb)));
+    solid(Pk, bed, 0, 0.5, '#a8a196');
+    cap(Pk, ringWorld(P, rectRing(cv.rectUV(U - 2.0, U - 0.1, va + 0.2, vb - 0.2))), 0.505, true, rgb('#4a3a2c'));
+    for (let v = va + 0.6; v < vb - 0.4; v += 1.0) shrub(Pk, ...toWorld(P, ...cv.toSD([U - 1.1, v])), 0.5, rand, 0.9);
+    colliders.push(bed);
+  }
 }
 
 export const giri = { shell, details };
