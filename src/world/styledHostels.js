@@ -1,7 +1,8 @@
 // Buildings with a design file of their own (owner's photos): the hostels listed in
 // hostelLayout.js STYLED (kumaon.js, shivalik.js, himadri.js, girnar.js, vindhyachal.js,
 // satpura.js), RnI Park (rni.js), Bharti School (bharti.js), IITD Hospital with the
-// pharmacies next to it (hospital.js) and Rajdhani (rajdhani.js), marked in overrides.js.
+// pharmacies next to it (hospital.js), Rajdhani (rajdhani.js) and the Student Activity Centre
+// (sac.js), marked in overrides.js.
 // Each design gives a shell (walls, roofs: pickable, added by campus.js) and details
 // (porches, boards, plants, tanks: added here, from main.js), optionally with ranged walls
 // and ceilings for collision.
@@ -16,8 +17,9 @@ import { rni } from './rni.js';
 import { bharti } from './bharti.js';
 import { hospital } from './hospital.js';
 import { rajdhani } from './rajdhani.js';
+import { sac } from './sac.js';
 
-const DESIGNS = { kumaon, shivalik, himadri, girnar, vindhyachal, satpura, rni, bharti, hospital, rajdhani };
+const DESIGNS = { kumaon, shivalik, himadri, girnar, vindhyachal, satpura, rni, bharti, hospital, rajdhani, sac };
 
 function byStyle(buildings) {
   const out = new Map();

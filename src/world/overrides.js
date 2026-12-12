@@ -9,6 +9,7 @@ import { RNI, rniMapShapes } from './rniLayout.js';
 import { BHARTI, bhartiMapShapes, drivePoints as bhartiDrive } from './bhartiLayout.js';
 import { HOSPITAL, ANNEX, APOLLO, hospitalPolygon, apolloPolygon, islandRing as hospitalIsland, loopPoints as hospitalLoop, hospitalMapShapes } from './hospitalLayout.js';
 import { RAJ, rajdhaniPolygon, rajdhaniMapShapes } from './rajdhaniLayout.js';
+import { SAC, BLOCK as SAC_BLOCK, HALL as SAC_HALL, sacPolygons, sacMapShapes } from './sacLayout.js';
 
 // Building heights in meters.
 // TODO (owner to verify): both are read off the owner's photos, not measured.
@@ -963,6 +964,27 @@ export function applyOverrides(data) {
     raj.noCollide = true;
     rajdhaniMapShapes().forEach((sh, n) => {
       data.grounds.push({ id: `custom/rajdhani-${sh.type}-${n + 1}`, name: null, type: sh.type, polygon: sh.polygon.map(([x, z]) => [round2(x), round2(z)]) });
+    });
+  }
+  // Student Activity Centre (sacLayout.js, sac.js; owner's photo): the main block, the hall
+  // south of it and the block joined to its west end, built through styledHostels.js (they keep
+  // their academic colour). The hall's north side is moved onto the main block's south wall
+  // (OSM leaves a 1 m slot). The paving on the maps.
+  const sacMain = data.buildings.find((b) => b.id === SAC.main);
+  const sacHall = data.buildings.find((b) => b.id === SAC.hall);
+  const sacWest = data.buildings.find((b) => b.id === SAC.west);
+  if (sacMain && sacHall && sacWest) {
+    const fixed = sacPolygons(sacMain.polygon, sacHall.polygon);
+    sacMain.polygon = fixed.main;
+    sacHall.polygon = fixed.hall;
+    sacMain.styled = { style: 'sac', key: 'main' };
+    sacMain.height = SAC_BLOCK.top;
+    sacHall.styled = { style: 'sac', key: 'hall' };
+    sacHall.height = SAC_HALL.top;
+    sacWest.styled = { style: 'sac', key: 'west' };
+    sacWest.height = SAC_BLOCK.top;
+    sacMapShapes(sacMain.polygon, sacHall.polygon).forEach((sh, n) => {
+      data.grounds.push({ id: `custom/sac-${sh.type}-${n + 1}`, name: null, type: sh.type, polygon: sh.polygon });
     });
   }
   // Himadri was moved onto the service road between it and Sahyadri (MOVED_BUILDINGS): end

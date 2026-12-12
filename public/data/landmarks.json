@@ -268,7 +268,8 @@
       "info": [
         "TODO: verify",
         "TODO: verify"
-      ]
+      ],
+      "note": "Built from the owner's photo (WhatsApp Image 2026-12-12 at 10.35.32.jpeg): the wall with the name and the murals faces Main Road (owner, 12 Dec 2026); sacLayout.js, sac.js."
     },
     {
       "id": "rajdhani",
@@ -1112,6 +1113,32 @@
         "z": -173.7
       },
       "note": "Centre of OSM roundabout \"SAC Circle\"; stand south of it, facing north (Zanskar on the right)."
+    },
+    {
+      "name": "SAC",
+      "landmark": "student-activity-centre",
+      "position": {
+        "x": -720.4,
+        "z": -89.3
+      },
+      "stand": {
+        "x": -716.9,
+        "z": -100.8
+      },
+      "lookUp": true,
+      "note": "On the lawn in front of the Main Road side, a little east of the name, looking at the pilaster between the two murals, so the player hides only that: the name \"STUDENT ACTIVITY CENTRE\" above, the murals, the potted palms and the royal palm, like the owner's photo (WhatsApp Image 2026-12-12 at 10.35.32.jpeg)."
+    },
+    {
+      "name": "SAC (entrance)",
+      "position": {
+        "x": -730.4,
+        "z": -83.6
+      },
+      "stand": {
+        "x": -743.4,
+        "z": -81
+      },
+      "note": "At the end of SAC Road's footpath, looking across the forecourt at the entrance on the main block's west face (the entrance's place is a guess: it is where the footpath ends)."
     },
     {
       "name": "Jwala Circle",
