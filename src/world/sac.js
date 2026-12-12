@@ -22,7 +22,7 @@ import {
 } from './hostelKit.js';
 import {
   SAC, BLOCK, styleOf, frameOf, frontFrame, bayLayout, neighbourOf, entranceBay, hallDoorBay,
-  sacPaving,
+  poolDoorBay, sacPaving,
 } from './sacLayout.js';
 
 const TILE = 4.0; // m per copy of the plaster texture
@@ -774,6 +774,7 @@ function blockShell(B, b, list) {
   const front = key === 'main' ? frontFrame(b.polygon).index : -1;
   const ent = key === 'main' ? entranceBay(b.polygon) : null;
   const hd = key === 'hall' ? hallDoorBay(b.polygon) : null;
+  const pd = key === 'main' ? poolDoorBay(b.polygon) : null;
   const yFrom = edges.map((e, i) => {
     const nb = neighbourOf(b.polygon, i, others);
     if (!nb) return 0;
@@ -797,6 +798,9 @@ function blockShell(B, b, list) {
     } else if (hd && i === hd.F.index) {
       L = hd.L;
       kinds = L.bays.map((bb) => (bb === hd.bay ? 'hallDoor' : 'window'));
+    } else if (pd && i === pd.F.index) {
+      L = pd.L;
+      kinds = L.bays.map((_, k) => (k === pd.mid ? 'hallDoor' : 'window'));
     } else {
       L = bayLayout(f.len);
       kinds = L.bays.map(([a, c]) => (c - a < 1.4 ? 'plain' : 'window'));

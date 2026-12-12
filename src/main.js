@@ -28,6 +28,7 @@ import { createSatpuraInside } from './world/satpuraInside.js';
 import { createHostels } from './world/hostels.js';
 import { createStyledHostels } from './world/styledHostels.js';
 import { createSportsGrounds } from './world/sportsGrounds.js';
+import { createPool } from './world/pool.js';
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x87ceeb);
@@ -173,6 +174,7 @@ async function start() {
   const satpuraInside = createSatpuraInside(scene, campus.data);
   // Sports grounds: fences and gates, and the pitches, courts, goals, nets, stands inside them
   const sports = createSportsGrounds(scene, campus.data);
+  const pool = createPool(scene, campus.data); // the SAC's swimming pool
   props = createProps(scene, campus.data);
   const groundText = createGroundText(scene, campus.data);
   createRoadMarkings(scene, campus.shown, { avoid: groundText.textSpots });
@@ -184,13 +186,13 @@ async function start() {
   } catch (err) {
     console.warn('Landmarks not loaded:', err.message);
   }
-  const blockers = [...props.colliders, ...gates.colliders, ...rooms.colliders, ...mainBuilding.colliders, ...lhc.colliders, ...dograInside.colliders, ...hostels.colliders, ...styled.colliders, ...sports.colliders];
+  const blockers = [...props.colliders, ...gates.colliders, ...rooms.colliders, ...mainBuilding.colliders, ...lhc.colliders, ...dograInside.colliders, ...hostels.colliders, ...styled.colliders, ...sports.colliders, ...pool.colliders];
   // Trees, bushes, flower beds (also sets campus.shown.vegetation for the maps)
-  const plants = createVegetation(scene, campus.shown, { avoid: [...blockers, ...lhc.avoid, ...dograRoute.avoid, ...hostels.avoid, ...styled.avoid], keepClear: jumpViews(landmarks?.jumps) });
+  const plants = createVegetation(scene, campus.shown, { avoid: [...blockers, ...lhc.avoid, ...dograRoute.avoid, ...hostels.avoid, ...styled.avoid, ...pool.avoid], keepClear: jumpViews(landmarks?.jumps) });
   collision = createCollision(campus.data, {
     extraPolygons: blockers,
-    floors: [...lhc.floors, ...dograInside.floors, ...dograRoute.floors, ...library.floors, ...libraryInside.floors, ...hostels.floors, ...styled.floors, ...satpuraInside.floors, ...sports.floors],
-    ranged: [...dograRoute.ranged, ...dograInside.ranged, ...libraryInside.ranged, ...satpuraInside.ranged, ...styled.ranged],
+    floors: [...lhc.floors, ...dograInside.floors, ...dograRoute.floors, ...library.floors, ...libraryInside.floors, ...hostels.floors, ...styled.floors, ...satpuraInside.floors, ...sports.floors, ...pool.floors],
+    ranged: [...dograRoute.ranged, ...dograInside.ranged, ...libraryInside.ranged, ...satpuraInside.ranged, ...styled.ranged, ...pool.ranged],
     ceilings: [...satpuraInside.ceilings, ...styled.ceilings],
     trunks: plants.trunks,
     walls: wall?.segments || [],

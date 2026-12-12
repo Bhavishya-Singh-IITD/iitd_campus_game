@@ -272,6 +272,42 @@
       "note": "Built from the owner's photo (WhatsApp Image 2026-12-12 at 10.35.32.jpeg): the wall with the name and the murals faces Main Road (owner, 12 Dec 2026); sacLayout.js, sac.js."
     },
     {
+      "id": "swimming-pool",
+      "name": "Swimming Pool",
+      "category": "sports",
+      "osm": [
+        "way/358768496",
+        "custom/pool-paved-1"
+      ],
+      "position": {
+        "x": -632.8,
+        "z": -99.9
+      },
+      "labelHeight": 4,
+      "info": [
+        "TODO: verify"
+      ],
+      "note": "OSM way/358768496 (operator IIT Delhi), east of the SAC. IIT Delhi's faculty facilities page calls the SAC pool Olympic size; built as a 10-lane competition pool (poolLayout.js, pool.js). No photo: everything round the water is a guess."
+    },
+    {
+      "id": "open-air-theatre",
+      "name": "Open Air Theatre (OAT)",
+      "category": "student life",
+      "osm": [
+        "way/1385723579",
+        "custom/oat-stage"
+      ],
+      "position": {
+        "x": -702.3,
+        "z": -13.8
+      },
+      "labelHeight": 12.5,
+      "info": [
+        "TODO: verify"
+      ],
+      "note": "OSM way/1385723579 (open-air theatre, no name), south-west of the SAC. The DMS student life page says the SAC amphitheatre holds 3,500, with a stage and green rooms. Built from the outline only (oatLayout.js, oat.js): the stage at the arc's centre, 29 rows of stone seats, a high stone back wall with a stair up from the footpath."
+    },
+    {
       "id": "rajdhani",
       "name": "Rajdhani",
       "category": "student life",
@@ -1139,6 +1175,44 @@
         "z": -81
       },
       "note": "At the end of SAC Road's footpath, looking across the forecourt at the entrance on the main block's west face (the entrance's place is a guess: it is where the footpath ends)."
+    },
+    {
+      "name": "Swimming Pool",
+      "landmark": "swimming-pool",
+      "position": {
+        "x": -630.8,
+        "z": -97.9
+      },
+      "stand": {
+        "x": -649.2,
+        "z": -121.4
+      },
+      "note": "On the deck at the north-west corner, looking along the lanes towards the gallery."
+    },
+    {
+      "name": "Open Air Theatre (OAT)",
+      "landmark": "open-air-theatre",
+      "position": {
+        "x": -707.5,
+        "z": -10.8
+      },
+      "stand": {
+        "x": -728.2,
+        "z": 0.6
+      },
+      "note": "On the middle of the seats (row 14, 4.2 m up), looking down at the stage."
+    },
+    {
+      "name": "OAT (stage)",
+      "position": {
+        "x": -735.5,
+        "z": 4.7
+      },
+      "stand": {
+        "x": -710.3,
+        "z": -9.3
+      },
+      "note": "On the stage, looking out at the seats and the back wall."
     },
     {
       "name": "Jwala Circle",

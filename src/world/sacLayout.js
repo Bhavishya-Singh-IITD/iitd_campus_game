@@ -45,6 +45,7 @@ export const SAC = {
   frontAt: [-720.43, -89.27], // a point on the photo's wall (main block, north)
   entranceAt: [-730.35, -83.0], // a point on the main block's west face, north of the west block
   hallFrontAt: [-664.3, -43.94], // a point on the hall's south face
+  poolDoorAt: [-652.82, -77.12], // the main block's east face, onto the swimming pool's deck (poolLayout.js)
   pier: 0.5, // pilaster width
   bay: 4.5, // target bay width between pilasters
   // the photo's wall, s = metres from its east end going west (left to right as seen from
@@ -169,6 +170,12 @@ export function frameNear(polygon, at) {
 export const frontFrame = (mainPoly) => frameNear(mainPoly, SAC.frontAt);
 export const entranceFrame = (mainPoly) => frameNear(mainPoly, SAC.entranceAt);
 export const hallFrame = (hallPoly) => frameNear(hallPoly, SAC.hallFrontAt);
+// The door from the main block onto the pool deck: the middle bay of its east face (a guess).
+export function poolDoorBay(mainPoly) {
+  const F = frameNear(mainPoly, SAC.poolDoorAt);
+  const L = bayLayout(F.len);
+  return { F, L, mid: Math.floor(L.bays.length / 2) };
+}
 
 // Pilasters and bays along a wall of length len: n bays (default: as near SAC.bay wide as
 // fits) between n + 1 pilasters, the end ones at the wall's ends. Walls under 2.2 m get no

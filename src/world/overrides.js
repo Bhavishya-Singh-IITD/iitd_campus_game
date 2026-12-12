@@ -10,6 +10,8 @@ import { BHARTI, bhartiMapShapes, drivePoints as bhartiDrive } from './bhartiLay
 import { HOSPITAL, ANNEX, APOLLO, hospitalPolygon, apolloPolygon, islandRing as hospitalIsland, loopPoints as hospitalLoop, hospitalMapShapes } from './hospitalLayout.js';
 import { RAJ, rajdhaniPolygon, rajdhaniMapShapes } from './rajdhaniLayout.js';
 import { SAC, BLOCK as SAC_BLOCK, HALL as SAC_HALL, sacPolygons, sacMapShapes } from './sacLayout.js';
+import { POOL, poolMapShapes } from './poolLayout.js';
+import { OAT, housePolygon as oatHouse, oatMapShapes } from './oatLayout.js';
 
 // Building heights in meters.
 // TODO (owner to verify): both are read off the owner's photos, not measured.
@@ -987,6 +989,27 @@ export function applyOverrides(data) {
       data.grounds.push({ id: `custom/sac-${sh.type}-${n + 1}`, name: null, type: sh.type, polygon: sh.polygon });
     });
   }
+  // The SAC's swimming pool (poolLayout.js, pool.js; OSM way/358768496, not in campus.json):
+  // the deck and the path on the maps, then the water (drawn in 3D by pool.js, so `sport3d`).
+  poolMapShapes().forEach((sh, n) => {
+    data.grounds.push({ id: `custom/pool-${sh.type}-${n + 1}`, name: null, type: sh.type, polygon: sh.polygon.map(([x, z]) => [round2(x), round2(z)]) });
+  });
+  data.grounds.push({ id: POOL.id, name: null, type: 'water', polygon: POOL.water, sport3d: true });
+  // The open-air theatre by the SAC (oatLayout.js, oat.js; OSM way/1385723579, not in
+  // campus.json): the stage building as a building with its own design, the seats, orchestra,
+  // stair and paths on the maps.
+  data.buildings.push({
+    id: OAT.stageId,
+    name: 'Open Air Theatre (OAT)',
+    kind: 'academic',
+    tags: { building: 'yes', amenity: 'theatre' },
+    height: OAT.house.high + 0.5,
+    polygon: oatHouse().map(([x, z]) => [round2(x), round2(z)]),
+    styled: { style: 'oat', key: 'stage' },
+  });
+  oatMapShapes().forEach((sh, n) => {
+    data.grounds.push({ id: sh.id || `custom/oat-${sh.type}-${n + 1}`, name: null, type: sh.type, polygon: sh.polygon.map(([x, z]) => [round2(x), round2(z)]) });
+  });
   // Himadri was moved onto the service road between it and Sahyadri (MOVED_BUILDINGS): end
   // that road north of Himadri, hide the stub into its south wing (which now has the
   // entrance porch), and start West Avenue's west half and North Ave a little further east,
