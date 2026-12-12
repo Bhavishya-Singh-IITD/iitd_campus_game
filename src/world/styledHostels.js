@@ -23,8 +23,9 @@ import { sac } from './sac.js';
 import { oat } from './oat.js';
 import { giri } from './giri.js';
 import { dms } from './dms.js';
+import { zanskar } from './zanskar.js';
 
-const DESIGNS = { kumaon, shivalik, himadri, girnar, vindhyachal, satpura, rni, bharti, hospital, rajdhani, sac, oat, giri, dms };
+const DESIGNS = { kumaon, shivalik, himadri, girnar, vindhyachal, satpura, rni, bharti, hospital, rajdhani, sac, oat, giri, dms, zanskar };
 
 function byStyle(buildings) {
   const out = new Map();

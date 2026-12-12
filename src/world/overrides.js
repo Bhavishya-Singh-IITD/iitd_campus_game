@@ -14,6 +14,7 @@ import { PLANS as GIRI_PLANS, CORE_TOP as GIRI_TOP, giriShape, giriMapShapes, se
 import { POOL, poolMapShapes } from './poolLayout.js';
 import { OAT, housePolygon as oatHouse, oatMapShapes } from './oatLayout.js';
 import { DMS, HEIGHT as DMS_HEIGHT, dmsPolygon, dmsMapShapes } from './dmsLayout.js';
+import { ZK, TOP as ZK_TOP, zanskarShape, zanskarMapShapes } from './zanskarLayout.js';
 
 // Building heights in meters.
 // TODO (owner to verify): both are read off the owner's photos, not measured.
@@ -928,6 +929,24 @@ export function applyOverrides(data) {
     });
   }
   for (const r of data.roads) if (r.id === 'way/423820879') r.hidden = true;
+  // Zanskar (zanskarLayout.js, zanskar.js; owner's photo, 12 Dec 2026): OSM's L with its two
+  // courtyards, the entrance in the L's inside corner (piers, the lower stair block, the porch
+  // and the one-storey blocks either side added to the outline). Walk-in: zanskar.js gives the
+  // walls as blockers. Forecourt, porch, ramp, beds and the courtyards on the maps.
+  const zk = data.buildings.find((b) => b.id === ZK.id);
+  if (zk) {
+    const sh = zanskarShape();
+    zk.polygon = sh.polygon;
+    zk.holes = sh.holes;
+    zk.tags = { ...zk.tags, 'building:levels': '4' };
+    zk.kind = 'hostel';
+    zk.height = ZK_TOP;
+    zk.noCollide = true;
+    zk.styled = { style: 'zanskar', key: 'zanskar' };
+    zanskarMapShapes().forEach((m, n) => {
+      data.grounds.push({ id: `custom/zanskar-${m.type}-${n + 1}`, name: null, type: m.type, polygon: m.polygon.map(([x, z]) => [round2(x), round2(z)]) });
+    });
+  }
   // the service road in front of both entrances, moved off Saptagiri's forecourt (giriLayout.js)
   const giriRoad = data.roads.find((r) => r.id === 'way/1187549179');
   if (giriRoad && giriRoad.points.length === 3) giriRoad.points = serviceRoad(giriRoad.points).map(([x, z]) => [round2(x), round2(z)]);

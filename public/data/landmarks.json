@@ -1035,10 +1035,16 @@
       "name": "Zanskar",
       "landmark": "zanskar-hostel",
       "group": "Hostels",
+      "position": {
+        "x": -619.7,
+        "z": -202.3
+      },
       "stand": {
-        "x": -693.7,
-        "z": -173.4
-      }
+        "x": -623.8,
+        "z": -214.7
+      },
+      "lookUp": true,
+      "note": "In the paved forecourt in the inside corner of the L, looking at the entrance like the owner photo (12 Dec): the porch with two round columns and the navy board, the lower stair block between two brick piers, the wings on both sides, the ramp on the right."
     },
     {
       "name": "Gate 1 (Main Gate)",
