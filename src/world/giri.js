@@ -4,9 +4,10 @@
 //   pilaster every two rooms (3D), windows of different sizes in the brick, some deep dark
 //   balcony recesses, a thin cream sill line in the brick.
 // - Cream stair cores with small square windows, a little taller than the brick.
-// - Two-storey blocks in the entrance-face recess (brick in the cream frame) with a two-storey
-//   glass lobby that goes through to the courtyard; brick planters with shrubs either side of
-//   each lobby door; the blue Hindi + English board over the main lobby.
+// - Two-storey entrance blocks (brick in the cream frame; Dronagiri: the middle of the west wing,
+//   between two cream towers; Saptagiri: in the entrance-face recess) with a two-storey glass
+//   lobby that goes through to the courtyard; brick planters with shrubs either side of each
+//   lobby door; the blue Hindi + English board over the main lobby.
 // - Courtyards: paved paths round the edge and across from the lobby, lawns, young trees,
 //   benches. Saptagiri's south courtyard (photo 38): the middle wing is a two-storey block whose
 //   side is a curved colonnade (round columns, glazed wall behind, glass and brick upstairs,
@@ -574,8 +575,8 @@ function details(scene, list) {
     // ---- forecourt paving, lamp posts, a strip of paving round the outside
     cap(pave, WR(forecourt(P)), 0.05, true, null, 2.4);
     const lo0 = P.low[0], lo1 = P.low[P.low.length - 1];
-    const midCore = P.cores[1];
-    const lamps = [lo0.s0 + 1.0, (midCore.s0 + midCore.s1) / 2, lo1.s1 - 1.0]
+    const gaps = P.low.slice(1).map((lo, i) => (P.low[i].s1 + lo.s0) / 2); // between low blocks
+    const lamps = [lo0.s0 + 1.0, ...gaps, lo1.s1 - 1.0]
       .filter((s) => P.lobbies.every((lb) => Math.abs(s - lb.s) > GIRI.lobby.width / 2 + 1));
     for (const s of lamps) {
       lamp(Pk, ...W(s, -3.6), rand);

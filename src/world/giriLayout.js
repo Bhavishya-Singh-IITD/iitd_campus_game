@@ -10,18 +10,20 @@
 // building:levels says 7; both photos show eight storeys, ground + 7).
 //
 // Frame of a hostel: s = metres along its entrance face from the left end (seen from outside),
-// d = metres in from that face (negative = outside). Dronagiri's entrance face is its south
-// face (towards Main Road), Saptagiri's its west face (towards Boys Hostel Road): in both it is
-// the long face with the shallow recess in the middle, and the two plans are near mirror images.
+// d = metres in from that face (negative = outside). Dronagiri's entrance face is its west face,
+// on the service road way/1187549179 (the owner, 12 Dec, from a screenshot at (-529.8, -173.6)
+// looking east: "Dronagiri ki entrance idhar se hai"); Saptagiri's is its west face too (towards
+// Boys Hostel Road, the long face with the shallow recess in the middle: a guess).
 //
 // What is tall and what is low (TODO owner: guesses from the two photos):
 // - Everything is eight storeys of brick in a cream concrete grid, except:
-// - the two blocks in the entrance-face recess, either side of the middle wing: two storeys,
-//   each with a glass lobby that goes through to its courtyard (photo 40: a low block with a
-//   two-storey glass entrance between two tall blocks, planters in front, a lawn);
-// - Saptagiri's middle wing: two storeys, its side on the south courtyard a curved colonnade
-//   with grass terraces in front of it (photo 38);
-// - cream stair cores, a little taller: beside each low block and on the back face.
+// - Dronagiri: the middle of the west wing, two storeys, with a glass lobby that goes through to
+//   the west courtyard, between two cream towers (photo 40 is the view from inside that court,
+//   looking west: tall wings either side, the low glass block at the end, sky above it);
+// - Saptagiri: the two blocks in the entrance-face recess, either side of the middle wing, two
+//   storeys, each with a glass lobby through to its courtyard; the middle wing, two storeys, its
+//   side on the south courtyard a curved colonnade with grass terraces in front of it (photo 38);
+// - cream stair cores, a little taller: beside the low blocks and on the back faces.
 //
 // Data axes: x = east (m), z = south (m).
 
@@ -56,20 +58,20 @@ export const PLANS = {
     name: 'Dronagiri House',
     en: 'DRONAGIRI',
     hi: 'द्रोणागिरि', // TODO owner: Hindi spelling (not in the photo)
-    // frame: world = O + s * R + d * N
-    O: [-489.07, -171.07],
-    R: [0.973579, -0.228351],
-    N: [-0.228351, -0.973579],
+    // frame: world = O + s * R + d * N; s runs south along the west face, d east
+    O: [-498.0214, -209.2343],
+    R: [0.228351, 0.973579],
+    N: [0.973579, -0.228351],
     outer: [
-      [0, 0], [16, 0], [16, 2.9], [51.8, 2.9], [51.8, 0], [57.4, 0], [57.4, 4.2], [59.4, 4.2], [59.4, 0], [67.6, 0],
-      [67.6, 35.6], [48.5, 35.6], [48.5, 33.6], [45.4, 33.6], [45.4, 36.7], [34.7, 36.7], [34.7, 33.9], [31.9, 33.9],
-      [31.9, 36.2], [11.8, 36.2], [11.8, 39.2], [3.8, 39.2], [3.8, 30.5], [0, 30.5],
+      [8.7, 0], [39.2, 0], [39.2, 16], [36.3, 16], [36.3, 51.8], [39.2, 51.8], [39.2, 57.4], [35, 57.4], [35, 59.4],
+      [39.2, 59.4], [39.2, 67.6], [3.6, 67.6], [3.6, 48.5], [5.6, 48.5], [5.6, 45.4], [2.5, 45.4], [2.5, 34.7],
+      [5.3, 34.7], [5.3, 31.9], [3, 31.9], [3, 11.8], [0, 11.8], [0, 3.8], [8.7, 3.8],
     ],
-    courts: [rect(9.2, 31.5, 7.8, 27.4), rect(37.2, 59.5, 7.8, 28.0)],
-    low: [rect(16, 31.5, 2.9, 7.8), rect(37.2, 51.8, 2.9, 7.8)],
-    cores: [rect(11.6, 16, 0, 7.8), rect(31.5, 37.2, 2.9, 10.4), rect(51.8, 57.4, 0, 7.8), rect(34.7, 45.4, 29.5, 36.7)],
-    lobbies: [{ low: 0, s: 23.75, board: true }, { low: 1, s: 44.5 }],
-    photoCourt: 0, // the courtyard of photo 40 (looking at the low block, planters in front)
+    courts: [rect(11.8, 31.4, 9.2, 31.5), rect(11.2, 31.4, 37.2, 59.5)],
+    low: [rect(8.7, 31.4, 0, 9.2)],
+    cores: [rect(0, 8.7, 3.8, 11.8), rect(31.4, 39.2, 0, 9.2), rect(28.8, 36.3, 31.5, 37.2), rect(31.4, 39.2, 51.8, 57.4), rect(2.5, 9.7, 34.7, 45.4)],
+    lobbies: [{ low: 0, s: 21.6, board: true }],
+    photoCourt: 0, // the courtyard of photo 40 (looking west at the low block from inside)
   },
   saptagiri: {
     key: 'saptagiri',
@@ -358,7 +360,7 @@ export function giriSpots(key) {
     // Photo 38: from the court's far corner by the front block, looking along the colonnade
     court = { stand: toWorld(P, c.s1 - 9, c.d0 + 6.5), look: toWorld(P, c.s0 + 2, c.d1 - 4) };
   } else {
-    // Photo 40: from the back of the court, looking at the low block and its glass lobby
+    // Photo 40: from the far side of the court, looking back at the low block and its glass lobby
     const lb2 = P.lobbies.find((l) => P.low[l.low].d1 === c.d0 && l.s > c.s0 && l.s < c.s1) || lb;
     court = { stand: toWorld(P, lb2.s - 1.5, c.d1 - 9.5), look: toWorld(P, lb2.s - 1.5, c.d0) };
   }

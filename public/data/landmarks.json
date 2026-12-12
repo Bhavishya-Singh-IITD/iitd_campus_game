@@ -746,30 +746,30 @@
       "landmark": "dronagiri-house",
       "group": "Hostels",
       "position": {
-        "x": -469,
-        "z": -178.7
+        "x": -493.7,
+        "z": -190.6
       },
       "stand": {
-        "x": -463.6,
-        "z": -155.4
+        "x": -517,
+        "z": -185.2
       },
       "lookUp": true,
-      "note": "On the road south of the hostel, looking at the main lobby: the blue board over the two-storey glass lobby, brick planters, the cream stair towers either side."
+      "note": "On the grass across the service road west of the hostel (the owner's entrance side, 12 Dec), looking east at the entrance: the blue board over the two-storey glass lobby in the low block, brick planters, a cream tower either side."
     },
     {
       "name": "Dronagiri (court)",
       "landmark": "dronagiri-house",
       "group": "Hostels",
       "position": {
-        "x": -469.2,
-        "z": -183.7
+        "x": -484.5,
+        "z": -191.8
       },
       "stand": {
-        "x": -471.5,
-        "z": -193.6
+        "x": -472,
+        "z": -194.7
       },
       "lookUp": true,
-      "note": "In the west courtyard, looking south at the low block with its glass lobby, brick planters in front, the lawn, tall brick wings on both sides, like the owner's photo (images (40).jpeg)."
+      "note": "In the west courtyard, looking west back at the low entrance block and its glass lobby, the lawn, tall brick wings on both sides and sky above the low block, like the owner's photo (images (40).jpeg)."
     },
     {
       "name": "Girnar",
