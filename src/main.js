@@ -24,6 +24,7 @@ import { createDograRoute } from './world/dograRoute.js';
 import { createDograInside } from './world/dograInside.js';
 import { createLibrary } from './world/library.js';
 import { createLibraryInside } from './world/libraryInside.js';
+import { createShopKiosks } from './world/shopKiosks.js';
 import { createSatpuraInside } from './world/satpuraInside.js';
 import { createHostels } from './world/hostels.js';
 import { createStyledHostels } from './world/styledHostels.js';
@@ -164,6 +165,8 @@ async function start() {
   // first floor inside (reading room, stacks, seminar room)
   const library = createLibrary(scene);
   const libraryInside = createLibraryInside(scene, campus.data);
+  // Mother Dairy (both) and SCOOPS: simple kiosks like AMUL / Nescafe / Shiru
+  createShopKiosks(scene, campus.data);
   // Hostels in the design of the owner's Jwalamukhi photo: sunshades, entrance canopy,
   // name board, planter, pots, roof tanks (walls and roofs come from campus.js)
   const hostels = createHostels(scene, campus.data);

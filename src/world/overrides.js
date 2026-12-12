@@ -15,6 +15,7 @@ import { POOL, poolMapShapes } from './poolLayout.js';
 import { OAT, housePolygon as oatHouse, oatMapShapes } from './oatLayout.js';
 import { DMS, HEIGHT as DMS_HEIGHT, dmsPolygon, dmsMapShapes } from './dmsLayout.js';
 import { ZK, TOP as ZK_TOP, zanskarShape, zanskarMapShapes } from './zanskarLayout.js';
+import { SHOP_KIOSKS, SHOP_HEIGHT, shopFrameFrom, shopPolygon } from './shopKioskLayout.js';
 
 // Building heights in meters.
 // TODO (owner to verify): both are read off the owner's photos, not measured.
@@ -845,6 +846,16 @@ export function applyOverrides(data) {
       height: KIOSK.height,
       polygon: kioskPolygon(k),
     });
+  }
+  // Mother Dairy (both) and SCOOPS: one-storey kiosks like the ones above (owner, twenty-first
+  // session). The body becomes a rectangle behind the front face; shopKiosks.js adds the details.
+  for (const k of SHOP_KIOSKS) {
+    const b = data.buildings.find((x) => x.id === k.id);
+    if (!b) continue;
+    b.polygon = shopPolygon(shopFrameFrom(k, b.polygon), k.depth);
+    delete b.holes;
+    b.height = SHOP_HEIGHT;
+    b.kind = 'food';
   }
 
   for (const m of MOVED_BUILDINGS) {
